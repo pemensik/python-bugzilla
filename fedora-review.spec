@@ -42,6 +42,7 @@ Requires:       python-packaging
 Requires:       python-straight-plugin
 Requires:       packagedb-cli
 Requires:       rpm-python
+Requires:       gnupg2
 # licensecheck used to be in rpmdevtools, moved to devscripts later
 # this is compatible with both situations without ifdefs
 Requires:       %{_bindir}/licensecheck

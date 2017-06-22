@@ -41,6 +41,7 @@ class AbstractBug(HelpersMixin):
      - spec_url: valid after find_urls, possibly None
      - srpm_file valid after download_files.
      - spec_file valid after download_files.
+     - pubkey: public key packet for download files if signed.
      - name: name of bug, possibly '?'.
     Concrete implementations basically understands how to
     set the urls, this base class handles the rest.
@@ -63,6 +64,7 @@ class AbstractBug(HelpersMixin):
         self.srpm_url = None
         self.spec_file = None
         self.srpm_file = None
+        self.pubkey = None
         self.dir = None
 
     @abstractmethod
@@ -118,6 +120,7 @@ class AbstractBug(HelpersMixin):
         Download the spec file and srpm extracted from the page.
         Raises IOError.
         """
+        self.log.info('Downloading .spec and .srpm files')
         if not self.srpm_file:
             self.do_download_srpm()
         if not self.spec_file:
@@ -158,7 +161,6 @@ class AbstractBug(HelpersMixin):
             self.log.info("Using cached copies of spec and srpm")
             return True
         try:
-            self.log.info('Downloading .spec and .srpm files')
             self.do_download_files()
         except IOError as ex:
             self.log.debug('bug download error', exc_info=True)
@@ -185,6 +187,8 @@ class AbstractBug(HelpersMixin):
     def find_urls(self):
         """ Retrieve the page and parse for srpm and spec url. """
         # pylint: disable=bare-except
+        self.log.info('Getting .spec and .srpm Urls from : '
+            + self.get_location())
         try:
             self.find_srpm_url()
             self.log.info("  --> SRPM url: " + self.srpm_url)

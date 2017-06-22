@@ -82,6 +82,10 @@ def _add_modes(modes):
                        metavar='<url>',
                        help='Use another bugzilla, using complete'
                        ' url to bug page.')
+    modes.add_argument('--copr-build', default=None, dest='copr_build_id',
+                       metavar='<build_id>',
+                       help='Use COPR build identified by its ID. \
+                       Implies --prebuilt.')
     modes.add_argument('-d', '--display-checks', default=False,
                        action='store_true', dest='list_checks',
                        help='List all available checks.')
@@ -315,6 +319,8 @@ class _Settings(object):                         # pylint: disable=R0902
         _parse_plugins(args)
         self.add_args(args)
         self.do_logger_setup(logging.DEBUG if args.verbose else None)
+        if self.copr_build_id:
+            self.prebuilt = True
         if self.nobuild:
             self.cache = True
         if not self.prebuilt:

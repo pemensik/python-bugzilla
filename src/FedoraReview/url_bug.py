@@ -54,6 +54,8 @@ class UrlBug(AbstractBug):
             href = href.encode('ascii', 'ignore')
             if '?' in href:
                 href = href[0: href.find('?')]
+            if not href.startswith('http'):
+                href = self.bug_url + '/' + href
             if href.endswith(pattern):
                 found.append(href)
         return found

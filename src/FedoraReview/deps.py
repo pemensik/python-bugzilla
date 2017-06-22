@@ -18,11 +18,14 @@
 ''' Interface to package dependencies. '''
 
 import subprocess
+import tempfile
+import os
 try:
     from subprocess import check_output          # pylint: disable=E0611
 except ImportError:
     from FedoraReview.el_compat import check_output
 
+import rpm as rpm_module
 from settings import Settings
 
 
@@ -191,8 +194,23 @@ def list_paths(pkgs):
     return paths.split()
 
 
-def listpaths(pkg_filename):
+def listpaths(pkg_filename, pubkey=None):
     ''' Return lists of files and dirs in local pkg. '''
+
+    rpmdb_path = None
+    temp_home = None
+    if pubkey:
+        rpmdb_path = tempfile.mkdtemp()
+        temp_home = tempfile.mkdtemp()
+        os.mknod(os.path.join(rpmdb_path, '.rpm.lock'))
+        rpm_module.addMacro('_dbpath', rpmdb_path)
+        ts = rpm_module.TransactionSet()
+        ts.pgpImportPubkey(pubkey)
+        env_home_stored = os.getenv('HOME')
+        os.putenv('HOME', temp_home)
+        rpmmacros_file = open(temp_home+'/.rpmmacros', 'w')
+        rpmmacros_file.write('%_dbpath '+rpmdb_path)
+        rpmmacros_file.close()
 
     cmd = ['rpm', '-ql', '--dump', '-p', pkg_filename]
     Settings.get_logger().debug("Running: " + ' '.join(cmd))
@@ -218,6 +236,11 @@ def listpaths(pkg_filename):
             dirs.append(path)
         else:
             files.append(path)
+
+    if rpmdb_path:
+        os.putenv('HOME', env_home_stored)
+        shutil.rmtree(rpmdb_path)
+        shutil.rmtree(temp_home)
 
 
 class Deps(object):

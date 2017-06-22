@@ -36,6 +36,7 @@ from review_dirs import ReviewDirs
 from review_error import ReviewError, SpecParseReviewError
 from settings import Settings
 from url_bug import UrlBug
+from copr_bug import CoprBug
 from version import __version__, BUILD_FULL
 from reports import write_xml_report
 
@@ -75,8 +76,6 @@ class ReviewHelper(object):
     def _do_report(self, outfile=None):
         ''' Create a review report'''
         clock = time.time()
-        self.log.info('Getting .spec and .srpm Urls from : '
-                      + self.bug.get_location())
 
         Settings.dump()
         if not self.bug.find_urls():
@@ -96,16 +95,16 @@ class ReviewHelper(object):
         self.log.debug("Url download completed: %.3f" % (time.time() - clock))
 
         Settings.name = self.bug.get_name()
-        self._run_checks(self.bug.spec_file, self.bug.srpm_file, outfile)
+        self._run_checks(self.bug.spec_file, self.bug.srpm_file, self.bug.pubkey, outfile)
 
-    def _run_checks(self, spec, srpm, outfile=None):
+    def _run_checks(self, spec, srpm, pubkey=None, outfile=None):
         ''' Register and run all checks. '''
 
         def apply_color(s, formatter):
             ''' Return s formatted by formatter or plain s. '''
             return formatter(s) if Settings.use_colors else s
 
-        self.checks = Checks(spec, srpm)
+        self.checks = Checks(spec, srpm, pubkey)
         if outfile:
             self.outfile = outfile
         elif Settings.no_report:
@@ -214,6 +213,9 @@ class ReviewHelper(object):
         elif Settings.url:
             self.log.info("Processing bug on url: " + Settings.url)
             self.bug = UrlBug(Settings.url)
+        elif Settings.copr_build_id:
+            self.log.info("Processing COPR build: " + Settings.copr_build_id)
+            self.bug = CoprBug(Settings.copr_build_id)
         elif Settings.bug:
             self.log.info("Processing bugzilla bug: " + Settings.bug)
             self.bug = BugzillaBug(Settings.bug)

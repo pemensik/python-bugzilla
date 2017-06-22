@@ -61,6 +61,9 @@ changes in user's group list is not read until a new login.
 Run against Fedora bugzilla at bugzilla.redhat.com, using the bugzilla
 bug number
 .TP 4
+.B --copr-build <build_id>
+Run against COPR build identified by its ID. Implies --prebuilt.
+.TP 4
 .B -n, --name <name>
 Runs the checks against the named spec and source rpm located in the
 current working directory. The files are expected to have the names
@@ -268,6 +271,13 @@ is needed:
 .IP "" 4
 $ wget http://somewhere.com/bad-srpmlink -O my-package-1.2-1.fc16.src.rpm
 $ fedora-review --rpm-spec -n my-package-1.2-1.fc16.src.rpm
+.fi
+.PP
+You can use this command to run a review against a COPR build with a given ID
+(the ID 670893 is just an example one):
+.nf
+.IP "" 4
+$ fedora-review --copr-build 670893
 .fi
 
 .SH FILES

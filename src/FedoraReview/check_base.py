@@ -184,6 +184,7 @@ class GenericCheck(AbstractCheck):
     buildsrc   = property(lambda self: self.checks.buildsrc)
     log        = property(lambda self: self.checks.log)
     rpms       = property(lambda self: self.checks.rpms)
+    pubkey     = property(lambda self: self.checks.pubkey)
 
     def run(self):
         ''' GenericCheck is usually used indirectly through CheckBase '''
