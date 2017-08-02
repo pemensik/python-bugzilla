@@ -155,50 +155,6 @@ class CheckBuildCompilerFlags(GenericCheckBase):
         self.set_passed(self.PENDING)
 
 
-class CheckBuildRequires(GenericCheckBase):
-    '''
-    MUST: All build dependencies must be listed in BuildRequires,
-    except for any that are listed in the exceptions section of the
-    Packaging Guidelines Inclusion of those as BuildRequires is
-    optional. Apply common sense.
-    '''
-    def __init__(self, base):
-        GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Exceptions_2'
-        self.text = 'All build dependencies are listed in BuildRequires,' \
-                    ' except for any that are  listed in the exceptions' \
-                    ' section of Packaging Guidelines.'
-        self.automatic = True
-        self.type = 'MUST'
-
-    def run(self):
-
-        if self.checks.checkdict['CheckBuild'].is_pending or \
-            Settings.prebuilt:
-                self.set_passed(self.PENDING, 'Using prebuilt rpms.')
-        elif self.checks.checkdict['CheckBuild'].is_passed:
-            brequires = self.spec.build_requires
-            pkg_by_default = ['bash', 'bzip2', 'coreutils', 'cpio',
-                              'diffutils', 'fedora-release', 'findutils',
-                              'gawk', 'gcc', 'gcc-c++', 'grep', 'gzip',
-                              'info', 'make', 'patch', 'redhat-rpm-config',
-                              'rpm-build', 'sed', 'shadow-utils', 'tar',
-                              'unzip', 'util-linux-ng', 'which', 'xz']
-            intersec = list(set(brequires).intersection(set(pkg_by_default)))
-            if intersec:
-                self.set_passed(self.FAIL, 'These BR are not needed: %s' % (
-                    ' '.join(intersec)))
-            else:
-                self.set_passed(self.PASS)
-        else:
-            self.set_passed(self.FAIL,
-                            'The package did not build.'
-                            ' BR could therefore not be checked or the'
-                            ' package failed to build because of'
-                            ' missing BR')
-
-
 class CheckChangelogFormat(GenericCheckBase):
     ''' Changelog in correct format. '''
 
