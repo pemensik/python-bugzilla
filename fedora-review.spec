@@ -119,9 +119,9 @@ cp -a pep8.conf pylint.conf "$RPM_BUILD_ROOT%{_datadir}/%{name}"
 cd test
 export REVIEW_LOGLEVEL=warning
 export MAKE_RELEASE=1
-mock --quiet -r fedora-21-i386 --init
-mock --quiet -r fedora-20-i386 --init
-mock --quiet -r fedora-21-i386 --uniqueext=hugo --init
+mock --quiet -r fedora-25-i386 --init
+mock --quiet -r fedora-26-i386 --init
+mock --quiet -r fedora-26-i386 --uniqueext=hugo --init
 %{__python2} -m unittest discover -f
 %endif
 
