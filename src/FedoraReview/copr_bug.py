@@ -32,6 +32,7 @@ from review_error import ReviewError
 from review_dirs import ReviewDirs
 
 COPR_API_URL_TEMPLATE = 'https://copr.fedoraproject.org/api/coprs/build/{}/'
+#COPR_API_URL_TEMPLATE = 'http://localhost:8080/api/coprs/build/{}/'
 
 
 class CoprBug(UrlBug):
@@ -45,9 +46,6 @@ class CoprBug(UrlBug):
         self.build_data = self.get_build_data()
         url = self.get_location()
         UrlBug.__init__(self, url)
-
-        self.pubkey_url = None
-        self.pubkey = None
 
         self.rpm_urls = None
         self.copr_build_dir = os.path.join(
@@ -65,7 +63,7 @@ class CoprBug(UrlBug):
     def find_urls(self):
         """ Retrieve the page and parse srpm, rpm and spec url. """
         # pylint: disable=bare-except
-        self.log.info('Getting .spec, .srpm, .rpm, and pubkey.gpg urls...')
+        self.log.info('Getting .spec, .srpm, .rpm')
         try:
             self.find_srpm_url()
             self.log.info("  --> SRPM url: " + self.srpm_url)
@@ -73,8 +71,6 @@ class CoprBug(UrlBug):
             self.log.info("  --> Spec url: " + self.spec_url)
             self.find_rpm_urls()
             self.log.info("  --> RPM urls: " + ' '.join(self.rpm_urls))
-            self.find_pubkey_url()
-            self.log.info("  --> Public key url: " + self.pubkey_url)
         except ReviewError as fre:
             raise fre
         except:
@@ -82,10 +78,6 @@ class CoprBug(UrlBug):
             self.log.error('Cannot find usable urls here.')
             return False
         return True
-
-    def find_pubkey_url(self):
-        """ Get url of pubkey, rpms are signed with """
-        self.pubkey_url = self.build_data['results'] + '/pubkey.gpg'
 
     def find_rpm_urls(self):
         """ Get rpm urls for the build"""
@@ -100,13 +92,12 @@ class CoprBug(UrlBug):
 
     def do_download_files(self):
         """ Download all the necessary files """
-        self.log.info('Downloading .spec, .srpm, .rpm, and pubkey...')
+        self.log.info('Downloading .spec, .srpm, .rpm')
         if not self.srpm_file:
             self.do_download_srpm()
         if not self.spec_file:
             self.do_download_spec()
         self.do_download_rpms()
-        self.do_download_pubkey()
         return True
 
     def do_download_rpms(self):
@@ -118,25 +109,6 @@ class CoprBug(UrlBug):
             rpm_name = os.path.basename(rpm_url)
             rpm_path = os.path.join(self.copr_build_dir, rpm_name)
             self.urlretrieve(rpm_url, rpm_path)
-
-    def do_download_pubkey(self):
-        """
-        Download pubkey that downloaded rpms were signed with and also
-        dearmor it for further use.
-        Raises IOError.
-        """
-        pubkey_path = os.path.join(
-            self.copr_build_dir, 'pubkey.gpg')
-        self.urlretrieve(self.pubkey_url, pubkey_path)
-        cmd = ['gpg2', '--dearmor']
-        pubkey_in = open(pubkey_path, 'r')
-        process = subprocess.Popen(
-            cmd, stdout=subprocess.PIPE, stdin=pubkey_in)
-        stdout, _ = process.communicate()
-        if process.returncode != 0:
-            print("Could not dearmor public key. Exiting.", sys.stderr)
-            sys.exit(1)
-        self.pubkey = stdout
 
     def get_build_data(self):
         """ Fetch build data from COPR and return them as json """

@@ -263,7 +263,7 @@ class ChecksLister(_ChecksLoader):
 class Checks(_ChecksLoader):
     ''' Interface class to run checks.  '''
 
-    def __init__(self, spec_file, srpm_file, pubkey=None):
+    def __init__(self, spec_file, srpm_file):
         ''' Create a Checks set. srpm_file and spec_file are required,
         unless invoked from ChecksLister.
         '''
@@ -271,9 +271,8 @@ class Checks(_ChecksLoader):
         self.spec = SpecFile(spec_file, self.flags)
         self.srpm = SRPMFile(srpm_file)
         self.srpm.unpack()
-        self.pubkey = pubkey
         self.data = self.Data()
-        self.data.rpms = RpmDataSource(self.spec, pubkey)
+        self.data.rpms = RpmDataSource(self.spec)
         self.data.buildsrc = BuildFilesSource()
         self.data.sources = SourcesDataSource(self.spec)
         self._clock = None

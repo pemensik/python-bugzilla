@@ -95,16 +95,16 @@ class ReviewHelper(object):
         self.log.debug("Url download completed: %.3f" % (time.time() - clock))
 
         Settings.name = self.bug.get_name()
-        self._run_checks(self.bug.spec_file, self.bug.srpm_file, self.bug.pubkey, outfile)
+        self._run_checks(self.bug.spec_file, self.bug.srpm_file, outfile)
 
-    def _run_checks(self, spec, srpm, pubkey=None, outfile=None):
+    def _run_checks(self, spec, srpm, outfile=None):
         ''' Register and run all checks. '''
 
         def apply_color(s, formatter):
             ''' Return s formatted by formatter or plain s. '''
             return formatter(s) if Settings.use_colors else s
 
-        self.checks = Checks(spec, srpm, pubkey)
+        self.checks = Checks(spec, srpm)
         if outfile:
             self.outfile = outfile
         elif Settings.no_report:

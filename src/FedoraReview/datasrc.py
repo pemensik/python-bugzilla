@@ -198,10 +198,9 @@ class BuildFilesSource(AbstractDataSource):
 class RpmDataSource(AbstractDataSource):
     ''' The binary rpms and their filelists. '''
 
-    def __init__(self, spec, pubkey=None):
+    def __init__(self, spec):
         AbstractDataSource.__init__(self)
         self.spec = spec
-        self.pubkey = pubkey
         self.containers = None
         self.rpms_by_pkg = None
 
@@ -214,7 +213,7 @@ class RpmDataSource(AbstractDataSource):
         for pkg in self.spec.packages:
             nvr = self.spec.get_package_nvr(pkg)
             self.rpms_by_pkg[pkg] = RpmFile(
-                pkg, nvr.version, nvr.release, self.pubkey)
+                pkg, nvr.version, nvr.release)
 
 
     def get_filelist(self, container=None):

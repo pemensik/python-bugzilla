@@ -41,7 +41,6 @@ class AbstractBug(HelpersMixin):
      - spec_url: valid after find_urls, possibly None
      - srpm_file valid after download_files.
      - spec_file valid after download_files.
-     - pubkey: public key packet for download files if signed.
      - name: name of bug, possibly '?'.
     Concrete implementations basically understands how to
     set the urls, this base class handles the rest.
@@ -64,7 +63,6 @@ class AbstractBug(HelpersMixin):
         self.srpm_url = None
         self.spec_file = None
         self.srpm_file = None
-        self.pubkey = None
         self.dir = None
 
     @abstractmethod

@@ -71,35 +71,16 @@ class BuildCheckBase(CheckBase):
         """ Runs rpmlint against the provided files.
 
         arg: filenames, list of filenames  to run rpmlint on
-        arg: pubkey for the package to be checked
         """
-        rpmdb_path = None
-        temp_home = None
-        if self.pubkey:
-            rpmdb_path = tempfile.mkdtemp()
-            temp_home = tempfile.mkdtemp()
-            os.mknod(os.path.join(rpmdb_path, '.rpm.lock'))
-            rpm.addMacro('_dbpath', rpmdb_path)
-            ts = rpm.TransactionSet()
-            ts.pgpImportPubkey(self.pubkey)
-            env_home_stored = os.getenv('HOME')
-            os.putenv('HOME', temp_home)
-            rpmmacros_file = open(temp_home+'/.rpmmacros', 'w')
-            rpmmacros_file.write('%_dbpath '+rpmdb_path)
-            rpmmacros_file.close()
-
-        cmd = 'rpmlint -f .rpmlint ' + ' '.join(filenames)
-        out = 'Checking: '
-        sep = '\n' + ' ' * len(out)
-        out += sep.join([os.path.basename(f) for f in filenames])
-        out += '\n'
-        out += self._run_cmd(cmd)
-        out += '\n'
-
-        if rpmdb_path:
-            os.putenv('HOME', env_home_stored)
-            shutil.rmtree(rpmdb_path)
-            shutil.rmtree(temp_home)
+        with tempfile.NamedTemporaryFile() as rpmlint_cfg:
+            rpmlint_cfg.write('addFilter("unknown-key")') # ignore signature check
+            cmd = 'rpmlint -f ' + rpmlint_cfg.name + ' ' + ' '.join(filenames)
+            out = 'Checking: '
+            sep = '\n' + ' ' * len(out)
+            out += sep.join([os.path.basename(f) for f in filenames])
+            out += '\n'
+            out += self._run_cmd(cmd)
+            out += '\n'
 
         with open('rpmlint.txt', 'w') as f:
             f.write(out)
@@ -196,7 +177,7 @@ class CheckBuild(BuildCheckBase):
                 for pkg in self.spec.packages:
                     nvr = self.spec.get_package_nvr(pkg)
                     path = Mock.get_package_rpm_path(nvr)
-                    dirs, files = deps.listpaths(path, self.pubkey)
+                    dirs, files = deps.listpaths(path)
                     f.write(pkg + '\n')
                     f.write('=' * len(pkg) + '\n')
                     for line in sorted(dirs):

@@ -194,25 +194,10 @@ def list_paths(pkgs):
     return paths.split()
 
 
-def listpaths(pkg_filename, pubkey=None):
+def listpaths(pkg_filename):
     ''' Return lists of files and dirs in local pkg. '''
 
-    rpmdb_path = None
-    temp_home = None
-    if pubkey:
-        rpmdb_path = tempfile.mkdtemp()
-        temp_home = tempfile.mkdtemp()
-        os.mknod(os.path.join(rpmdb_path, '.rpm.lock'))
-        rpm_module.addMacro('_dbpath', rpmdb_path)
-        ts = rpm_module.TransactionSet()
-        ts.pgpImportPubkey(pubkey)
-        env_home_stored = os.getenv('HOME')
-        os.putenv('HOME', temp_home)
-        rpmmacros_file = open(temp_home+'/.rpmmacros', 'w')
-        rpmmacros_file.write('%_dbpath '+rpmdb_path)
-        rpmmacros_file.close()
-
-    cmd = ['rpm', '-ql', '--dump', '-p', pkg_filename]
+    cmd = ['rpm', '-ql', '--dump', '--nosignature', '-p', pkg_filename]
     Settings.get_logger().debug("Running: " + ' '.join(cmd))
     try:
         rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE)
@@ -236,11 +221,6 @@ def listpaths(pkg_filename, pubkey=None):
             dirs.append(path)
         else:
             files.append(path)
-
-    if rpmdb_path:
-        os.putenv('HOME', env_home_stored)
-        shutil.rmtree(rpmdb_path)
-        shutil.rmtree(temp_home)
 
 
 class Deps(object):

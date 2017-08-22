@@ -34,10 +34,9 @@ class RpmFile(object):
     '''
     # pylint: disable=W0212
 
-    def __init__(self, pkg_name, version, release, pubkey=None):
+    def __init__(self, pkg_name, version, release):
         '''
         Create a RPM wrapper given a package name.
-        arg pubkey: pubkey to the key the package is signed with
         '''
         self.log = Settings.get_logger()
         self._inited = False
@@ -46,7 +45,6 @@ class RpmFile(object):
         self.release = release
         self.filename = None
         self.header = None
-        self.pubkey = pubkey
 
     def _format_deps(self, names, versions, sense):
         """ Format a set of deps to spec file syntax. """
@@ -78,25 +76,13 @@ class RpmFile(object):
             return
 
         ts = rpm.TransactionSet()
-
-        rpmdb_path = None
-        if self.pubkey:
-            # create temporary rpmdb into which the key can be imported
-            # as we don't have permissions to import it into the system db.
-            rpmdb_path = tempfile.mkdtemp()
-            os.mknod(os.path.join(rpmdb_path, '.rpm.lock'))
-            rpm.addMacro('_dbpath', rpmdb_path)
-            ts.pgpImportPubkey(self.pubkey)
+        ts.setVSFlags(rpm._RPMVSF_NOSIGNATURES)
 
         self.filename = Mock.get_package_rpm_path(self)
         fd = os.open(self.filename, os.O_RDONLY)
         self.header = ts.hdrFromFdno(fd)
         os.close(fd)
         self._inited = True
-
-        if rpmdb_path:
-            shutil.rmtree(rpmdb_path)
-
 
     # RPMTAG_POSTTRANSPROG are given as list on F18, but not before
     def header_to_str(self, tag):
