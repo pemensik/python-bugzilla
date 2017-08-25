@@ -34,7 +34,7 @@ Download
 --------
 Clone the source using:
 
-    $ git clone -b devel http://git.fedorahosted.org/git/FedoraReview.git
+    $ git clone -b devel https://pagure.io/FedoraReview.git
 
 Alternative repository for users wishing to use github:
 git://github.com/timlau/FedoraReview.git. You might consider cloning
