@@ -119,7 +119,7 @@ class CoprBug(UrlBug):
     def get_location(self):
         """ Get COPR build URI """
         if self.build_data['status'] != 'succeeded':
-            print("Build was not successful. Exiting.", sys.stderr)
+            self.log.error("Build was not successful. Exiting.", sys.stderr)
             sys.exit(1)
 
         for chroot, url in self.build_data['results_by_chroot'].items():
