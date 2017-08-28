@@ -40,21 +40,25 @@ class CoprBug(UrlBug):
 
     def __init__(self, build_id):
         """ Constructor.
-        :arg build_id, id of COPR build
+        :arg build_id: numeric id of COPR build or direct build uri
         """
-        self.build_id = build_id
-        self.build_data = self.get_build_data()
-        url = self.get_location()
-        UrlBug.__init__(self, url)
+        if build_id.startswith('http://') or \
+               build_id.startswith('https://'):
+            uri = build_id
+        else:
+            uri = self.get_location(build_id)
 
+        UrlBug.__init__(self, uri)
         self.rpm_urls = None
-        self.copr_build_dir = os.path.join(
-            os.getcwd(), 'copr-build-' + build_id)
 
+        build_numeric_id = self.get_build_numeric_id(uri)
+        self.copr_build_dir = os.path.join(
+            os.getcwd(), 'copr-build-' + build_numeric_id)
         try:
             os.makedirs(self.copr_build_dir)
         except:
-            pass
+            self.log.error("Build directory cannot be created or exists already.")
+            sys.exit(1)
 
         self.dir = self.copr_build_dir
         ReviewDirs.startdir = self.dir
@@ -110,22 +114,41 @@ class CoprBug(UrlBug):
             rpm_path = os.path.join(self.copr_build_dir, rpm_name)
             self.urlretrieve(rpm_url, rpm_path)
 
-    def get_build_data(self):
+    def get_build_numeric_id(self, uri):
+        uri_last_part = os.path.basename(uri.strip('/'))
+        match = re.match(r'(\d+)-.+', uri_last_part)
+        if not match:
+            self.log.error("Invalid build uri: {}.".format(uri))
+            sys.exit(1)
+        return match.group(1).lstrip('0')
+
+    def get_build_data(self, build_id):
         """ Fetch build data from COPR and return them as json """
         build_data_file = urllib.urlopen(
-            COPR_API_URL_TEMPLATE.format(self.build_id))
+            COPR_API_URL_TEMPLATE.format(build_id))
         return json.load(build_data_file)
 
-    def get_location(self):
+    def get_location(self, build_id):
         """ Get COPR build URI """
-        if self.build_data['status'] != 'succeeded':
-            self.log.error("Build was not successful. Exiting.", sys.stderr)
+        build_data = self.get_build_data(build_id)
+
+        if build_data['status'] != 'succeeded':
+            self.log.error("Build was not successful. Exiting.")
             sys.exit(1)
 
-        for chroot, url in self.build_data['results_by_chroot'].items():
-            if 'rawhide' in chroot:
-                break
-        return url
+        fedora_chroots = filter(
+            lambda pair: pair[0].startswith('fedora'),
+            build_data['results_by_chroot'].items())
+
+        if not fedora_chroots:
+            self.log.error("No Fedora chroot found in the build. Exiting.")
+            sys.exit(1)
+
+        for chroot, uri in fedora_chroots:
+            if chroot.startswith('fedora-rawhide'):
+                return uri
+
+        return uri
 
     def check_options(self):  # pylint: disable=R0201
         ''' Raise error if Settings combination is invalid. '''
