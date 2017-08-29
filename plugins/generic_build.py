@@ -70,17 +70,21 @@ class BuildCheckBase(CheckBase):
     def run_rpmlint(self, filenames):
         """ Runs rpmlint against the provided files.
 
-        arg: filenames, list of filenames  to run rpmlint on
+        arg: filenames, list of filenames to run rpmlint on
         """
-        with tempfile.NamedTemporaryFile() as rpmlint_cfg:
-            rpmlint_cfg.write('addFilter("unknown-key")') # ignore signature check
-            cmd = 'rpmlint -f ' + rpmlint_cfg.name + ' ' + ' '.join(filenames)
-            out = 'Checking: '
-            sep = '\n' + ' ' * len(out)
-            out += sep.join([os.path.basename(f) for f in filenames])
-            out += '\n'
-            out += self._run_cmd(cmd)
-            out += '\n'
+        rpmlint_cfg = tempfile.NamedTemporaryFile(delete=False)
+        rpmlint_cfg.write('addFilter("unknown-key")')
+        rpmlint_cfg.close()
+
+        cmd = 'rpmlint -f ' + rpmlint_cfg.name + ' ' + ' '.join(filenames)
+        out = 'Checking: '
+        sep = '\n' + ' ' * len(out)
+        out += sep.join([os.path.basename(f) for f in filenames])
+        out += '\n'
+        out += self._run_cmd(cmd)
+        out += '\n'
+
+        os.unlink(rpmlint_cfg.name)
 
         with open('rpmlint.txt', 'w') as f:
             f.write(out)
