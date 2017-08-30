@@ -33,7 +33,6 @@ from review_dirs import ReviewDirs
 from settings import Settings
 
 COPR_API_URL_TEMPLATE = 'https://copr.fedoraproject.org/api/coprs/build/{}/'
-#COPR_API_URL_TEMPLATE = 'http://localhost:8080/api/coprs/build/{}/'
 
 
 class CoprBug(UrlBug):
