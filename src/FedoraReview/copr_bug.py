@@ -25,7 +25,6 @@ import json
 import sys
 import re
 import os
-import subprocess
 import platform
 
 from url_bug import UrlBug
