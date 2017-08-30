@@ -84,7 +84,8 @@ def _add_modes(modes):
                        ' url to bug page.')
     modes.add_argument('--copr-build', default=None, dest='copr_build_descriptor',
                        metavar='<build_descriptor>',
-                       help='Use COPR build identified by its ID. \
+                       help='Use COPR build identified by its ID,'
+                       ' frontend URI, or backend URI. \
                        Implies --prebuilt.')
     modes.add_argument('-d', '--display-checks', default=False,
                        action='store_true', dest='list_checks',
