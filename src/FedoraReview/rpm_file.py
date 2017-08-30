@@ -20,9 +20,7 @@ Binary rpm file management.
 '''
 
 import os
-import shutil
 import rpm
-import tempfile
 
 from mock import Mock
 from settings import Settings

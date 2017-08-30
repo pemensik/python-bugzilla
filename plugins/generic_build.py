@@ -32,7 +32,6 @@ import os.path
 import shutil
 import subprocess
 import sys
-import rpm
 import tempfile
 
 # pylint: disable=W0611

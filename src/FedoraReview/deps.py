@@ -18,14 +18,11 @@
 ''' Interface to package dependencies. '''
 
 import subprocess
-import tempfile
-import os
 try:
     from subprocess import check_output          # pylint: disable=E0611
 except ImportError:
     from FedoraReview.el_compat import check_output
 
-import rpm as rpm_module
 from settings import Settings
 
 

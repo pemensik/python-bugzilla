@@ -26,7 +26,6 @@ import re
 import urllib
 from subprocess import Popen, PIPE
 import hashlib
-import os
 
 from settings import Settings
 from review_error import ReviewError
