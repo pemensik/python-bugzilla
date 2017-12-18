@@ -61,6 +61,7 @@ class Registry(RegistryBase):
     def register_flags(self):
         epel5 = self.Flag('EPEL5', 'Review package for EPEL5', __file__)
         epel6 = self.Flag('EPEL6', 'Review package for EPEL6', __file__)
+        epel7 = self.Flag('EPEL7', 'Review package for EPEL7', __file__)
         disttag = self.Flag('DISTTAG',
                             'Default disttag e. g., "fc21".',
                             __file__)
@@ -69,6 +70,7 @@ class Registry(RegistryBase):
                           __file__)
         self.checks.flags.add(epel5)
         self.checks.flags.add(epel6)
+        self.checks.flags.add(epel7)
         self.checks.flags.add(disttag)
         self.checks.flags.add(batch)
 
