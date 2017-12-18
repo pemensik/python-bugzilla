@@ -1552,11 +1552,12 @@ class CheckUpdateDesktopDatabase(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#desktop-database'
+        self.url = 'https://fedoraproject.org/wiki/EPEL' \
+                   ':Packaging#desktop-database'
         self.text = 'update-desktop-database is invoked in %post and' \
                     ' %postun if package contains desktop file(s)' \
                     ' with a MimeType: entry.'
+
         self.automatic = True
         self.needs.append('generic-large-docs')   # Needed to unpack rpms
         self.type = 'MUST'
@@ -1589,14 +1590,27 @@ class CheckUpdateDesktopDatabase(GenericCheckBase):
             if dt_files:
                 using.append(pkg)
                 rpm_pkg = self.rpms.get(pkg)
-                if not in_list('update-desktop-database',
-                               [rpm_pkg.post, rpm_pkg.postun]):
-                    failed = True
+                if self.flags['EPEL5'] or self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('update-desktop-database',
+                                [rpm_pkg.post, rpm_pkg.postun]):
+                        failed = True
+                else:
+                    if in_list('update-desktop-database',
+                            [rpm_pkg.post, rpm_pkg.postun]):
+                        failed = True
         if not using:
             self.set_passed(self.NA)
             return
         text = "desktop file(s) with MimeType entry in " + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        if self.flags['EPEL5'] or self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = 'https://fedoraproject.org/w/index.php?title=' \
+                       'Packaging:Scriptlets&oldid=494555#desktop-database'
+            self.text = 'update-desktop-database must not be invoked' \
+                        ' in %post and %postun for Fedora 24 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
 
 
 class CheckGioQueryModules(GenericCheckBase):
@@ -1621,14 +1635,27 @@ class CheckGioQueryModules(GenericCheckBase):
             if self.rpms.find(gio_pattern, pkg):
                 using.append(pkg)
                 rpmpkg = self.rpms.get(pkg)
-                if not in_list('gio-querymodules',
-                               [rpmpkg.post, rpmpkg.postun]):
-                    failed = True
+                if self.flags['EPEL5'] or self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('gio-querymodules',
+                                [rpmpkg.post, rpmpkg.postun]):
+                        failed = True
+                else:
+                    if in_list('gio-querymodules',
+                                [rpmpkg.post, rpmpkg.postun]):
+                        failed = True
         if not using:
             self.set_passed(self.NA)
             return
         text = "gio module file(s) in " + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        if self.flags['EPEL5'] or self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = 'https://fedoraproject.org/w/index.php?title=' \
+                       'Packaging:Scriptlets&oldid=494555#GIO_modules'
+            self.text = 'gio-querymodules must not be invoked in %postun' \
+                        ' and %post ifor Fedora 24 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
 
 
 class CheckGtkQueryModules(GenericCheckBase):
@@ -1636,9 +1663,10 @@ class CheckGtkQueryModules(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#GTK.2B_modules'
+        self.url = 'https://fedoraproject.org/wiki/EPEL' \
+                   ':Packaging#GTK.2B_modules'
         self.text = 'gtk-query-immodules is invoked when required'
+
         self.automatic = True
         self.type = 'MUST'
 
@@ -1651,14 +1679,28 @@ class CheckGtkQueryModules(GenericCheckBase):
             if self.rpms.find(pattern, pkg):
                 using.append(pkg)
                 rpmpkg = self.rpms.get(pkg)
-                if not in_list('gtk-query-immodules',
-                               [rpmpkg.postun, rpmpkg.posttrans]):
-                    failed = True
+                if self.flags['EPEL5'] or self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('gtk-query-immodules',
+                                [rpmpkg.postun, rpmpkg.posttrans]):
+                        failed = True
+                else:
+                    if in_list('gtk-query-immodules',
+                                [rpmpkg.postun, rpmpkg.posttrans]):
+                        failed = True
+
         if not using:
             self.set_passed(self.NA)
             return
         text = "Gtk module file(s) in " + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        if self.flags['EPEL5'] or self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = 'https://fedoraproject.org/w/index.php?title=' \
+                       'Packaging:Scriptlets&oldid=494555#GTK.2B_modules'
+            self.text = 'gtk-query-immodules must not be invoked for' \
+                        ' Fedora 24 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
 
 
 class CheckGlibCompileSchemas(GenericCheckBase):
@@ -1666,10 +1708,11 @@ class CheckGlibCompileSchemas(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#GSettings_Schema'
+        self.url = 'https://fedoraproject.org/wiki/EPEL' \
+                   ':Packaging#GSettings_Schema'
         self.text = 'glib-compile-schemas is run in %postun and' \
                     ' %posttrans if package has *.gschema.xml files. '
+
         self.automatic = True
         self.type = 'MUST'
 
@@ -1680,14 +1723,28 @@ class CheckGlibCompileSchemas(GenericCheckBase):
             if self.rpms.find('*.gschema.xml', pkg):
                 using.append(pkg)
                 rpm_pkg = self.rpms.get(pkg)
-                if not in_list('glib-compile-schemas',
-                               [rpm_pkg.postun, rpm_pkg.posttrans]):
-                    failed = True
+                if self.flags['EPEL5'] or self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('glib-compile-schemas',
+                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                        failed = True
+                else:
+                    if in_list('glib-compile-schemas',
+                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                        failed = True
+
         if not using:
             self.set_passed(self.NA)
             return
         text = 'gschema file(s) in ' + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        if self.flags['EPEL5'] or self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = 'https://fedoraproject.org/w/index.php?title=' \
+                       'Packaging:Scriptlets&oldid=494555#GSettings_Schema'
+            self.text = 'glib-compile-schemas must not be run in %postun and' \
+                        ' %posttrans for Fedora 24 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
 
 
 class CheckGconfSchemaInstall(GenericCheckBase):

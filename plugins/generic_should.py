@@ -117,7 +117,7 @@ class CheckBuildroot(GenericShouldCheckBase):
 
 
 class CheckClean(GenericShouldCheckBase):
-    ''' Packags has or has not %clean depending on EPEL5. '''
+    ''' Package has or has not %clean depending on EPEL5. '''
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -749,9 +749,9 @@ class CheckUpdateMimeDatabase(GenericShouldCheckBase):
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#mimeinfo'
-        self.text = 'update-mime-database is invoked in %post and' \
+        self.url = 'https://fedoraproject.org/wiki/EPEL' \
+                   ':Packaging#mimeinfo'
+        self.text = 'update-mime-database is invoked in %posttrans and' \
                     ' %postun if package stores mime configuration' \
                     ' in /usr/share/mime/packages.'
 
@@ -765,14 +765,29 @@ class CheckUpdateMimeDatabase(GenericShouldCheckBase):
             if self.rpms.find('/usr/share/mime/packages/*', pkg):
                 using.append(pkg)
                 rpm_pkg = self.rpms.get(pkg)
-                if not in_list('update-mime-database',
-                               [rpm_pkg.postun, rpm_pkg.post]):
-                    failed = True
+                if self.flags['EPEL5'] or self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('update-mime-database',
+                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                        failed = True
+                else:
+                    if in_list('update-mime-database',
+                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                        failed = True
+
         if not using:
             self.set_passed(self.NA)
             return
-        text = "mimeinfo files in: " + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        text = 'mimeinfo file(s) in ' + ', '.join(using)
+        if self.flags['EPEL5'] or self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = 'https://fedoraproject.org/w/index.php?title=' \
+                       'Packaging:Scriptlets&oldid=494555#mimeinfo'
+            self.text = 'update-mime-database must not be run in %postun and' \
+                        ' %posttrans for Fedora 24 and later.'
+
+            self.set_passed(self.FAIL if failed else self.NA, text)
 
 
 # vim: set expandtab ts=4 sw=4:
