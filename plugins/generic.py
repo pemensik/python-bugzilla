@@ -1804,5 +1804,51 @@ class CheckInfoInstall(GenericCheckBase):
         self.set_passed(self.FAIL if failed else self.PENDING, text)
 
 
+class CheckGdkPixbufLoaders(GenericCheckBase):
+    ''' Check that gdk-pixbuf-query-loaders is run if required. '''
+
+    def __init__(self, base):
+        GenericCheckBase.__init__(self, base)
+        self.url = 'https://fedoraproject.org/wiki/EPEL' \
+                   ':Packaging#gdk-pixbuf_loaders'
+        self.text = 'gdk-pixbuf-query-loaders is invoked in %post and' \
+                    ' %postun to update gdk-pixbuf'
+
+        self.automatic = True
+        self.type = 'MUST'
+
+    def run(self):
+        using = []
+        failed = False
+        libdir = Mock.get_macro('%_libdir', self.spec, self.flags)
+        pattern = os.path.join(libdir, 'gdk-pixbuf-2.0/2.10.0/loaders/', '*')
+        for pkg in self.spec.packages:
+            if self.rpms.find(pattern, pkg):
+                using.append(pkg)
+                rpmpkg = self.rpms.get(pkg)
+                if self.flags['EPEL5'] or self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('gdk-pixbuf-query-loaders',
+                                [rpmpkg.postun, rpmpkg.post]):
+                        failed = True
+                else:
+                    if in_list('gdk-pixbuf-query-loaders',
+                                [rpmpkg.postun, rpmpkg.post]):
+                        failed = True
+
+        if not using:
+            self.set_passed(self.NA)
+            return
+        text = "gdk-pixbux module file(s) in " + ', '.join(using)
+        if self.flags['EPEL5'] or self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = 'https://fedoraproject.org/w/index.php?title=' \
+                       'Packaging:Scriptlets&oldid=494555#gdk-pixbuf_loaders'
+            self.text = 'gdk-pixbuf-query-loaders must not be invoked for' \
+                        ' Fedora 24 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
+
+
 #
 # vim: set expandtab ts=4 sw=4:
