@@ -1850,5 +1850,68 @@ class CheckGdkPixbufLoaders(GenericCheckBase):
             self.set_passed(self.FAIL if failed else self.NA, text)
 
 
+class CheckSystemdUnitdirScriplets(GenericCheckBase):
+    ''' Check that Systemd unitdir scriplets are run if required. '''
+
+    def __init__(self, base):
+        GenericCheckBase.__init__(self, base)
+        self.url = 'https://fedoraproject.org/wiki/Packaging' \
+                   ':Scriptlets#Scriptlets'
+        self.text = 'systemd_post is invoked in %post, systemd_preun in' \
+                    ' %preun, and systemd_postun in %postun for Systemd' \
+                    ' service files.'
+        self.automatic = True
+        self.type = 'MUST'
+
+    def run(self):
+        using = []
+        failed = False
+        for pkg in self.spec.packages:
+            if self.rpms.find('/usr/lib/systemd/system/*', pkg):
+                using.append(pkg)
+                rpmpkg = self.rpms.get(pkg)
+                if not in_list('systemd_post', [rpmpkg.post]) \
+                    or not in_list('systemd_preun', [rpmpkg.preun]) \
+                    or not in_list('systemd_postun', [rpmpkg.postun]):
+                    failed = True
+
+        if not using:
+            self.set_passed(self.NA)
+            return
+        text = "Systemd service file(s) in " + ', '.join(using)
+        self.set_passed(self.FAIL if failed else self.PENDING, text)
+
+
+class CheckSystemdUserunitdirScriplets(GenericCheckBase):
+    ''' Check that Systemd userunitdir scriplets are run if required. '''
+
+    def __init__(self, base):
+        GenericCheckBase.__init__(self, base)
+        self.url = 'https://fedoraproject.org/wiki/Packaging' \
+                   ':Scriptlets#User_units'
+        self.text = 'systemd_user_post is invoked in %post and' \
+                    ' systemd_user_preun in %preun for Systemd' \
+                    ' user units service files.'
+        self.automatic = True
+        self.type = 'MUST'
+
+    def run(self):
+        using = []
+        failed = False
+        for pkg in self.spec.packages:
+            if self.rpms.find('/usr/lib/systemd/user/*', pkg):
+                using.append(pkg)
+                rpmpkg = self.rpms.get(pkg)
+                if not in_list('systemd_user_post', [rpmpkg.post]) \
+                    or not in_list('systemd_user_preun', [rpmpkg.preun]):
+                    failed = True
+
+        if not using:
+            self.set_passed(self.NA)
+            return
+        text = "Systemd user unit service file(s) in " + ', '.join(using)
+        self.set_passed(self.FAIL if failed else self.PENDING, text)
+
+
 #
 # vim: set expandtab ts=4 sw=4:
