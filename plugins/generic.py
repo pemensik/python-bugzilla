@@ -1138,6 +1138,8 @@ class CheckOwnOther(GenericCheckBase):
             my_dirs = []
             allowed = set(self.spec.packages)
             for rpm_dir in rpm_dirs:
+                if '/usr/lib/.build-id' in rpm_dir:
+                    continue
                 if [d for d in my_dirs if rpm_dir.startswith(d)]:
                     continue
                 owners = set(deps.list_owners(rpm_dir))
