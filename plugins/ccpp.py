@@ -99,7 +99,7 @@ class CheckHeaderFiles(CCppCheckBase):
             for path in self.rpms.find_all('*.h', pkg):
                 # header files (.h) under /usr/src/debug/* will be in
                 #  the -debuginfo package.
-                if path.startswith('/usr/src/debug/') and '-debuginfo' in pkg:
+                if path.startswith('/usr/src/debug/') and ('-debuginfo' in pkg or '-debugsource' in pkg):
                     continue
                 # All other .h files should be in a -devel package.
                 if '-devel' not in pkg:
