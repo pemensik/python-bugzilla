@@ -1523,8 +1523,8 @@ class CheckUpdateIconCache(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#Icon_Cache'
+        self.url = 'https://fedoraproject.org/wiki/EPEL' \
+                   ':Packaging#Icon_Cache'
         self.text = 'gtk-update-icon-cache is invoked in %postun' \
                     ' and %posttrans if package contains icons.'
         self.automatic = True
@@ -1537,14 +1537,26 @@ class CheckUpdateIconCache(GenericCheckBase):
             if self.rpms.find('/usr/share/icons/*', pkg):
                 using.append(pkg)
                 rpm_pkg = self.rpms.get(pkg)
-                if not in_list('gtk-update-icon-cache',
-                               [rpm_pkg.postun, rpm_pkg.posttrans]):
-                    failed = True
+                if self.flags['EPEL5'] or self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('gtk-update-icon-cache',
+                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                        failed = True
+                else:
+                    if in_list('gtk-update-icon-cache',
+                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                        failed = True
         if not using:
             self.set_passed(self.NA)
             return
         text = "icons in " + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        if self.flags['EPEL5'] or self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = ''
+            self.text = 'gtk-update-icon-cache must not be invoked' \
+                        ' in %post and %posttrans for Fedora 26 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
 
 
 class CheckUpdateDesktopDatabase(GenericCheckBase):
