@@ -10,8 +10,8 @@ import urlgrabber
 import urlgrabber.progress
 import optparse
 
-BASEURL = 'http://kojipkgs.fedoraproject.org/work/'
-HUBURL = 'http://koji.fedoraproject.org/kojihub'
+BASEURL = 'https://kojipkgs.fedoraproject.org/work/'
+HUBURL = 'https://koji.fedoraproject.org/kojihub'
 
 
 def _do_download(task, session, opts):
