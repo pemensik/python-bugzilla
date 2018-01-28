@@ -306,7 +306,7 @@ class CheckDefattr(GenericCheckBase):
     def run(self):
         has_defattr = False
         for pkg in self.spec.packages:
-            if pkg.endswith('-debuginfo'):
+            if pkg.endswith('-debuginfo') or pkg.endswith('-debugsource'):
                 # auto-generated %defattr, ignore
                 continue
             for line in self.spec.get_files(pkg):
@@ -1128,7 +1128,7 @@ class CheckOwnOther(GenericCheckBase):
             if path.endswith('.src.rpm'):
                 return True
             pkg = path.rsplit('-', 2)[0]
-            return pkg.endswith('-debuginfo')
+            return pkg.endswith('-debuginfo') or pkg.endswith('-debugsource')
 
         bad_owners_by_dir = {}
         rpm_files = glob(os.path.join(Mock.resultdir, '*.rpm'))
