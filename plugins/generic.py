@@ -1882,20 +1882,21 @@ class CheckSystemdUnitdirScriplets(GenericCheckBase):
     def run(self):
         using = []
         failed = False
+        systemd_post_re = re.compile(re.escape(rpm.expandMacro('%systemd_post .*.service')).replace('\.\*', '.*')[2:-4], re.M)
+        systemd_preun_re = re.compile(re.escape(rpm.expandMacro('%systemd_preun .*.service')).replace('\.\*', '.*')[2:-4], re.M)
         for pkg in self.spec.packages:
             if self.rpms.find('/usr/lib/systemd/system/*', pkg):
                 using.append(pkg)
                 rpmpkg = self.rpms.get(pkg)
-                if not in_list('systemd_post', [rpmpkg.post]) \
-                    or not in_list('systemd_preun', [rpmpkg.preun]) \
-                    or not in_list('systemd_postun', [rpmpkg.postun]):
+                if not systemd_post_re.search(str(rpmpkg.post)) \
+                    or not systemd_preun_re.search(str(rpmpkg.preun)):
                     failed = True
 
         if not using:
             self.set_passed(self.NA)
             return
         text = "Systemd service file(s) in " + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        self.set_passed(self.FAIL if failed else self.PASS, text)
 
 
 class CheckSystemdUserunitdirScriplets(GenericCheckBase):
@@ -1914,19 +1915,21 @@ class CheckSystemdUserunitdirScriplets(GenericCheckBase):
     def run(self):
         using = []
         failed = False
+        systemd_user_post_re = re.compile(re.escape(rpm.expandMacro('%systemd_user_post .*.service')).replace('\.\*', '.*')[2:], re.M)
+        systemd_user_preun_re = re.compile(re.escape(rpm.expandMacro('%systemd_user_preun .*.service')).replace('\.\*', '.*')[2:], re.M)
         for pkg in self.spec.packages:
             if self.rpms.find('/usr/lib/systemd/user/*', pkg):
                 using.append(pkg)
                 rpmpkg = self.rpms.get(pkg)
-                if not in_list('systemd_user_post', [rpmpkg.post]) \
-                    or not in_list('systemd_user_preun', [rpmpkg.preun]):
+                if not systemd_user_post_re.search(str(rpmpkg.post)) \
+                    or not systemd_user_preun_re.search(str(rpmpkg.preun)):
                     failed = True
 
         if not using:
             self.set_passed(self.NA)
             return
         text = "Systemd user unit service file(s) in " + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        self.set_passed(self.FAIL if failed else self.PASS, text)
 
 
 #
