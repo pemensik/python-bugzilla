@@ -1929,5 +1929,58 @@ class CheckSystemdUserunitdirScriplets(GenericCheckBase):
         self.set_passed(self.FAIL if failed else self.PENDING, text)
 
 
+class CheckIfDepsDeprecated(GenericCheckBase):
+    '''
+    MUST: Check if package does not depend on deprecated() packages
+    '''
+
+    def __init__(self, base):
+        GenericCheckBase.__init__(self, base)
+        self.url = 'https://fedoraproject.org/wiki/Packaging:' \
+            'Deprecating_Packages'
+        self.text = 'Package must not depend on deprecated() packages.'
+        self.automatic = True
+        self.type = 'MUST'
+
+    def run_on_applicable(self):
+
+        # pylint: disable=R0912
+        def resolve(requires_arg):
+            '''
+            Resolve list of symbols to packages in srpm or by repoquery,
+            skipping any version requirements.
+            '''
+            pkgs = []
+            requires = [re.split('[<=>]+', r)[0] for r in requires_arg]
+            requires_to_process = list(requires)
+            for r in requires:
+                if r.startswith('rpmlib'):
+                    requires_to_process.remove(r)
+                    continue
+                for pkg in self.spec.packages:
+                    if r in self.rpms.get(pkg).provides:
+                        requires_to_process.remove(r)
+                        break
+            if requires_to_process:
+                pkgs.extend(deps.resolve(requires_to_process))
+            return set(pkgs)
+
+
+        pkg_deps = set()
+        for pkg in self.spec.packages:
+            pkg_deps |= resolve(self.rpms.get(pkg).requires)
+
+        pkg_deps |= set(self.spec.build_requires)
+
+        for pkg in pkg_deps:
+            provides = deps.list_provides(pkg)
+            if any('deprecated()' in p for p in provides):
+                self.set_passed(self.FAIL, pkg + ' is deprecated, you must '\
+                    'not depend on it.')
+                return
+
+        self.set_passed(self.PASS)
+
+
 #
 # vim: set expandtab ts=4 sw=4:

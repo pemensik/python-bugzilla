@@ -64,6 +64,31 @@ def list_deps(pkgs):
         deps.append(name.rsplit('-', 2)[0])
 
 
+def list_provides(pkgs):
+    ''' Return list of all provides for named pkgs (scalar or list). '''
+
+    if not isinstance(pkgs, list):
+        pkgs = [pkgs]
+    if not pkgs:
+        return []
+
+    cmd = ['dnf', 'repoquery', '-q', '-C', '--provides']
+    cmd.extend(list(set(pkgs)))
+    Settings.get_logger().debug("Running: " + ' '.join(cmd))
+    try:
+        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    except OSError:
+        Settings.get_logger().warning("Cannot run " + " ".join(cmd))
+        return []
+    provides = []
+    while True:
+        try:
+            line = dnf.stdout.next().strip()
+        except StopIteration:
+            return list(set(provides))
+        provides.append(line)
+
+
 def resolve(reqs):
     ''' Return the packages providing the reqs symbols. '''
 
