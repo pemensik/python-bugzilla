@@ -162,7 +162,7 @@ def list_dirs(pkg_filename):
             # E. g., when given '(contains no files)'
             continue
         mode = int(mode, 8)
-        if mode & 040000:
+        if mode & 0o40000:
             dirs.append(path)
 
 
@@ -252,7 +252,7 @@ def listpaths(pkg_filename):
             # E. g., when given '(contains no files)'
             continue
         mode = int(mode, 8)
-        if mode & 040000:
+        if mode & 0o40000:
             dirs.append(path)
         else:
             files.append(path)
