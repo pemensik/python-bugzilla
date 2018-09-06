@@ -24,9 +24,10 @@ import sys
 import urllib
 
 import rpm
-from review_error import ReviewError, SpecParseReviewError
-from settings import Settings
-from mock import Mock
+
+from .review_error import ReviewError, SpecParseReviewError
+from .settings import Settings
+from .mock import Mock
 
 
 def _lines_in_string(s, raw):

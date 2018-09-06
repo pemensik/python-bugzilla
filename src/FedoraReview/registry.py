@@ -21,9 +21,9 @@ Test module registration support
 import inspect
 
 
-from review_error import ReviewError
-from settings import Settings
-from version import __version__, BUILD_ID
+from .review_error import ReviewError
+from .settings import Settings
+from .version import __version__, BUILD_ID
 
 
 class _Flag(object):

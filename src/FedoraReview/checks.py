@@ -27,13 +27,13 @@ import time
 from operator import attrgetter
 from straight.plugin import load                  # pylint: disable=F0401
 
-from datasrc import RpmDataSource, BuildFilesSource, SourcesDataSource
-from settings import Settings
-from srpm_file import SRPMFile
-from spec_file import SpecFile
-from review_error import ReviewError
-from xdg_dirs import XdgDirs
-from reports import write_xml_report, write_template
+from .datasrc import RpmDataSource, BuildFilesSource, SourcesDataSource
+from .settings import Settings
+from .srpm_file import SRPMFile
+from .spec_file import SpecFile
+from .review_error import ReviewError
+from .xdg_dirs import XdgDirs
+from .reports import write_xml_report, write_template
 
 
 _BATCH_EXCLUDED = 'CheckBuild,CheckPackageInstalls,CheckRpmlintInstalled,' \

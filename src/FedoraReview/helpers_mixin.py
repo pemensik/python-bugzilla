@@ -27,8 +27,8 @@ import urllib
 from subprocess import Popen, PIPE
 import hashlib
 
-from settings import Settings
-from review_error import ReviewError
+from .settings import Settings
+from .review_error import ReviewError
 
 
 class DownloadError(ReviewError):

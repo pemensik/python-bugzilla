@@ -26,9 +26,9 @@ import xml.dom.minidom
 
 from glob import glob
 
-from review_dirs import ReviewDirs
-from settings import Settings
-from version import __version__, BUILD_FULL
+from .review_dirs import ReviewDirs
+from .settings import Settings
+from .version import __version__, BUILD_FULL
 
 # pylint: disable=W0611
 try:

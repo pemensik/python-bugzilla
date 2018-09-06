@@ -26,11 +26,11 @@ from abc import ABCMeta, abstractmethod
 from glob import glob
 from six.moves.urllib.parse import urlparse
 
-from helpers_mixin import HelpersMixin
-from review_error import ReviewError
-from settings import Settings
-from srpm_file import SRPMFile
-from review_dirs import ReviewDirs
+from .helpers_mixin import HelpersMixin
+from .review_error import ReviewError
+from .settings import Settings
+from .srpm_file import SRPMFile
+from .review_dirs import ReviewDirs
 
 
 class AbstractBug(HelpersMixin):

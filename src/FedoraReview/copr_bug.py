@@ -27,10 +27,10 @@ import re
 import os
 import platform
 
-from url_bug import UrlBug
-from review_error import ReviewError
-from review_dirs import ReviewDirs
-from settings import Settings
+from .url_bug import UrlBug
+from .review_error import ReviewError
+from .review_dirs import ReviewDirs
+from .settings import Settings
 
 COPR_API_URL_TEMPLATE = 'https://copr.fedoraproject.org/api/coprs/build/{}/'
 

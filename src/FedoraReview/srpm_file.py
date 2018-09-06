@@ -26,9 +26,9 @@ import shutil
 from glob import glob
 from subprocess import call
 
-from helpers_mixin import HelpersMixin
-from review_dirs import ReviewDirs
-from settings import Settings
+from .helpers_mixin import HelpersMixin
+from .review_dirs import ReviewDirs
+from .settings import Settings
 
 
 class SRPMFile(HelpersMixin):

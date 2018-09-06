@@ -34,10 +34,10 @@ try:
 except ImportError:
     from FedoraReview.el_compat import check_output
 
-from helpers_mixin import HelpersMixin
-from review_dirs import ReviewDirs
-from settings import Settings
-from review_error import ReviewError
+from .helpers_mixin import HelpersMixin
+from .review_dirs import ReviewDirs
+from .settings import Settings
+from .review_error import ReviewError
 
 
 _RPMLINT_SCRIPT = " mock  @config@ --chroot " \

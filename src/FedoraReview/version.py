@@ -14,7 +14,7 @@ try:
 except ImportError:
     from FedoraReview.el_compat import check_output
 
-from review_error import ReviewError
+from .review_error import ReviewError
 
 __version__ = 'Unknown'
 BUILD_FULL = 'Unknown (no version file nor git info)'

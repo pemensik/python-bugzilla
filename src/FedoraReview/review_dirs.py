@@ -28,8 +28,8 @@ import os.path
 import shutil
 import tempfile
 
-from review_error import ReviewError
-from settings     import Settings
+from .review_error import ReviewError
+from .settings     import Settings
 
 SRPM              = 'srpm'
 SRPM_UNPACKED     = 'srpm-unpacked'

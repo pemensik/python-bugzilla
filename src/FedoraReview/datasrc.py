@@ -26,10 +26,10 @@ from abc import ABCMeta, abstractmethod
 from fnmatch import fnmatch
 from glob import glob
 
-from review_dirs import ReviewDirs
-from rpm_file import RpmFile
-from settings import Settings
-from source import Source
+from .review_dirs import ReviewDirs
+from .rpm_file import RpmFile
+from .settings import Settings
+from .source import Source
 
 
 class AbstractDataSource(object):

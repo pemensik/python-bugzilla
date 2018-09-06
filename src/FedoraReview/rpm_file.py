@@ -22,8 +22,8 @@ Binary rpm file management.
 import os
 import rpm
 
-from mock import Mock
-from settings import Settings
+from .mock import Mock
+from .settings import Settings
 
 
 class RpmFile(object):

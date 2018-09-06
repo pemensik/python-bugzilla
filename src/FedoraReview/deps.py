@@ -23,7 +23,7 @@ try:
 except ImportError:
     from FedoraReview.el_compat import check_output
 
-from settings import Settings
+from .settings import Settings
 
 
 def init():

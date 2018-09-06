@@ -31,9 +31,10 @@ import subprocess
 import sys
 
 from packaging import version
-import ansi
-from review_error import ReviewError
-from xdg_dirs import XdgDirs
+
+from . import ansi
+from .review_error import ReviewError
+from .xdg_dirs import XdgDirs
 
 PARSER_SECTION = 'review'
 

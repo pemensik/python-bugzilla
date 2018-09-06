@@ -22,7 +22,7 @@ import urllib
 
 from bs4 import BeautifulSoup
 
-from abstract_bug import AbstractBug
+from .abstract_bug import AbstractBug
 
 
 class UrlBug(AbstractBug):
