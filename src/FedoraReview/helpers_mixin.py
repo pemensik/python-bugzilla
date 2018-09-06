@@ -85,9 +85,9 @@ class HelpersMixin(object):
             istream = FancyURLopener().open(url)
             if istream.getcode() and istream.getcode() != 200:
                 raise DownloadError(istream.getcode(), url)
-            with open(path, 'w') as ostream:
+            with open(path, 'wb') as ostream:
                 octets = istream.read(32767)
-                while octets != '':
+                while octets:
                     ostream.write(octets)
                     octets = istream.read(32767)
         except IOError as err:
