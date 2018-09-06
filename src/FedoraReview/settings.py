@@ -60,7 +60,8 @@ def _check_mock_grp():
 def _check_mock_ver():
     """ Returns mock version """
     try:
-        mock_ver = subprocess.check_output(['mock', '--version'])
+        mock_ver = subprocess.check_output(['mock', '--version'],
+                                           universal_newlines=True)
     except subprocess.CalledProcessError:
         mock_ver = '0'
     return mock_ver
