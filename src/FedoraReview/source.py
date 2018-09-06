@@ -23,7 +23,7 @@ Tools for helping Fedora package reviewers
 import os.path
 import shutil
 
-from urlparse import urlparse
+from six.moves.urllib.parse import urlparse
 
 from helpers_mixin import HelpersMixin, DownloadError
 from review_dirs import ReviewDirs

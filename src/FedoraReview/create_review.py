@@ -32,16 +32,18 @@ The idea is:
 
 from __future__ import print_function
 import argparse
-import ConfigParser
 import getpass
 import logging
 import os
+import rpm
 import stat
 import subprocess
 from subprocess import Popen, check_output
 import sys
-from xmlrpclib import Fault
-import rpm
+
+import six.moves.configparser
+from six.moves.xmlrpc_client import Fault
+
 from bugzilla.rhbugzilla import RHBugzilla
 
 SETTINGS_FILE = os.path.join(os.environ['HOME'],
@@ -144,7 +146,7 @@ class Settings(object):
         :arg configfile, name of the configuration file loaded.
         :arg sec, section of the configuration retrieved.
         """
-        parser = ConfigParser.ConfigParser()
+        parser = six.moves.configparser.ConfigParser()
         configfile = os.path.join(os.environ['HOME'], configfile)
         is_new = create_conf(configfile)
         parser.read(configfile)

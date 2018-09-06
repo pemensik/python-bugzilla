@@ -24,7 +24,7 @@ import tempfile
 
 from abc import ABCMeta, abstractmethod
 from glob import glob
-from urlparse import urlparse
+from six.moves.urllib.parse import urlparse
 
 from helpers_mixin import HelpersMixin
 from review_error import ReviewError

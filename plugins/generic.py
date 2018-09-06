@@ -23,7 +23,7 @@ import os
 import os.path
 import re
 from glob import glob
-from io import BytesIO
+from six import BytesIO
 from subprocess import Popen, PIPE, CalledProcessError
 
 import rpm
