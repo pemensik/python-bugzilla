@@ -22,6 +22,7 @@
 Tools for helping Fedora package reviewers
 '''
 
+from __future__ import print_function
 import os.path
 import sys
 import time
@@ -116,23 +117,23 @@ class ReviewHelper(object):
             self.checks.run_checks(output=output,
                                    writedown=not Settings.no_report)
         if not Settings.no_report:
-            print apply_color("Review template in: " + self.outfile,
-                              ansi.green)
-            print apply_color(_EXIT_MESSAGE, ansi.red)
+            print(apply_color("Review template in: " + self.outfile,
+                              ansi.green))
+            print(apply_color(_EXIT_MESSAGE, ansi.red))
 
     @staticmethod
     def _list_flags():
         ''' List all flags in simple, user-friendly format. '''
         checks_lister = ChecksLister()
         for flag in checks_lister.flags.itervalues():
-            print flag.name + ': ' + flag.doc
+            print(flag.name + ': ' + flag.doc)
 
     @staticmethod
     def _list_plugins():
         ''' --display-plugins implementation. '''
         checks_lister = ChecksLister()
         plugins = checks_lister.get_plugins()
-        print ', '.join(plugins)
+        print(', '.join(plugins))
 
     @staticmethod
     def _list_checks():
@@ -141,11 +142,11 @@ class ReviewHelper(object):
         def list_data_by_file(files, checks_list):
             ''' print filename + flags and checks defined in it. '''
             for f in sorted(files):
-                print 'File:  ' + f
+                print('File:  ' + f)
                 flags_by_src = filter(lambda c: c.defined_in == f,
                                       checks_lister.flags.itervalues())
                 for flag in flags_by_src:
-                    print 'Flag: ' + flag.name
+                    print('Flag: ' + flag.name)
                 files_per_src = filter(lambda c: c.defined_in == f,
                                        checks_list)
                 groups = list(set([c.group for c in files_per_src]))
@@ -158,10 +159,10 @@ class ReviewHelper(object):
                     checks = filter(check_match, checks_list)
                     if checks == []:
                         continue
-                    print 'Group: ' + group
+                    print('Group: ' + group)
                     for c in sorted(checks):
-                        print '    %s: %s' % (c.name, c.text)
-                print
+                        print('    %s: %s' % (c.name, c.text))
+                print()
 
         checks_lister = ChecksLister()
         checks_list = list(checks_lister.get_checks().itervalues())
@@ -171,28 +172,28 @@ class ReviewHelper(object):
                            c.needs != ['CheckBuildCompleted'],
                            checks_list)
         for dep in deps_list:
-            print'Dependencies: ' + dep.name + ': ' + \
-                os.path.basename(dep.defined_in)
+            print('Dependencies: ' + dep.name + ': ' +
+                  os.path.basename(dep.defined_in))
             for needed in dep.needs:
-                print '     ' + needed
+                print('     ' + needed)
         deprecators = filter(lambda c: c.deprecates != [], checks_list)
         for dep in deprecators:
-            print 'Deprecations: ' + dep.name + ': ' + \
-                os.path.basename(dep.defined_in)
+            print('Deprecations: ' + dep.name + ': ' +
+                  os.path.basename(dep.defined_in))
             for victim in dep.deprecates:
-                print '    ' + victim
+                print('    ' + victim)
 
     @staticmethod
     def _print_version():
         ''' Handle --version option. '''
         # pylint: disable=superfluous-parens
-        print('fedora-review version ' + __version__ + ' ' + BUILD_FULL)
+        print(('fedora-review version ' + __version__ + ' ' + BUILD_FULL))
         print('external plugins:')
         checks_lister = ChecksLister()
         for registry in checks_lister.groups.itervalues():
             if registry.external_plugin:
-                print "{r.group} version {r.version} {r.build_id}".format(
-                    r=registry)
+                print("{r.group} version {r.version} {r.build_id}".format(
+                    r=registry))
 
     def _do_run(self, outfile=None):
         ''' Initiate, download url:s, run checks a write report. '''

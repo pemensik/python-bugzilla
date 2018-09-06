@@ -3,6 +3,7 @@
 
 ''' Download a scrath build from koji. '''
 
+from __future__ import print_function
 import optparse
 import os
 import sys
@@ -18,16 +19,16 @@ def _do_download(task, session, opts):
     ''' Perform download of a single task. '''
 
     if opts.arches:
-        print 'Downloading %s rpms from task %i: %s' \
-            % (', '.join(opts.arches), task['id'], koji.taskLabel(task))
+        print('Downloading %s rpms from task %i: %s'
+              % (', '.join(opts.arches), task['id'], koji.taskLabel(task)))
     else:
-        print 'Downloading rpms from task %i: %s' \
-            % (task['id'], koji.taskLabel(task))
+        print('Downloading rpms from task %i: %s'
+              % (task['id'], koji.taskLabel(task)))
     base_path = koji.pathinfo.taskrelpath(task['id'])
     output = session.listTaskOutput(task['id'])
     prog_meter = urlgrabber.progress.TextMeter()
     if output == []:
-        print "This build is empty, no files to download"
+        print("This build is empty, no files to download")
         sys.exit(1)
     for filename in output:
         if opts.nologs and filename.endswith('log'):
@@ -62,8 +63,8 @@ def _download_scratch_rpms(parser, task_ids, opts):
             parser.error('Task %i did not complete successfully' % task['id'])
 
         if task['method'] == 'build':
-            print 'Getting rpms from children of task %i: %s' \
-                % (task['id'], koji.taskLabel(task))
+            print('Getting rpms from children of task %i: %s'
+                  % (task['id'], koji.taskLabel(task)))
             task_opts = {'parent': task_id,
                          'method': 'buildArch',
                          'state': [koji.TASK_STATES['CLOSED']],

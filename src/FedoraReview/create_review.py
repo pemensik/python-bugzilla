@@ -30,6 +30,7 @@ The idea is:
     - warn user
 """
 
+from __future__ import print_function
 import argparse
 import ConfigParser
 import getpass
@@ -109,7 +110,7 @@ def add_comment_build(output_build, bug):
     koji command and add a comment with this link on the review
     request.
     """
-    print 'Adding comment about the koji build'
+    print('Adding comment about the koji build')
     url = None
     for line in output_build.split('\n'):
         if 'Task info' in line:
@@ -198,7 +199,7 @@ class ReviewRequest(object):
 
     def create_review_request(self, rename_request):
         """ Create the review request on the bugzilla. """
-        print 'Creating review'
+        print('Creating review')
         review_type = 'Review Request'
         if rename_request:
             review_type = 'Rename Request'
@@ -226,21 +227,21 @@ class ReviewRequest(object):
             bug = self.bzclient.createbug(**data)
             bug.refresh()
         except Fault, ex:
-            print ex
+            print(ex)
             self.login_bz()
             return self.create_review_request(rename_request)
         return bug
 
     def do_scratch_build(self, target='rawhide'):
         """ Starts a scratch build on koji. """
-        print 'Starting scratch build'
+        print('Starting scratch build')
         cmd = ['koji', 'build', '--scratch', target, self.srpmfile]
         self.log.debug(cmd)
         try:
             proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             output = proc.communicate()[0]
         except OSError, err:
-            print "OSError : %s" % str(err)
+            print("OSError : %s" % str(err))
         return (output, proc.returncode)
 
     def fill_urls(self):
@@ -272,10 +273,10 @@ class ReviewRequest(object):
              'component': 'Package Review'})
 
         if bugbz:
-            print 'Reviews for a package of the same name have been found:'
+            print('Reviews for a package of the same name have been found:')
         for bug in bugbz:
-            print ' ', bug, '-', bug.resolution
-            print "\t", bug.url
+            print(' ', bug, '-', bug.resolution)
+            print("\t", bug.url)
 
         if bugbz:
             usr_inp = raw_input('Do you want to proceed anyway? [Y/N]')
@@ -296,7 +297,7 @@ class ReviewRequest(object):
             bzurl = 'https://bugzilla.redhat.com'
         else:
             bzurl = 'https://partner-bugzilla.redhat.com'
-            print "Using test bugzilla at: " + bzurl
+            print("Using test bugzilla at: " + bzurl)
 
         self.username = args.username
         if not self.username:
@@ -329,9 +330,9 @@ class ReviewRequest(object):
         bug = self.create_review_request(args.rename_request)
         if not args.no_build:
             add_comment_build(output_build, bug)
-        print 'Review created at: %s/show_bug.cgi?id=%s' % (bzurl,
-                                                            bug.id)
-        print bug
+        print('Review created at: %s/show_bug.cgi?id=%s' % (bzurl,
+                                                            bug.id))
+        print(bug)
 
     def retrieve_description(self):
         """ Retrieve the description tag from a spec file. """
@@ -354,7 +355,7 @@ class ReviewRequest(object):
     def upload_files(self):
         """ Upload the spec file and the src.rpm files into
         fedorapeople.org, ensuring readable mode."""
-        print 'Uploading files into fedorapeople'
+        print('Uploading files into fedorapeople')
         self.log.debug('Target: %s', self.settings.upload_target)
         for path in [self.specfile, self.srpmfile]:
             mode = os.stat(path)[0]
@@ -367,7 +368,7 @@ class ReviewRequest(object):
             proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             output = proc.communicate()[0]
         except OSError, err:
-            print "OSError : %s" % str(err)
+            print("OSError : %s" % str(err))
         return (output, proc.returncode)
 
 
@@ -403,7 +404,7 @@ if __name__ == '__main__':
     try:
         ReviewRequest().main()
     except Exception as err:                 # pylint: disable=broad-except
-        print err
+        print(err)
 
 
 # vim: set expandtab ts=4 sw=4:

@@ -20,6 +20,7 @@
 Base class for FedoraReview tests
 '''
 
+from __future__ import print_function
 import os
 import os.path
 import shutil
@@ -68,7 +69,7 @@ class FR_TestCase(unittest.TestCase):
 
     def tearDown(self):
         if 'REVIEW_TEST_GIT_STATUS' in os.environ:
-            print
+            print()
             subprocess.call('git status -uno | grep  "modified:"',
                             shell=True)
         os.chdir(self.startdir)

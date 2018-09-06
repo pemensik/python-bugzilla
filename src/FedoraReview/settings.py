@@ -19,6 +19,7 @@
 ''' Tools for helping Fedora package reviewers '''
 
 
+from __future__ import print_function
 import argparse
 import grp
 import logging
@@ -305,7 +306,7 @@ class _Settings(object):                         # pylint: disable=R0902
         self.do_logger_setup()
         for opt in ['--assign', '--login', '--user', '-a', '-i', '-l']:
             if opt in sys.argv:
-                print self.BZ_OPTS_MESSAGE
+                print(self.BZ_OPTS_MESSAGE)
                 self.init_done = True
                 raise self.SettingsError()
         parser = argparse.ArgumentParser(
