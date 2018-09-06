@@ -18,7 +18,7 @@ Tools handling resources identified with an url (download only).
 No xmlrpc involved, for better or worse.
 '''
 import os.path
-import urllib
+from six.moves.urllib.request import urlretrieve
 
 from bs4 import BeautifulSoup
 
@@ -45,7 +45,7 @@ class UrlBug(AbstractBug):
         if self.bug_url.startswith('file://'):
             tmpfile = self.bug_url.replace('file://', '')
         else:
-            tmpfile = urllib.urlretrieve(self.bug_url)[0]
+            tmpfile = urlretrieve(self.bug_url)[0]
         soup = BeautifulSoup(open(tmpfile), features="lxml")
         links = soup.findAll('a')
         hrefs = [l.get('href') for l in links if l.get('href')]
