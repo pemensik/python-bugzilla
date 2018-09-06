@@ -20,7 +20,7 @@ No xmlrpc involved, for better or worse.
 import os.path
 import urllib
 
-from BeautifulSoup import BeautifulSoup
+from bs4 import BeautifulSoup
 
 from abstract_bug import AbstractBug
 
@@ -46,7 +46,7 @@ class UrlBug(AbstractBug):
             tmpfile = self.bug_url.replace('file://', '')
         else:
             tmpfile = urllib.urlretrieve(self.bug_url)[0]
-        soup = BeautifulSoup(open(tmpfile))
+        soup = BeautifulSoup(open(tmpfile), features="lxml")
         links = soup.findAll('a')
         hrefs = [l.get('href') for l in links if l.get('href')]
         found = []
