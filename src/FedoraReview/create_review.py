@@ -173,7 +173,7 @@ class Settings(object):
         else:
             opts = set()
 
-        for name in self._dict.iterkeys():
+        for name in self._dict.keys():
             value = None
             if name in opts:
                 value = parser.get(section, name)

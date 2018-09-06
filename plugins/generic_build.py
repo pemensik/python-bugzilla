@@ -390,7 +390,7 @@ class CheckBuildCompleted(BuildCheckBase):
         text += 'Active plugins: ' + ', '.join(plugins) + '\n'
         plugins = self.checks.get_plugins(False)
         text += 'Disabled plugins: ' + ', '.join(plugins) + '\n'
-        flags = [f for f in self.checks.flags.iterkeys()
+        flags = [f for f in self.checks.flags.keys()
                  if not self.checks.flags[f]]
         flags = ', '.join(flags) if flags else 'None'
         text += 'Disabled flags: ' + flags + '\n'

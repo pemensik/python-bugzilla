@@ -66,7 +66,7 @@ class _CheckDict(dict):
                              first.name, first.defined_in, second.name,
                              second.defined_in)
 
-        if key in self.iterkeys():
+        if key in self.keys():
             log_duplicate(value, self[key])
         dict.__setitem__(self, key, value)
         value.checkdict = self
@@ -76,7 +76,7 @@ class _CheckDict(dict):
             raise TypeError("update: at most 1 arguments, got %d" %
                             len(args))
         other = dict(*args, **kwargs)
-        for key in other.iterkeys():
+        for key in other.keys():
             self[key] = other[key]
 
     def add(self, check):
@@ -115,10 +115,10 @@ class _CheckDict(dict):
 
         value = self[key]
         for victim in value.deprecates:
-            if victim in self.iterkeys():
+            if victim in self.keys():
                 log_kill(self[victim], value)
                 del self[victim]
-        for killer in self.itervalues():
+        for killer in self.values():
             if key in killer.deprecates:
                 log_kill(value, killer)
                 return
@@ -235,7 +235,7 @@ class _ChecksLoader(object):
     def get_plugins(self, state='true_or_false'):
         ''' Return list of groups (i. e., plugins) being active/passive. '''
         plugins = []
-        for p in self.groups.iterkeys():
+        for p in self.groups.keys():
             if state != 'true_or_false':
                 r = self.groups[p]
                 if r.is_user_enabled():
@@ -317,7 +317,7 @@ class Checks(_ChecksLoader):
 
     def deprecate(self):
         ''' Mark all deprecated tests as run. '''
-        allkeys = list(self.checkdict.iterkeys())
+        allkeys = list(self.checkdict.keys())
         for c in allkeys:
             if c not in self.checkdict:
                 continue
@@ -326,7 +326,7 @@ class Checks(_ChecksLoader):
 
     def _get_ready_to_run(self):
         ''' Return checks ready to run, deprecating checks first. '''
-        names = list(self.checkdict.iterkeys())
+        names = list(self.checkdict.keys())
         tests_to_run = filter(self._ready_to_run, names)
         return sorted(tests_to_run,
                       key=lambda t: len(self.checkdict[t].deprecates),
@@ -334,7 +334,7 @@ class Checks(_ChecksLoader):
 
     def is_external_plugin_installed(self, group_name):
         ''' Return True if external plugin install for given group. '''
-        for reg_group, registry in self.groups.iteritems():
+        for reg_group, registry in self.groups.items():
             basename = reg_group.split('.')[0]
             if basename == group_name and registry.external_plugin:
                 return True

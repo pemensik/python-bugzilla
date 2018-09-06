@@ -415,7 +415,7 @@ class CheckPkgConfigFiles(GenericShouldCheckBase):
             return
         passed = 'pass'
         extra = ''
-        for pkg in files_by_pkg.iterkeys():
+        for pkg in files_by_pkg.keys():
             for fn in files_by_pkg[pkg]:
                 if '-devel' not in pkg:
                     passed = 'pending'

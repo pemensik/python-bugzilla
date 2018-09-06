@@ -597,7 +597,7 @@ class CheckLicenseField(GenericCheckBase):
     def _write_license(files_by_license, filename):
         ''' Dump files_by_license to filename. '''
         with open(filename, 'w') as f:
-            for license_ in sorted(files_by_license.iterkeys()):
+            for license_ in sorted(files_by_license.keys()):
                 f.write('\n' + license_ + '\n')
                 f.write('-' * len(license_) + '\n')
                 for path in sorted(files_by_license[license_]):
@@ -642,7 +642,7 @@ class CheckLicenseField(GenericCheckBase):
             license_ = license_.strip()
             if not license_is_valid(license_):
                 license_ = self.unknown_license
-            if license_ not in files_by_license.iterkeys():
+            if license_ not in files_by_license.keys():
                 files_by_license[license_] = []
             files_by_license[license_].append(file_)
         return files_by_license
@@ -672,7 +672,7 @@ class CheckLicenseField(GenericCheckBase):
                 msg += ' Please check the source files for licenses manually.'
             else:
                 msg += ' Licenses found: "' \
-                       + '", "'.join(files_by_license.iterkeys()) + '".'
+                       + '", "'.join(files_by_license.keys()) + '".'
                 if self.unknown_license in files_by_license:
                     msg += ' %d files have unknown license.' % \
                                 len(files_by_license[self.unknown_license])

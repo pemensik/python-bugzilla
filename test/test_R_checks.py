@@ -102,7 +102,7 @@ class TestRChecks(FR_TestCase):
         self.bug.download_files()
         self.checks = Checks(self.bug.spec_file, self.bug.srpm_file)
         self.checks.run_checks(writedown=False)
-        for check in self.checks.checkdict.itervalues():
+        for check in self.checks.checkdict.values():
             #if not os.path.exists('test-R/rpms-unpacked'):
             #    os.mkdir('test-R/rpms-unpacked')
             if check.is_passed or check.is_pending or check.is_failed:

@@ -453,7 +453,7 @@ class GemCheckUsesMacros(GemCheckBase):
 
         err_message = []
         # construct the error message for all non-present macros
-        for key, value in re_dict.iteritems():
+        for key, value in re_dict.items():
             if value is False:
                 err_message.append(key.pattern.replace('\\s+', ' '))
 

@@ -145,7 +145,7 @@ class FR_TestCase(unittest.TestCase):
         self.assertEqual(rc, 0)
         sys.stdout = stdout
         checkdict = helper.checks.get_checks()
-        for check in checkdict.itervalues():
+        for check in checkdict.values():
             self.assertTrue(check.is_run)
             if check.is_passed or check.is_pending or check.is_failed:
                 self.assertIn(check.group, spec.groups_ok,

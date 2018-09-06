@@ -222,20 +222,20 @@ class RpmDataSource(AbstractDataSource):
         if container:
             return self.rpms_by_pkg[container].filelist
         all_ = []
-        for pkg in self.rpms_by_pkg.iterkeys():
+        for pkg in self.rpms_by_pkg.keys():
             all_.extend(self.rpms_by_pkg[pkg].filelist)
         return all_
 
     def get(self, key=None):
         ''' Return RpmFile object for a package name key. '''
         self.init()
-        if key and key in self.rpms_by_pkg.iterkeys():
+        if key and key in self.rpms_by_pkg.keys():
             return self.rpms_by_pkg[key]
         return None
 
     def get_keys(self):
         self.init()
-        return self.rpms_by_pkg.iterkeys()
+        return self.rpms_by_pkg.keys()
 
 
 class SourcesDataSource(AbstractDataSource):
@@ -244,9 +244,9 @@ class SourcesDataSource(AbstractDataSource):
     def __init__(self, spec):
         AbstractDataSource.__init__(self)
         self.sources_by_tag = {}
-        for tag, url in spec.sources_by_tag.iteritems():
+        for tag, url in spec.sources_by_tag.items():
             self.sources_by_tag[tag] = Source(tag, url)
-        self.containers = [s.tag for s in self.sources_by_tag.itervalues()]
+        self.containers = [s.tag for s in self.sources_by_tag.values()]
         self.files_by_tag = {}
 
     def init(self):
@@ -255,7 +255,7 @@ class SourcesDataSource(AbstractDataSource):
     def _load_files(self, tag):
         """ Ensure that file list for tag is in files_by_tag. """
 
-        if tag in self.files_by_tag.iterkeys():
+        if tag in self.files_by_tag.keys():
             return
         source = self.sources_by_tag[tag]
         if not source.extract_dir:
@@ -277,7 +277,7 @@ class SourcesDataSource(AbstractDataSource):
             self._load_files(container)
             return self.files_by_tag[container]
         all_ = []
-        for key in self.files_by_tag.iterkeys():
+        for key in self.files_by_tag.keys():
             self._load_files(key)
             all_.extend(self.files_by_tag[key])
         return all_
@@ -287,12 +287,12 @@ class SourcesDataSource(AbstractDataSource):
         if not key:
             key = 'Source0'
             self.log.warning('Retrieving default source as Source0')
-        if key not in self.sources_by_tag.iterkeys():
+        if key not in self.sources_by_tag.keys():
             return None
         return self.sources_by_tag[key]
 
     def get_keys(self):
-        return self.sources_by_tag.iterkeys()
+        return self.sources_by_tag.keys()
 
     def get_files_sources(self):
         ''' Compatibility, to be removed. '''

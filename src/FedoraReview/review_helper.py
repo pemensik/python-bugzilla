@@ -125,7 +125,7 @@ class ReviewHelper(object):
     def _list_flags():
         ''' List all flags in simple, user-friendly format. '''
         checks_lister = ChecksLister()
-        for flag in checks_lister.flags.itervalues():
+        for flag in checks_lister.flags.values():
             print(flag.name + ': ' + flag.doc)
 
     @staticmethod
@@ -144,7 +144,7 @@ class ReviewHelper(object):
             for f in sorted(files):
                 print('File:  ' + f)
                 flags_by_src = filter(lambda c: c.defined_in == f,
-                                      checks_lister.flags.itervalues())
+                                      checks_lister.flags.values())
                 for flag in flags_by_src:
                     print('Flag: ' + flag.name)
                 files_per_src = filter(lambda c: c.defined_in == f,
@@ -165,7 +165,7 @@ class ReviewHelper(object):
                 print()
 
         checks_lister = ChecksLister()
-        checks_list = list(checks_lister.get_checks().itervalues())
+        checks_list = list(checks_lister.get_checks().values())
         files = list(set([c.defined_in for c in checks_list]))
         list_data_by_file(files, checks_list)
         deps_list = filter(lambda c: c.needs != [] and
@@ -190,7 +190,7 @@ class ReviewHelper(object):
         print(('fedora-review version ' + __version__ + ' ' + BUILD_FULL))
         print('external plugins:')
         checks_lister = ChecksLister()
-        for registry in checks_lister.groups.itervalues():
+        for registry in checks_lister.groups.values():
             if registry.external_plugin:
                 print("{r.group} version {r.version} {r.build_id}".format(
                     r=registry))

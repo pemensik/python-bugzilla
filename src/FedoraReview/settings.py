@@ -251,7 +251,7 @@ class _Settings(object):                         # pylint: disable=R0902
         This instanciate the Settings object and load into the _dict
         attributes the default configuration which each available option.
         '''
-        for key, value in self.defaults.iteritems():
+        for key, value in self.defaults.items():
             setattr(self, key, value)
         self._dict = self.defaults
         self.log = None
@@ -337,7 +337,7 @@ class _Settings(object):                         # pylint: disable=R0902
     def add_args(self, args):
         """ Load all command line options in args. """
         var_dict = vars(args)
-        for key, value in var_dict.iteritems():
+        for key, value in var_dict.items():
             setattr(self, key, value)
 
     @property
@@ -350,7 +350,7 @@ class _Settings(object):                         # pylint: disable=R0902
         if not self.log:
             return
         self.log.debug("Active settings after processing options")
-        for k, v in vars(self).iteritems():
+        for k, v in vars(self).items():
             if k in ['_dict', 'mock_config_options', 'log']:
                 continue
             try:

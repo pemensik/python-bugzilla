@@ -174,7 +174,7 @@ def _quote(s):
 def _settings_generator():
     ''' Bash code defining FR_SETTINGS, reflecting Settings. '''
     body = 'declare -A FR_SETTINGS \n'
-    for key in Settings.__dict__.iterkeys():
+    for key in Settings.__dict__.keys():
         if key.startswith('_'):
             continue
         value = Settings.__dict__[key]
@@ -189,7 +189,7 @@ def _settings_generator():
 def _source_generator(spec):
     ''' Bash code defining the %sourceX items. '''
     body = ''
-    for tag, path in spec.sources_by_tag.iteritems():
+    for tag, path in spec.sources_by_tag.items():
         body += 'export ' + tag + '="' + path + '"\n'
     return body
 
@@ -197,7 +197,7 @@ def _source_generator(spec):
 def _patch_generator(spec):
     ''' Bash code defining the %patchX items. '''
     body = ''
-    for tag, path in spec.patches_by_tag.iteritems():
+    for tag, path in spec.patches_by_tag.items():
         body += 'export ' + tag + '="' + path + '"\n'
     return body
 
@@ -227,7 +227,7 @@ def _description_generator(spec):
 def _flags_generator(flags):
     ''' Bash code defining FR_FLAGS,reflecting checks.flags. '''
     body = 'declare -A FR_FLAGS\n'
-    for flag in flags.itervalues():
+    for flag in flags.values():
         body += """FR_FLAGS[%s]='%s'\n""" % (flag.name, str(flag))
     return body
 
