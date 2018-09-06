@@ -55,7 +55,7 @@ class HelpersMixin(object):
         output, error = '', 'undefined'
         try:
             output, error = proc.communicate()
-        except OSError, e:
+        except OSError as e:
             self.log.debug("OS error, stderr: %s", error, exc_info=True)
             self.log.error("OS error running %s %s", ' '.join(cmd), str(e))
         return output

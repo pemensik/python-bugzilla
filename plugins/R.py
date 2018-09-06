@@ -59,7 +59,7 @@ class RCheckBase(CheckBase):
                 stream = urllib.urlopen(url)
                 content = stream.read()
                 stream.close()
-            except IOError, err:
+            except IOError as err:
                 self.log.warning('Could not retrieve info from %s', url)
                 self.log.debug('Error: %s', err, exc_info=True)
                 continue

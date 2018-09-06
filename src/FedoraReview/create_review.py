@@ -228,7 +228,7 @@ class ReviewRequest(object):
         try:
             bug = self.bzclient.createbug(**data)
             bug.refresh()
-        except Fault, ex:
+        except Fault as ex:
             print(ex)
             self.login_bz()
             return self.create_review_request(rename_request)
@@ -242,7 +242,7 @@ class ReviewRequest(object):
         try:
             proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             output = proc.communicate()[0]
-        except OSError, err:
+        except OSError as err:
             print("OSError : %s" % str(err))
         return (output, proc.returncode)
 
@@ -369,7 +369,7 @@ class ReviewRequest(object):
         try:
             proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             output = proc.communicate()[0]
-        except OSError, err:
+        except OSError as err:
             print("OSError : %s" % str(err))
         return (output, proc.returncode)
 
