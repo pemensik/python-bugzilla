@@ -51,7 +51,7 @@ class UrlBug(AbstractBug):
         hrefs = [l.get('href') for l in links if l.get('href')]
         found = []
         for href in reversed(hrefs):
-            href = href.encode('ascii', 'ignore')
+            href = href.encode('ascii', 'ignore').decode('ascii')
             if '?' in href:
                 href = href[0: href.find('?')]
             if not href.startswith('http://') and \
