@@ -20,10 +20,10 @@ Spec file management.
 '''
 
 import re
-import rpm
 import sys
 import urllib
 
+import rpm
 from review_error import ReviewError, SpecParseReviewError
 from settings import Settings
 from mock import Mock

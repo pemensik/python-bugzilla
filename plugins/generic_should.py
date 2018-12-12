@@ -22,10 +22,10 @@ import os.path
 import os
 import re
 
-import rpm
-
 from glob import glob
 from subprocess import Popen, PIPE
+
+import rpm
 
 from FedoraReview import CheckBase, Mock, ReviewDirs
 from FedoraReview import ReviewError             # pylint: disable=W0611

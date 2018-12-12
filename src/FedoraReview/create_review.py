@@ -32,17 +32,17 @@ The idea is:
 
 import argparse
 import ConfigParser
-import fedora_cert
 import getpass
 import logging
 import os
-import rpm
 import stat
 import subprocess
+from subprocess import Popen
 import sys
 from xmlrpclib import Fault
+import fedora_cert
+import rpm
 from bugzilla.rhbugzilla import RHBugzilla
-from subprocess import Popen
 
 
 SETTINGS_FILE = os.path.join(os.environ['HOME'],

@@ -21,10 +21,9 @@ import os
 import os.path
 
 from glob import glob
+from urlparse import urlparse
 from review_dirs import ReviewDirs
 from settings import Settings
-from urlparse import urlparse
-
 from abstract_bug import AbstractBug
 
 

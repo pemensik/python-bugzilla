@@ -22,10 +22,10 @@
 Tools for helping Fedora package reviewers
 '''
 
-import ansi
 import os.path
 import sys
 import time
+import ansi
 
 from bugzilla_bug import BugzillaBug
 from check_base import SimpleTestResult

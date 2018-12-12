@@ -29,8 +29,8 @@ import re
 import subprocess
 import sys
 
-import ansi
 from packaging import version
+import ansi
 from review_error import ReviewError
 from xdg_dirs import XdgDirs
 

@@ -3,12 +3,12 @@
 
 ''' Download a scrath build from koji. '''
 
+import optparse
 import os
 import sys
 import koji
 import urlgrabber
 import urlgrabber.progress
-import optparse
 
 BASEURL = 'https://kojipkgs.fedoraproject.org/work/'
 HUBURL = 'https://koji.fedoraproject.org/kojihub'
