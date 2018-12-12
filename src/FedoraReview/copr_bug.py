@@ -94,7 +94,7 @@ class CoprBug(UrlBug):
         for url in urls:
             if not re.match(r'.*.src.rpm$', url):
                 filtered_urls.append(url)
-        if len(filtered_urls) == 0:
+        if not filtered_urls:
             raise self.BugError('Cannot find rpm URL')
         self.rpm_urls = filtered_urls
 

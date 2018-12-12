@@ -85,7 +85,7 @@ class CheckBuildroot(GenericShouldCheckBase):
             self.text = \
                 "Explicit BuildRoot: tag as required by EPEL5 present."
         br_tags = self.spec.find_all_re('^BuildRoot')
-        if len(br_tags) == 0:
+        if not br_tags:
             if self.flags['EPEL5']:
                 self.set_passed(self.FAIL,
                                 'Missing buildroot (required for EPEL5)')
@@ -221,7 +221,7 @@ class CheckFileRequires(GenericShouldCheckBase):
             prov_txt += get_provides(pkg, rpm_pkg.provides) + '\n'
         attachments = [self.Attachment('Requires', req_txt),
                        self.Attachment('Provides', prov_txt)]
-        if len(wrong_req) == 0:
+        if not wrong_req:
             self.set_passed(self.PASS, None, attachments)
         else:
             text = "Incorrect Requires : %s " % (', '.join(wrong_req))
@@ -568,7 +568,7 @@ class CheckSpecAsInSRPM(GenericShouldCheckBase):
             self.log.error("Cannot run diff", exc_info=True)
             self.set_passed(self.FAIL, "OS error runnning diff")
             return
-        if output and len(output) > 0:
+        if output:
             a = self.Attachment("Diff spec file in url and in SRPM",
                                 output)
             text = ('Spec file as given by url is not the same as in '

@@ -417,7 +417,7 @@ class CheckDistTag(GenericCheckBase):
         found = in_list('%{?dist}', rel_tags)
         if len(rel_tags) > 1:
             self.set_passed(found, 'Multiple Release: tags found')
-        elif len(rel_tags) == 0:
+        elif not rel_tags:
             self.set_passed(found, 'No Release: tags found')
         else:
             self.set_passed(found)
@@ -620,7 +620,7 @@ class CheckLicenseField(GenericCheckBase):
         tarballs if first option fails '''
         s = Mock.get_builddir('BUILD') + '/*'
         globs = glob(s)
-        if globs and len(globs) > 0:
+        if globs:
             msg = 'Checking patched sources after %prep for licenses.'
             source_dir = globs[0]
         else:
@@ -1250,7 +1250,7 @@ class CheckSourceMD5(GenericCheckBase):
             except OSError:
                 self.log.error("Cannot run diff", exc_info=True)
                 return (False, None)
-            if output and len(output) > 0:
+            if output:
                 return (False, output)
         return (True, None)
 

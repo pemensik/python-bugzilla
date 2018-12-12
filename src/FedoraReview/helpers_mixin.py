@@ -137,7 +137,7 @@ class HelpersMixin(object):
         lines = out.split('\n')[:-1]
         err_lines = filter(lambda l: l.lower().find('error') != -1,
                            lines)
-        if len(err_lines) == 0:
+        if not err_lines:
             Settings.get_logger().debug('Cannot parse rpmlint output: ' +
                                         out)
             return False, 'Cannot parse rpmlint output:'

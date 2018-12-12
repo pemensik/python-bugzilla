@@ -296,7 +296,7 @@ class _Mock(HelpersMixin):
         paths = self._get_rpm_paths(pattern)
         paths = filter(lambda p: p.endswith('.rpm') and
                        not p.endswith('.src.rpm'), paths)
-        if len(paths) == 0:
+        if not paths:
             raise ReviewError('No built package found for ' + nvr.name)
         elif len(paths) > 1:
             raise ReviewError('Multiple packages found for ' + nvr.name)
@@ -314,7 +314,7 @@ class _Mock(HelpersMixin):
             pattern = '*%s-%s*' % (spec.name, spec.version)
             paths = self._get_rpm_paths(pattern)
             paths = [p for p in paths if p.endswith('.src.rpm')]
-            if len(paths) == 0:
+            if not paths:
                 raise ReviewError('No srpm found for ' + spec.name)
             elif len(paths) > 1:
                 raise ReviewError('Multiple srpms found for ' + spec.name)
@@ -482,7 +482,7 @@ class _Mock(HelpersMixin):
         self._run_cmd(cmd, '--init')
         cmd = self._mock_cmd()
         rpms = filter(is_not_installed, list(set(packages)))
-        if len(rpms) == 0:
+        if not rpms:
             return
         self._clear_rpm_db()
 
@@ -521,7 +521,7 @@ class _Mock(HelpersMixin):
             ''' Return part of output to be displayed. '''
             lines = output.split('\n')
             l = ''
-            while not l.startswith('rpmlint:') and len(lines) > 0:
+            while not l.startswith('rpmlint:') and lines:
                 l = lines.pop(0)
             text = ''
             for l in lines:

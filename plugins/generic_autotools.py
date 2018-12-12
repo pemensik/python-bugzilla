@@ -234,7 +234,7 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
         # trace for warnings
         self.trace()
 
-        if not len(self.warn_items):
+        if not self.warn_items:
             self.set_passed(self.PASS)
             return
 

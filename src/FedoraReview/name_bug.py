@@ -52,7 +52,7 @@ class NameBug(AbstractBug):
         pattern = os.path.join(ReviewDirs.startdir,
                                self.name + '*.src.rpm')
         srpms = glob(pattern)
-        if len(srpms) == 0:
+        if not srpms:
             raise self.BugError("Cannot find srpm: " + pattern)
         elif len(srpms) > 1:
             raise self.BugError("More than one srpm found for: "
@@ -64,7 +64,7 @@ class NameBug(AbstractBug):
         pattern = os.path.join(ReviewDirs.startdir,
                                self.name + '*.spec')
         specs = glob(pattern)
-        if len(specs) == 0:
+        if not specs:
             raise self.BugError("Cannot find spec: " + pattern)
         elif len(specs) > 1:
             raise self.BugError("More than one spec found for: "

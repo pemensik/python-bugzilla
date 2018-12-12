@@ -457,7 +457,7 @@ class GemCheckUsesMacros(GemCheckBase):
             if value is False:
                 err_message.append(key.pattern.replace('\\s+', ' '))
 
-        if len(err_message) == 0:
+        if not err_message:
             self.set_passed(self.PASS)
         else:
             self.set_passed(self.PENDING,

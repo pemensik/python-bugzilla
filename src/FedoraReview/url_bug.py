@@ -63,13 +63,13 @@ class UrlBug(AbstractBug):
 
     def find_srpm_url(self):
         urls = self._find_urls_by_ending('.src.rpm')
-        if len(urls) == 0:
+        if not urls:
             raise self.BugError('Cannot find source rpm URL')
         self.srpm_url = urls[0]
 
     def find_spec_url(self):
         urls = self._find_urls_by_ending('.spec')
-        if len(urls) == 0:
+        if not urls:
             raise self.BugError('Cannot find spec file URL')
         self.spec_url = urls[0]
 
