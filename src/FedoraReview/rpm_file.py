@@ -88,8 +88,8 @@ class RpmFile(object):
         if isinstance(self.header[tag], dict) or isinstance(self.header[tag],
                                                             list):
             return ' '.join(self.header[tag])
-        else:
-            return self.header[tag]
+
+        return self.header[tag]
 
     def _scriptlet(self, prog_tag, script_tag):
         ''' Return inline -p script, script or None. '''

@@ -94,8 +94,8 @@ def _write_section(results, output):
             return '1' + str(result.check.sort_key)
         elif result.check.is_passed:
             return '2' + str(result.check.sort_key)
-        else:
-            return '3' + str(result.check.sort_key)
+
+        return '3' + str(result.check.sort_key)
 
     groups = list(set([hdr(test.group) for test in results]))
     res = None

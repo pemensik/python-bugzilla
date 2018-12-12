@@ -43,8 +43,8 @@ class BugzillaBug(UrlBug):
         ''' Return dirname to be used for this bug. '''
         if self.get_name() != '?':
             return self.bug_num + '-' + self.get_name()
-        else:
-            return self.bug_num
+
+        return self.bug_num
 
     def check_options(self):                    # pylint: disable=R0201
         ''' Raise SettingsError if Settings combinations is invalid. '''

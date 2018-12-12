@@ -147,8 +147,8 @@ class AbstractBug(HelpersMixin):
             self.spec_url = 'file://' + specs[0]
             self.srpm_url = 'file://' + srpms[0]
             return True
-        else:
-            return False
+
+        return False
 
     def download_files(self):
         """ Download the spec file and srpm extracted from the bug
@@ -214,16 +214,16 @@ class AbstractBug(HelpersMixin):
         elif self.srpm_url:
             basename = os.path.basename(urlparse(self.srpm_url).path)
             return basename.rsplit('-', 2)[0]
-        else:
-            return '?'
+
+        return '?'
 
     def get_dirname(self, prefix='review-'):
         ''' Return dirname to be used for this bug. '''
         if self.get_name() != '?':
             return prefix + self.get_name()
-        else:
-            return prefix + tempfile.mkdtemp(prefix=prefix,
-                                             dir=os.getcwd())
+
+        return prefix + tempfile.mkdtemp(prefix=prefix,
+                                         dir=os.getcwd())
 
     @staticmethod
     def do_check_options(mode, bad_opts):

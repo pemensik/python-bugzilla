@@ -162,7 +162,9 @@ class _Mock(HelpersMixin):
         config_opts = {}
         with open(path) as f:
             content = f.read()
-            content = re.sub(r'include\((.*)\)', r'exec(open(\g<1>).read(), {}, locals())', content)
+            content = re.sub(r'include\((.*)\)',
+                             r'exec(open(\g<1>).read(), {}, locals())',
+                             content)
             config = compile(content, path, 'exec')
         exec(config)
         self.mock_root = config_opts['root']
@@ -281,8 +283,8 @@ class _Mock(HelpersMixin):
         ''' Return resultdir used by mock. '''
         if Settings.resultdir:
             return Settings.resultdir
-        else:
-            return ReviewDirs.results
+
+        return ReviewDirs.results
 
     def get_package_rpm_path(self, nvr):
         '''
@@ -292,8 +294,8 @@ class _Mock(HelpersMixin):
         '''
         pattern = '%s-%s*' % (nvr.name, nvr.version)
         paths = self._get_rpm_paths(pattern)
-        paths = filter(lambda p: p.endswith('.rpm')
-                       and not p.endswith('.src.rpm'), paths)
+        paths = filter(lambda p: p.endswith('.rpm') and
+                       not p.endswith('.src.rpm'), paths)
         if len(paths) == 0:
             raise ReviewError('No built package found for ' + nvr.name)
         elif len(paths) > 1:
@@ -414,8 +416,8 @@ class _Mock(HelpersMixin):
         cmd.append(script)
         errmsg = self._run_cmd(cmd)
         if errmsg:
-            self.log.warning("Cannot run mock --chroot rpmbuild -bp: "
-                             + errmsg)
+            self.log.warning("Cannot run mock --chroot rpmbuild -bp: " +
+                             errmsg)
             return errmsg
         return None
 
@@ -450,8 +452,8 @@ class _Mock(HelpersMixin):
             return None
         else:
             self.log.debug('Build failed rc = ' + rc)
-            error = ReviewError('mock build failed, see ' + self.resultdir
-                                + '/build.log')
+            error = ReviewError('mock build failed, see ' + self.resultdir +
+                                '/build.log')
             error.show_logs = False
             raise error
 

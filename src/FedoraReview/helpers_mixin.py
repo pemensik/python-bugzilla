@@ -138,8 +138,8 @@ class HelpersMixin(object):
         err_lines = filter(lambda l: l.lower().find('error') != -1,
                            lines)
         if len(err_lines) == 0:
-            Settings.get_logger().debug('Cannot parse rpmlint output: '
-                                        + out)
+            Settings.get_logger().debug('Cannot parse rpmlint output: ' +
+                                        out)
             return False, 'Cannot parse rpmlint output:'
 
         res = problems.search(err_lines[-1])
@@ -147,11 +147,11 @@ class HelpersMixin(object):
             errors, warnings = res.groups()
             if errors == '0' and warnings == '0':
                 return True, None
-            else:
-                return False, None
-        else:
-            log.debug('Cannot parse rpmlint output: ' + out)
-            return False, 'Cannot parse rpmlint output:'
+
+            return False, None
+
+        log.debug('Cannot parse rpmlint output: ' + out)
+        return False, 'Cannot parse rpmlint output:'
 
 
 # vim: set expandtab ts=4 sw=4:
