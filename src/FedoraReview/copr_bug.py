@@ -40,7 +40,8 @@ class CoprBug(UrlBug):
 
     def __init__(self, build_descriptor):
         """ Constructor.
-        :arg build_id: numeric id of COPR build or direct frontend or backend build uri
+        :arg build_id: numeric id of COPR build or direct frontend or backend
+        build uri
         """
         self.log = Settings.get_logger()
 
@@ -137,7 +138,8 @@ class CoprBug(UrlBug):
         build_data = self.get_build_data(build_id)
 
         if build_data['status'] != 'succeeded':
-            self.log.error("Build did not succeeded in all its chroots. Exiting.")
+            self.log.error("Build did not succeeded in all its chroots."
+                           "Exiting.")
             sys.exit(1)
 
         required_chroot = 'fedora-rawhide-' + platform.machine()
@@ -152,7 +154,6 @@ class CoprBug(UrlBug):
 
         self.log.error("{} chroot not found. Exiting.".format(required_chroot))
         sys.exit(1)
-
 
     def check_options(self):  # pylint: disable=R0201
         ''' Raise error if Settings combination is invalid. '''

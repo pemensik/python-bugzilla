@@ -61,10 +61,9 @@ class CheckPythonRequires(PythonCheckBase):
         regex = re.compile('(^python-)|(-python$)|(-python-)', re.M)
         br = self.spec.build_requires
         rr = self.spec.get_requires()
-        
+
         if regex.search('\n'.join(br)) or regex.search('\n'.join(rr)):
-            self.set_passed(self.FAIL, 'Unversionned Python dependency ' \
+            self.set_passed(self.FAIL, 'Unversionned Python dependency '
                                        'found.')
             return
         self.set_passed(self.PASS)
-

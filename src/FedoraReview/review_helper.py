@@ -214,7 +214,8 @@ class ReviewHelper(object):
             self.log.info("Processing bug on url: " + Settings.url)
             self.bug = UrlBug(Settings.url)
         elif Settings.copr_build_descriptor:
-            self.log.info("Processing COPR build: " + Settings.copr_build_descriptor)
+            self.log.info("Processing COPR build: " +
+                          Settings.copr_build_descriptor)
             self.bug = CoprBug(Settings.copr_build_descriptor)
         elif Settings.bug:
             self.log.info("Processing bugzilla bug: " + Settings.bug)

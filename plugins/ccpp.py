@@ -73,13 +73,13 @@ class CheckLDConfig(CCppCheckBase):
                 if (rpm.post and '/sbin/ldconfig' in rpm.post) \
                     or (rpm.postun and '/sbin/ldconfig' in rpm.postun):
                         bad_pkgs.append(pkg)
-        
+
         if self.flags['EPEL5'] or self.flags['EPEL6'] \
             or self.flags['EPEL7']:
             if bad_pkgs:
                 self.set_passed(self.FAIL,
-                                '/sbin/ldconfig not called in '
-                                + ', '.join(bad_pkgs))
+                                '/sbin/ldconfig not called in ' +
+                                ', '.join(bad_pkgs))
             else:
                 self.set_passed(self.PASS)
         else:
@@ -89,8 +89,8 @@ class CheckLDConfig(CCppCheckBase):
                 'for Fedora 28 and later.'
             if bad_pkgs:
                 self.set_passed(self.FAIL,
-                                '/sbin/ldconfig called in '
-                                + ', '.join(bad_pkgs))
+                                '/sbin/ldconfig called in ' +
+                                ', '.join(bad_pkgs))
             else:
                 self.set_passed(self.PASS)
 
@@ -119,7 +119,8 @@ class CheckHeaderFiles(CCppCheckBase):
             for path in self.rpms.find_all('*.h', pkg):
                 # header files (.h) under /usr/src/debug/* will be in
                 #  the -debuginfo package.
-                if path.startswith('/usr/src/debug/') and ('-debuginfo' in pkg or '-debugsource' in pkg):
+                if path.startswith('/usr/src/debug/') and \
+                   ('-debuginfo' in pkg or '-debugsource' in pkg):
                     continue
                 # All other .h files should be in a -devel package.
                 if '-devel' not in pkg:
