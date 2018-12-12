@@ -165,8 +165,8 @@ def list_owners(paths):
 
     owners = []
     paths_to_exam = list(paths)
-    for i in range(len(paths)):
-        p = subprocess.Popen(['rpm', '--qf', '%{NAME}\n', '-qf', paths[i]],
+    for path in paths:
+        p = subprocess.Popen(['rpm', '--qf', '%{NAME}\n', '-qf', path],
                              stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE)
         path_owners = p.communicate()[0].split()
@@ -178,7 +178,7 @@ def list_owners(paths):
                 [p for p in path_owners if not p.startswith('error:')]
         if not path_owners or not path_owners[0]:
             continue
-        paths_to_exam.remove(paths[i])
+        paths_to_exam.remove(path)
         owners.extend(path_owners)
     for path in paths_to_exam:
         cmd = ['dnf', 'repoquery', '-C', '--quiet', '--file', path]

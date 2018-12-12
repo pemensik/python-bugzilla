@@ -35,6 +35,13 @@ from settings import Settings
 COPR_API_URL_TEMPLATE = 'https://copr.fedoraproject.org/api/coprs/build/{}/'
 
 
+def get_build_data(build_id):
+    """ Fetch build data from COPR and return them as json """
+    build_data_file = urllib.urlopen(
+        COPR_API_URL_TEMPLATE.format(build_id))
+    return json.load(build_data_file)
+
+
 class CoprBug(UrlBug):
     """ This class is used for running review on a COPR build """
 
@@ -59,7 +66,7 @@ class CoprBug(UrlBug):
         self.copr_build_dir = os.path.join(os.getcwd(), builddir_name)
         try:
             os.makedirs(self.copr_build_dir)
-        except:
+        except os.error:
             self.log.error(
                 "Build directory ./%s cannot be created or exists already.",
                 builddir_name)
@@ -120,6 +127,7 @@ class CoprBug(UrlBug):
             self.urlretrieve(rpm_url, rpm_path)
 
     def parse_build_id_from_uri(self, uri):
+        """ Get the COPR build-id from a given uri """
         uri_last_part = os.path.basename(uri.strip('/'))
         match = re.match(r'(\d+).*', uri_last_part)
         if not match:
@@ -127,15 +135,9 @@ class CoprBug(UrlBug):
             sys.exit(1)
         return match.group(1).lstrip('0')
 
-    def get_build_data(self, build_id):
-        """ Fetch build data from COPR and return them as json """
-        build_data_file = urllib.urlopen(
-            COPR_API_URL_TEMPLATE.format(build_id))
-        return json.load(build_data_file)
-
     def get_location(self, build_id):
         """ Get COPR build URI """
-        build_data = self.get_build_data(build_id)
+        build_data = get_build_data(build_id)
 
         if build_data['status'] != 'succeeded':
             self.log.error("Build did not succeeded in all its chroots."

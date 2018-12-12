@@ -56,6 +56,7 @@ def _check_mock_grp():
 
 
 def _check_mock_ver():
+    """ Returns mock version """
     try:
         mock_ver = subprocess.check_output(['mock', '--version'])
     except subprocess.CalledProcessError:
@@ -64,8 +65,9 @@ def _check_mock_ver():
 
 
 def _mock_options_default():
+    """ Returns the default mock options """
     mock_opts = '--no-cleanup-after --no-clean'
-    if(version.parse(_check_mock_ver()) >= version.parse('1.4.1')):
+    if version.parse(_check_mock_ver()) >= version.parse('1.4.1'):
         mock_opts = '--no-bootstrap-chroot %s' % mock_opts
     return mock_opts
 
@@ -260,6 +262,7 @@ class _Settings(object):                         # pylint: disable=R0902
         self.uniqueext = None
         self.configdir = None
         self.log_level = None
+        self.prebuilt = None
         self.verbose = False
         self.name = None
         self.use_colors = False

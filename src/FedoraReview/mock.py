@@ -99,7 +99,7 @@ def _add_buildarch_macros(macros, paths):
     if set(arches) == set(['noarch']):
         buildarch = 'noarch'
     else:
-        buildarch = [a for a in arches if a is not 'noarch'][0]
+        buildarch = [a for a in arches if a != 'noarch'][0]
     macros['%buildarch'] = buildarch
     if buildarch == 'x86_64':
         macros['%_libdir'] = '/usr/lib64'
@@ -129,8 +129,8 @@ class _Mock(HelpersMixin):
         macros = {}
         values = self._rpm_eval(tags).split()
         taglist = tags.split()
-        for i in range(0, len(taglist)):
-            macros[taglist[i]] = values[i]
+        for i, tag in enumerate(taglist):
+            macros[tag] = values[i]
         return macros
 
     def _get_prebuilt_macros(self, spec, flags):
@@ -146,7 +146,7 @@ class _Mock(HelpersMixin):
             _arch = check_output('rpm --eval %_arch'.split()).strip()
         except CalledProcessError:
             raise ReviewError("Can't evaluate 'rpm --eval %_arch")
-        if buildarch is 'x86_64' and _arch is not 'x86_64':
+        if buildarch == 'x86_64' and _arch != 'x86_64':
             raise ReviewError("Can't build x86_64 on i86 host")
         return macros
 
@@ -482,7 +482,7 @@ class _Mock(HelpersMixin):
         cmd = self._mock_cmd()
         rpms = filter(is_not_installed, list(set(packages)))
         if not rpms:
-            return
+            return None
         self._clear_rpm_db()
 
         cmd = self._mock_cmd()

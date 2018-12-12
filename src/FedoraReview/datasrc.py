@@ -282,14 +282,14 @@ class SourcesDataSource(AbstractDataSource):
             all_.extend(self.files_by_tag[key])
         return all_
 
-    def get(self, tag=None):
+    def get(self, key=None):
         ''' Return Source object bound to a Source/patch tag '''
-        if not tag:
-            tag = 'Source0'
+        if not key:
+            key = 'Source0'
             self.log.warning('Retrieving default source as Source0')
-        if tag not in self.sources_by_tag.iterkeys():
+        if key not in self.sources_by_tag.iterkeys():
             return None
-        return self.sources_by_tag[tag]
+        return self.sources_by_tag[key]
 
     def get_keys(self):
         return self.sources_by_tag.iterkeys()
