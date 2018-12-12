@@ -51,10 +51,10 @@ class Source(HelpersMixin):
             ''' Default logger logs info messages. '''
             if cache:
                 path = urlparse(url).path
-                self.log.info("Using cached data for (%s): %s" %
-                              (tag, os.path.basename(path)))
+                self.log.info("Using cached data for (%s): %s",
+                              tag, os.path.basename(path))
             else:
-                self.log.info("Downloading (%s): %s" % (tag, url))
+                self.log.info("Downloading (%s): %s", tag, url)
 
         HelpersMixin.__init__(self)
         self.specurl = url
@@ -69,20 +69,20 @@ class Source(HelpersMixin):
                 cached = os.path.join(ReviewDirs.upstream,
                                       url.rsplit('/', 1)[1])
                 if os.path.exists(cached):
-                    self.log.info("Using cached upstream: " + cached)
+                    self.log.info("Using cached upstream: %s", cached)
                     self.filename = cached
                     return
                 self.log.warning(
-                    "No cache found for %s, downloading anyway."
-                    % cached)
+                    "No cache found for %s, downloading anyway.",
+                    cached)
             try:
                 self.filename = self._get_file(url,
                                                ReviewDirs.upstream,
                                                my_logger)
             except DownloadError as ex:
-                self.log.debug('Download error on %s, : %s' % (url, str(ex)),
+                self.log.debug('Download error on %s, : %s', url, str(ex),
                                exc_info=True)
-                self.log.warning('Cannot download url: ' + url)
+                self.log.warning('Cannot download url: %s', url)
                 self.downloaded = False
                 # get the filename
                 url = urlparse(url)[2].split('/')[-1]
@@ -91,27 +91,27 @@ class Source(HelpersMixin):
             local_src = os.path.join(ReviewDirs.startdir, url)
             if os.path.isfile(local_src):
                 self.log.info(
-                    "Using local file " + url + " as " + tag)
+                    "Using local file %s as %s", url, tag)
                 srcdir = ReviewDirs.startdir
                 self.local_src = local_src
             else:
-                self.log.info("No upstream for (%s): %s" % (tag, url))
+                self.log.info("No upstream for (%s): %s", tag, url)
                 srcdir = ReviewDirs.srpm_unpacked
             self.filename = os.path.join(srcdir, url)
             self.url = 'file://' + self.filename
 
     # True if the source is a local file in srpm, false if a downloaded
     # url or tarball provided by user.
-    local = property(lambda self: (not self.is_url or not self.downloaded)
-                     and not self.local_src)
+    local = property(lambda self: (not self.is_url or not self.downloaded) and
+                     not self.local_src)
 
     # True if downloadable, but the uri couldn't be accessed.
     is_failed = property(lambda self: self.is_url and not self.downloaded)
 
     def check_source_checksum(self):
         ''' Check source with upstream source using checksumming. '''
-        self.log.debug("Checking source {0} : {1}".format(Settings.checksum,
-                                                          self.filename))
+        self.log.debug("Checking source %s : %s", Settings.checksum,
+                       self.filename)
         if self.downloaded:
             return self._checksum(self.filename)
         else:

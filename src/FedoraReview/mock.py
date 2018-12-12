@@ -220,8 +220,8 @@ class _Mock(HelpersMixin):
             logging.error("Command failed", exc_info=True)
             return "Command utterly failed. See logs for details"
         if p.returncode != 0 and header:
-            logging.info(header + " command returned error code %i",
-                         p.returncode)
+            logging.info("%s command returned error code %i",
+                         header, p.returncode)
         return None if p.returncode == 0 else str(output)
 
     def _get_topdir(self):
@@ -232,7 +232,7 @@ class _Mock(HelpersMixin):
         cmd.extend(['-q', '--chroot', '--', 'rpm --eval %_topdir'])
         try:
             self._topdir = check_output(cmd).strip()
-            self.log.debug("_topdir: " + str(self._topdir))
+            self.log.debug("_topdir: %s", str(self._topdir))
         except (CalledProcessError, OSError):
             self.log.info("Cannot evaluate %topdir in mock, using"
                           " hardcoded /builddir/build")
@@ -372,8 +372,7 @@ class _Mock(HelpersMixin):
         cmd.append('rm -rf $(rpm --eval %_builddir)/*')
         errmsg = self._run_cmd(cmd)
         if errmsg:
-            self.log.debug('Cannot clear build area: ' + errmsg +
-                           ' (ignored)')
+            self.log.debug('Cannot clear build area: %s (ignored)', errmsg)
         return None
 
     @staticmethod
@@ -405,7 +404,7 @@ class _Mock(HelpersMixin):
         cmd.append(os.path.basename(srpm.filename))
         errmsg = self._run_cmd(cmd)
         if errmsg:
-            self.log.warning("Cannot run mock --copyin: " + errmsg)
+            self.log.warning("Cannot run mock --copyin: %s", errmsg)
             return errmsg
         cmd = self._mock_cmd()
         cmd += ['--chroot', '--']
@@ -416,7 +415,7 @@ class _Mock(HelpersMixin):
         cmd.append(script)
         errmsg = self._run_cmd(cmd)
         if errmsg:
-            self.log.warning("Cannot run mock --chroot rpmbuild -bp: " +
+            self.log.warning("Cannot run mock --chroot rpmbuild -bp: %s",
                              errmsg)
             return errmsg
         return None
@@ -436,7 +435,7 @@ class _Mock(HelpersMixin):
         cmd += ' ' + filename + ' 2>&1 | tee build.log'
         if not Settings.verbose and ' -q' not in cmd:
             cmd += ' | egrep "Results and/or logs|ERROR" '
-        self.log.debug('Build command: %s' % cmd)
+        self.log.debug('Build command: %s', cmd)
         rc = call(cmd, shell=True)
         self.builddir_cleanup()
         rc = str(rc)
@@ -451,9 +450,9 @@ class _Mock(HelpersMixin):
             self.log.info('Build completed')
             return None
         else:
-            self.log.debug('Build failed rc = ' + rc)
-            error = ReviewError('mock build failed, see ' + self.resultdir +
-                                '/build.log')
+            self.log.debug('Build failed rc = %s', rc)
+            error = ReviewError('mock build failed, see %s/build.log',
+                                self.resultdir)
             error.show_logs = False
             raise error
 
@@ -473,7 +472,7 @@ class _Mock(HelpersMixin):
             if os.path.exists(p):
                 p = os.path.basename(p).rsplit('-', 2)[0]
             if self.is_installed(p):
-                self.log.debug('Skipping already installed: ' + p)
+                self.log.debug('Skipping already installed: %s', p)
                 return False
             return True
 
@@ -547,7 +546,7 @@ class _Mock(HelpersMixin):
         script = script.replace('@config@', config)
         script = script.replace('@rpm_names@', rpm_names)
         ok, output = _run_script(script)
-        self.log.debug("Script output: " + output)
+        self.log.debug("Script output: %s", output)
         if not ok:
             return False, output + '\n'
         ok, err_msg = self.check_rpmlint_errors(output, self.log)

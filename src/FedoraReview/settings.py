@@ -352,7 +352,7 @@ class _Settings(object):                         # pylint: disable=R0902
             try:
                 self.log.debug("    " + k + ": " + v.__str__())
             except AttributeError:
-                self.log.debug("    " + k + ": not printable")
+                self.log.debug("    %s: not printable", k)
 
     def do_logger_setup(self, lvl=None):
         ''' Setup Python logging. lvl is a logging.* thing like

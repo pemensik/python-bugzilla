@@ -215,7 +215,6 @@ class RpmDataSource(AbstractDataSource):
             self.rpms_by_pkg[pkg] = RpmFile(
                 pkg, nvr.version, nvr.release)
 
-
     def get_filelist(self, container=None):
         self.init()
         if container and container not in self.containers:
@@ -261,7 +260,7 @@ class SourcesDataSource(AbstractDataSource):
         source = self.sources_by_tag[tag]
         if not source.extract_dir:
             source.extract()
-        self.log.debug('Adding files in : %s' % source.filename)
+        self.log.debug('Adding files in : %s', source.filename)
         self.files_by_tag[tag] = []
         # pylint: disable=W0612
         for root, dirs, files in os.walk(source.extract_dir):
@@ -272,8 +271,8 @@ class SourcesDataSource(AbstractDataSource):
 
     def get_filelist(self, container=None):
         if container and container not in self.containers:
-            raise ValueError('SourcesDataSource: bad package: '
-                             + container)
+            raise ValueError('SourcesDataSource: bad package: ' +
+                             container)
         if container:
             self._load_files(container)
             return self.files_by_tag[container]

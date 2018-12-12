@@ -63,7 +63,7 @@ class RpmFile(object):
                 s += '> '
             else:
                 s += 'What? : ' + bin(sense[ix])
-                self.log.warning("Bad RPMSENSE: " + bin(sense[ix]))
+                self.log.warning("Bad RPMSENSE: %s", bin(sense[ix]))
             s += versions[ix]
             dp.append(s)
         return dp

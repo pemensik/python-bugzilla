@@ -62,9 +62,9 @@ class _CheckDict(dict):
 
         def log_duplicate(first, second):
             ''' Log warning for duplicate test. '''
-            self.log.warning("Duplicate checks %s in %s, %s in %s" %
-                             (first.name, first.defined_in,
-                              second.name, second.defined_in))
+            self.log.warning("Duplicate checks %s in %s, %s in %s",
+                             first.name, first.defined_in, second.name,
+                             second.defined_in)
 
         if key in self.iterkeys():
             log_duplicate(value, self[key])
@@ -109,9 +109,9 @@ class _CheckDict(dict):
 
         def log_kill(victim, killer):
             ''' Log test skipped due to deprecation. '''
-            self.log.debug("Skipping %s in %s, deprecated by %s in %s" %
-                           (victim.name, victim.defined_in,
-                            killer.name, killer.defined_in))
+            self.log.debug("Skipping %s in %s, deprecated by %s in %s",
+                           victim.name, victim.defined_in, killer.name,
+                           killer.defined_in)
 
         value = self[key]
         for victim in value.deprecates:
@@ -221,7 +221,7 @@ class _ChecksLoader(object):
                 self.checkdict[c].result = None
                 self.checkdict[c].is_disabled = True
             else:
-                self.log.warn("I can't remove check: " + c)
+                self.log.warn("I can't remove check: %s", c)
 
     def set_single_check(self, check):
         ''' Remove all checks but arg and it's deps. '''
@@ -286,8 +286,8 @@ class Checks(_ChecksLoader):
         ''' Write hidden file usable when writing tests. '''
         with open('.testlog.txt', 'w') as f:
             for r in results:
-                f.write('\n' + 24 * ' '
-                        + "('%s', '%s')," % (r.state, r.name))
+                f.write('\n' + 24 * ' ' +
+                        "('%s', '%s')," % (r.state, r.name))
 
     def _ready_to_run(self, name):
         """
@@ -305,9 +305,9 @@ class Checks(_ChecksLoader):
                 return False
         for dep in check.needs:
             if dep not in self.checkdict:
-                self.log.warning('%s depends on deprecated %s' %
-                                 (name, dep))
-                self.log.warning('Removing %s, cannot resolve deps' %
+                self.log.warning('%s depends on deprecated %s',
+                                 name, dep)
+                self.log.warning('Removing %s, cannot resolve deps',
                                  name)
                 del self.checkdict[name]
                 return True
@@ -348,11 +348,11 @@ class Checks(_ChecksLoader):
             check = self.checkdict[name]
             if check.is_run:
                 return
-            self.log.debug('Running check: ' + name)
+            self.log.debug('Running check: %s', name)
             check.run()
             now = time.time()
-            self.log.debug('    %s completed: %.3f seconds'
-                           % (name, (now - self._clock)))
+            self.log.debug('    %s completed: %.3f seconds', name,
+                           now - self._clock)
             self._clock = now
             attachments.extend(check.attachments)
             result = check.result
@@ -388,8 +388,8 @@ class Checks(_ChecksLoader):
         else:
             with open('.testlog.txt', 'w') as f:
                 for r in results:
-                    f.write('\n' + 24 * ' '
-                            + "('%s', '%s')," % (r.state, r.name))
+                    f.write('\n' + 24 * ' ' +
+                            "('%s', '%s')," % (r.state, r.name))
 
 
 # vim: set expandtab ts=4 sw=4:

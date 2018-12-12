@@ -56,8 +56,8 @@ class HelpersMixin(object):
         try:
             output, error = proc.communicate()
         except OSError, e:
-            self.log.debug("OS error, stderr: " + error, exc_info=True)
-            self.log.error("OS error running " + ' '.join(cmd), str(e))
+            self.log.debug("OS error, stderr: %s", error, exc_info=True)
+            self.log.error("OS error running %s %s", ' '.join(cmd), str(e))
         return output
 
     @staticmethod
@@ -100,9 +100,9 @@ class HelpersMixin(object):
         if os.path.exists(path) and Settings.cache:
             if logger:
                 logger(True)
-            logging.debug('Using cached source: ' + fname)
+            logging.debug('Using cached source: %s', fname)
             return path
-        self.log.debug("  --> %s : %s" % (directory, link))
+        self.log.debug("  --> %s : %s", directory, link)
         if logger:
             logger(False)
         self.urlretrieve(link, path)
@@ -120,7 +120,7 @@ class HelpersMixin(object):
         stdout, stderr = p.communicate()
         if p.returncode != 0:
             log = Settings.get_logger()
-            log.debug("Cannot unpack " + archive)
+            log.debug("Cannot unpack %s", archive)
             log.debug("Status: %d, stdout: %s, stderr: %s.",
                       p.returncode, str(stdout), str(stderr))
         return p.returncode == 0
@@ -138,7 +138,7 @@ class HelpersMixin(object):
         err_lines = filter(lambda l: l.lower().find('error') != -1,
                            lines)
         if not err_lines:
-            Settings.get_logger().debug('Cannot parse rpmlint output: ' +
+            Settings.get_logger().debug('Cannot parse rpmlint output: %s',
                                         out)
             return False, 'Cannot parse rpmlint output:'
 

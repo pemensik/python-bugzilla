@@ -229,8 +229,8 @@ class CheckCleanBuildroot(GenericCheckBase):
         if not install_sec:
             self.set_passed(self.NA)
             return
-        self.log.debug('regex: ' + regex)
-        self.log.debug('install_sec: ' + install_sec)
+        self.log.debug('regex: %s', regex)
+        self.log.debug('install_sec: %s', install_sec)
         has_clean = install_sec and re.search(regex, install_sec)
         if self.flags['EPEL5']:
             self.text = 'EPEL5: Package does run rm -rf %{buildroot}' \
@@ -266,7 +266,7 @@ class CheckDaemonCompileFlags(GenericCheckBase):
             with open('/dev/null', 'w') as f:
                 suids = check_output(cmd.split(), stderr=f).strip().split()
         except CalledProcessError:
-            self.log.info('Cannot run find command: ' + cmd)
+            self.log.info('Cannot run find command: %s', cmd)
             suids = []
         else:
             suids = [os.path.basename(s) for s in suids]
@@ -659,7 +659,7 @@ class CheckLicenseField(GenericCheckBase):
     def run(self):
         try:
             source_dir, msg = self._get_source_dir()
-            self.log.debug("Scanning sources in " + source_dir)
+            self.log.debug("Scanning sources in %s", source_dir)
             if os.path.exists(source_dir):
                 cmd = 'licensecheck -r ' + source_dir
                 try:
@@ -668,13 +668,13 @@ class CheckLicenseField(GenericCheckBase):
                     self.set_passed(self.PENDING,
                                     "Cannot run licensecheck: " + str(err))
                     return
-                self.log.debug("Got license reply, length: %d" % len(out))
+                self.log.debug("Got license reply, length: %d", len(out))
                 files_by_license = self._parse_licenses(out)
                 filename = os.path.join(ReviewDirs.root,
                                         'licensecheck.txt')
                 self._write_license(files_by_license, filename)
             else:
-                self.log.error('Source directory %s does not exist!' %
+                self.log.error('Source directory %s does not exist!',
                                source_dir)
             if not files_by_license:
                 msg += ' No licenses found.'
@@ -688,7 +688,7 @@ class CheckLicenseField(GenericCheckBase):
                 msg += ' Detailed output of licensecheck in ' + filename
             self.set_passed(self.PENDING, msg)
         except OSError as e:
-            self.log.error('OSError: %s' % str(e))
+            self.log.error('OSError: %s', str(e))
             msg = ' Programmer error: ' + e.strerror
             self.set_passed(self.PENDING, msg)
 
@@ -757,16 +757,15 @@ class CheckLicensInDoc(GenericCheckBase):
 
         for _license in licenses:
             if self._license_flag == 'L' and _license not in qpL_files:
-                self.log.debug("Found " + _license + " not marked as %license")
+                self.log.debug("Found %s not marked as %%license", _license)
                 self.set_passed(
                     self.FAIL,
                     "License file %s is not marked as %%license" % _license)
                 return
             if _license not in flagged_files:
-                self.log.debug("Cannot find " + _license +
-                               " in doclist")
+                self.log.debug("Cannot find %s in doclist", _license)
                 self.set_passed(self.FAIL,
-                                "Cannot find %s in rpm(s)" % _license)
+                                "Cannot find %s in rpm(s)", _license)
                 return
         self.set_passed(self.PASS)
 
@@ -1240,10 +1239,10 @@ class CheckSourceMD5(GenericCheckBase):
             local = self.srpm.extract(s.filename)
             if not local:
                 self.log.warn(
-                    "Cannot extract local source: " + s.filename)
+                    "Cannot extract local source: %s", s.filename)
                 return(False, None)
             cmd = '/usr/bin/diff -U2 -r %s %s' % (upstream, local)
-            self.log.debug(' Diff cmd: ' + cmd)
+            self.log.debug(' Diff cmd: %s', cmd)
             try:
                 p = Popen(cmd.split(), stdout=PIPE, stderr=PIPE)
                 output = p.communicate()[0]
@@ -1260,7 +1259,7 @@ class CheckSourceMD5(GenericCheckBase):
         all_sources_passed = True
         for source in sources:
             if source.local:
-                self.log.debug('Skipping md5-test for ' +
+                self.log.debug('Skipping md5-test for %s',
                                source.filename)
                 continue
             if source.local_src:
@@ -1305,7 +1304,7 @@ class CheckSourceMD5(GenericCheckBase):
                     text += 'diff -r also reports differences\n'
                     msg = 'Upstream MD5sum check error, diff is in ' + p
         except AttributeError as e:
-            self.log.debug("CheckSourceMD5(): Attribute error " + str(e),
+            self.log.debug("CheckSourceMD5(): Attribute error %s", str(e),
                            exc_info=True)
             msg = 'Internal Error!'
             passed = False
@@ -1588,7 +1587,7 @@ class CheckUpdateDesktopDatabase(GenericCheckBase):
             if os.path.isdir(path):
                 return False
             elif not os.path.exists(path):
-                self.log.warning("Can't access desktop file: " + path)
+                self.log.warning("Can't access desktop file: %s", path)
                 return False
             with open(path) as f:
                 for line in f.readlines():

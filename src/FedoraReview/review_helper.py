@@ -80,8 +80,8 @@ class ReviewHelper(object):
         Settings.dump()
         if not self.bug.find_urls():
             raise self.HelperError('Cannot find .spec or .srpm URL(s)')
-        self.log.debug("find_urls completed: %.3f"
-                       % (time.time() - clock))
+        self.log.debug("find_urls completed: %.3f",
+                       time.time() - clock)
         clock = time.time()
 
         if not ReviewDirs.is_inited:
@@ -92,7 +92,7 @@ class ReviewHelper(object):
 
         if not self.bug.download_files():
             raise self.HelperError('Cannot download .spec and .srpm')
-        self.log.debug("Url download completed: %.3f" % (time.time() - clock))
+        self.log.debug("Url download completed: %.3f", time.time() - clock)
 
         Settings.name = self.bug.get_name()
         self._run_checks(self.bug.spec_file, self.bug.srpm_file, outfile)
@@ -211,17 +211,17 @@ class ReviewHelper(object):
             self._list_plugins()
             make_report = False
         elif Settings.url:
-            self.log.info("Processing bug on url: " + Settings.url)
+            self.log.info("Processing bug on url: %s", Settings.url)
             self.bug = UrlBug(Settings.url)
         elif Settings.copr_build_descriptor:
-            self.log.info("Processing COPR build: " +
+            self.log.info("Processing COPR build: %s",
                           Settings.copr_build_descriptor)
             self.bug = CoprBug(Settings.copr_build_descriptor)
         elif Settings.bug:
-            self.log.info("Processing bugzilla bug: " + Settings.bug)
+            self.log.info("Processing bugzilla bug: %s", Settings.bug)
             self.bug = BugzillaBug(Settings.bug)
         elif Settings.name:
-            self.log.info("Processing local files: " + Settings.name)
+            self.log.info("Processing local files: %s", Settings.name)
             self.bug = NameBug(Settings.name)
         if make_report:
             if not Mock.is_available() and not Settings.prebuilt:
@@ -232,9 +232,8 @@ class ReviewHelper(object):
         ''' Load urls, run checks and make report, '''
         # pylint: disable=bare-except
         started_at = time.time()
-        self.log.debug('fedora-review ' + __version__ + ' ' +
-                       BUILD_FULL + ' started')
-        self.log.debug("Command  line: " + ' '.join(sys.argv))
+        self.log.debug('fedora-review %s %s started', __version__, BUILD_FULL)
+        self.log.debug("Command  line: %s", ' '.join(sys.argv))
         try:
             rcode = 0
             self._do_run(outfile)
@@ -245,7 +244,7 @@ class ReviewHelper(object):
                                           "Can't parse the spec file: ",
                                           str(err))
                 write_xml_report(nvr, [result])
-            self.log.debug("ReviewError: " + str(err), exc_info=True)
+            self.log.debug("ReviewError: %s", str(err), exc_info=True)
             if not err.silent:
                 msg = 'ERROR: ' + str(err)
                 if err.show_logs:
@@ -255,10 +254,10 @@ class ReviewHelper(object):
         except:
             self.log.debug("Exception down the road...", exc_info=True)
             self.log.error('Exception down the road...'
-                           '(logs in ' + Settings.session_log + ')')
+                           '(logs in %s)', Settings.session_log)
             rcode = 1
-        self.log.debug("Report completed:  %.3f seconds"
-                       % (time.time() - started_at))
+        self.log.debug("Report completed:  %.3f seconds",
+                       time.time() - started_at)
         return rcode
 
 

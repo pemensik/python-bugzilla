@@ -268,7 +268,7 @@ class CheckPackageInstalls(BuildCheckBase):
                 self.set_passed(self.FAIL,
                                 '--no-build: package(s) not installed')
                 self.log.info('Packages required by --no-build are'
-                              ' not installed: ' + ', '.join(bad_ones))
+                              ' not installed: %s', ', '.join(bad_ones))
             return
         _mock_root_setup('While installing built packages', force=True)
         rpms = Mock.get_package_rpm_paths(self.spec)
@@ -415,7 +415,7 @@ class CheckBuildCompleted(BuildCheckBase):
             else:
                 shutil.rmtree('BUILD')
         os.symlink(Mock.get_builddir('BUILD'), 'BUILD')
-        self.log.info('Active plugins: ' +
+        self.log.info('Active plugins: %s',
                       ', '.join(self.checks.get_plugins(True)))
         self.set_passed(self.NA, None, [self.setup_attachment()])
 

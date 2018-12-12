@@ -48,11 +48,11 @@ def list_deps(pkgs):
 
     cmd = ['dnf', 'repoquery', '-q', '-C', '--requires', '--resolve']
     cmd.extend(list(set(pkgs)))
-    Settings.get_logger().debug("Running: " + ' '.join(cmd))
+    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
     try:
         dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE)
     except OSError:
-        Settings.get_logger().warning("Cannot run " + " ".join(cmd))
+        Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
     deps = []
     while True:
@@ -74,11 +74,11 @@ def list_provides(pkgs):
 
     cmd = ['dnf', 'repoquery', '-q', '-C', '--provides']
     cmd.extend(list(set(pkgs)))
-    Settings.get_logger().debug("Running: " + ' '.join(cmd))
+    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
     try:
         dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE)
     except OSError:
-        Settings.get_logger().warning("Cannot run " + " ".join(cmd))
+        Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
     provides = []
     while True:
@@ -108,12 +108,12 @@ def resolve(reqs):
 def resolve_one(req):
     ''' Return the packages providing the req symbol. '''
     cmd = ['dnf', 'repoquery', '-C', '--whatprovides', req]
-    Settings.get_logger().debug("Running: " + ' '.join(cmd))
+    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
 
     try:
         dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE)
     except OSError:
-        Settings.get_logger().warning("Cannot run " + " ".join(cmd))
+        Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
 
     pkgs = []
@@ -138,7 +138,7 @@ def list_dirs(pkg_filename):
     try:
         rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE)
     except OSError:
-        Settings.get_logger().warning("Cannot run " + " ".join(cmd))
+        Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
     dirs = []
     while True:
@@ -182,7 +182,7 @@ def list_owners(paths):
         owners.extend(path_owners)
     for path in paths_to_exam:
         cmd = ['dnf', 'repoquery', '-C', '--quiet', '--file', path]
-        Settings.get_logger().debug("Running: " + ' '.join(cmd))
+        Settings.get_logger().debug("Running: %s", ' '.join(cmd))
         try:
             lines = check_output(cmd).split()
             lines = [l.strip() for l in lines]
@@ -192,7 +192,7 @@ def list_owners(paths):
             lines = [l.rsplit('-', 2)[0] for l in lines]
             owners.extend(list(set(lines)))
         except subprocess.CalledProcessError:
-            Settings.get_logger().error("Cannot run " + " ".join(cmd))
+            Settings.get_logger().error("Cannot run %s", " ".join(cmd))
             return owners
     return owners
 
@@ -207,7 +207,7 @@ def list_paths(pkgs):
     cmd = ['dnf', 'repoquery', '-C', '-l']
     cmd.extend(list(set(pkgs)))
 
-    Settings.get_logger().debug("Running: " + ' '.join(cmd))
+    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
     try:
         paths = check_output(cmd)
     except OSError:
@@ -220,11 +220,11 @@ def listpaths(pkg_filename):
     ''' Return lists of files and dirs in local pkg. '''
 
     cmd = ['rpm', '-ql', '--dump', '--nosignature', '-p', pkg_filename]
-    Settings.get_logger().debug("Running: " + ' '.join(cmd))
+    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
     try:
         rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE)
     except OSError:
-        Settings.get_logger().warning("Cannot run " + " ".join(cmd))
+        Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
     files = []
     dirs = []

@@ -107,7 +107,7 @@ class AbstractBug(HelpersMixin):
             self.dir = ReviewDirs.srpm
 
         if has_srpm() and Settings.cache:
-            self.log.debug("Using cached source: " + self.srpm_file)
+            self.log.debug("Using cached source: %s", self.srpm_file)
             return
         srpm_name = os.path.basename(self.srpm_url)
         self.srpm_file = os.path.join(self.dir, srpm_name)
@@ -161,7 +161,7 @@ class AbstractBug(HelpersMixin):
             self.do_download_files()
         except IOError as ex:
             self.log.debug('bug download error', exc_info=True)
-            self.log.error('Cannot download file(s): ' + str(ex))
+            self.log.error('Cannot download file(s): %s', str(ex))
             return False
         return True
 
@@ -184,16 +184,16 @@ class AbstractBug(HelpersMixin):
     def find_urls(self):
         """ Retrieve the page and parse for srpm and spec url. """
         # pylint: disable=bare-except
-        self.log.info('Getting .spec and .srpm Urls from : ' +
+        self.log.info('Getting .spec and .srpm Urls from : %s',
                       self.get_location())
         try:
             self.find_srpm_url()
-            self.log.info("  --> SRPM url: " + self.srpm_url)
+            self.log.info("  --> SRPM url: %s", self.srpm_url)
             if Settings.rpm_spec:
                 self._get_spec_from_srpm()
             else:
                 self.find_spec_url()
-                self.log.info("  --> Spec url: " + self.spec_url)
+                self.log.info("  --> Spec url: %s", self.spec_url)
         except ReviewError as fre:
             raise fre
         except:

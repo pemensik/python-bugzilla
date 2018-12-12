@@ -61,8 +61,8 @@ class CoprBug(UrlBug):
             os.makedirs(self.copr_build_dir)
         except:
             self.log.error(
-                "Build directory ./{} cannot be created or exists already."
-                .format(builddir_name))
+                "Build directory ./%s cannot be created or exists already.",
+                builddir_name)
             sys.exit(1)
 
         self.dir = self.copr_build_dir
@@ -75,11 +75,11 @@ class CoprBug(UrlBug):
         self.log.info('Getting .spec, .srpm, .rpm')
         try:
             self.find_srpm_url()
-            self.log.info("  --> SRPM url: " + self.srpm_url)
+            self.log.info("  --> SRPM url: %s", self.srpm_url)
             self.find_spec_url()
-            self.log.info("  --> Spec url: " + self.spec_url)
+            self.log.info("  --> Spec url: %s", self.spec_url)
             self.find_rpm_urls()
-            self.log.info("  --> RPM urls: " + ' '.join(self.rpm_urls))
+            self.log.info("  --> RPM urls: %s", ' '.join(self.rpm_urls))
         except ReviewError as fre:
             raise fre
         except:
@@ -123,7 +123,7 @@ class CoprBug(UrlBug):
         uri_last_part = os.path.basename(uri.strip('/'))
         match = re.match(r'(\d+).*', uri_last_part)
         if not match:
-            self.log.error("Invalid build uri: {}.".format(uri))
+            self.log.error("Invalid build uri: %s.", uri)
             sys.exit(1)
         return match.group(1).lstrip('0')
 
@@ -152,7 +152,7 @@ class CoprBug(UrlBug):
             if chroot == required_chroot:
                 return uri
 
-        self.log.error("{} chroot not found. Exiting.".format(required_chroot))
+        self.log.error("%s chroot not found. Exiting.", required_chroot)
         sys.exit(1)
 
     def check_options(self):  # pylint: disable=R0201

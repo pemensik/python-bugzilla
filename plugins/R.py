@@ -60,20 +60,20 @@ class RCheckBase(CheckBase):
                 content = stream.read()
                 stream.close()
             except IOError, err:
-                self.log.warning('Could not retrieve info from ' + url)
-                self.log.debug('Error: %s' % err, exc_info=True)
+                self.log.warning('Could not retrieve info from %s', url)
+                self.log.debug('Error: %s', err, exc_info=True)
                 continue
             res = re.search('Package: %s\nVersion:.*' % name, content)
             if res is not None:
-                self.log.debug("Found in: %s" % url)
+                self.log.debug("Found in: %s", url)
                 versionok.append(url)
                 if version is None:
                     ver = res.group().split('\n')[1]
                     version = ver.replace('Version:', '').strip()
                 else:
                     self.log.warning(
-                        " * Found two version of the package in %s"
-                        % (" ".join(versionok)))
+                        " * Found two version of the package in %s",
+                        " ".join(versionok))
         return version
 
 

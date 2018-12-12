@@ -104,7 +104,7 @@ class AutotoolsCheckBase(CheckBase):
         # check_for('autoconf', ['autoconf', 'autoconf213'])
         check_for('libtool', ['libtool'])
 
-        self.log.debug("autotools used: " + ' '.join(self.used_tools))
+        self.log.debug("autotools used: %s", ' '.join(self.used_tools))
 
 
 # CHECKERS #
@@ -170,7 +170,7 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
             cmd = trace_cmd + [configure_ac]
 
             try:
-                self.log.debug("running: " + ' '.join(cmd))
+                self.log.debug("running: %s", ' '.join(cmd))
                 p = Popen(cmd, stdout=PIPE, stderr=PIPE)
                 stdout, stderr = p.communicate()
             except IOError:
