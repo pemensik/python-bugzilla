@@ -768,11 +768,11 @@ class CheckUpdateMimeDatabase(GenericShouldCheckBase):
                 if self.flags['EPEL5'] or self.flags['EPEL6'] \
                     or self.flags['EPEL7']:
                     if not in_list('update-mime-database',
-                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                                   [rpm_pkg.postun, rpm_pkg.posttrans]):
                         failed = True
                 else:
                     if in_list('update-mime-database',
-                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                               [rpm_pkg.postun, rpm_pkg.posttrans]):
                         failed = True
 
         if not using:

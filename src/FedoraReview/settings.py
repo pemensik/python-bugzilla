@@ -82,7 +82,8 @@ def _add_modes(modes):
                        metavar='<url>',
                        help='Use another bugzilla, using complete'
                        ' url to bug page.')
-    modes.add_argument('--copr-build', default=None, dest='copr_build_descriptor',
+    modes.add_argument('--copr-build', default=None,
+                       dest='copr_build_descriptor',
                        metavar='<build_descriptor>',
                        help='Use COPR build identified by its ID,'
                        ' frontend URI, or backend URI. \
@@ -136,7 +137,7 @@ def _add_optionals(optional):
                           default=_mock_options_default(),
                           dest='mock_options',
                           help=('Options to specify to mock for the build,'
-                          ' defaults to %s' % _mock_options_default()))
+                                ' defaults to %s' % _mock_options_default()))
     optional.add_argument('--other-bz', default=None,
                           metavar='<bugzilla url>', dest='other_bz',
                           help='Alternative bugzilla URL')

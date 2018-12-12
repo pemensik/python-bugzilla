@@ -130,8 +130,8 @@ class CheckBundledLibs(GenericCheckBase):
         if check_dirs:
             self.set_passed(
                 self.PENDING,
-                'Especially check following dirs for bundled code: '
-                + ', '.join(check_dirs))
+                'Especially check following dirs for bundled code: ' +
+                ', '.join(check_dirs))
         else:
             self.set_passed(self.PENDING)
 
@@ -1082,8 +1082,8 @@ class CheckOwnDirs(GenericCheckBase):
         if bad_dirs:
             bad_dirs = list(set(bad_dirs))
             self.set_passed(self.PENDING,
-                            "Directories without known owners: "
-                            + ', '.join(bad_dirs))
+                            "Directories without known owners: " +
+                            ', '.join(bad_dirs))
         else:
             self.set_passed(self.PASS)
 
@@ -1262,8 +1262,8 @@ class CheckSourceMD5(GenericCheckBase):
         all_sources_passed = True
         for source in sources:
             if source.local:
-                self.log.debug('Skipping md5-test for '
-                               + source.filename)
+                self.log.debug('Skipping md5-test for ' +
+                               source.filename)
                 continue
             if source.local_src:
                 text += "Using local file " + source.local_src + \
@@ -1492,8 +1492,8 @@ class CheckNoNameConflict(GenericCheckBase):
                 self.set_passed(
                     self.FAIL,
                     'A package with this name already exists.  Please check'
-                    ' https://admin.fedoraproject.org/pkgdb/package/'
-                    + name)
+                    ' https://admin.fedoraproject.org/pkgdb/package/' +
+                    name)
             else:
                 self.set_passed(self.PASS)
         except pycurl.error:
@@ -1544,11 +1544,11 @@ class CheckUpdateIconCache(GenericCheckBase):
                 if self.flags['EPEL5'] or self.flags['EPEL6'] \
                     or self.flags['EPEL7']:
                     if not in_list('gtk-update-icon-cache',
-                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                                   [rpm_pkg.postun, rpm_pkg.posttrans]):
                         failed = True
                 else:
                     if in_list('gtk-update-icon-cache',
-                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                               [rpm_pkg.postun, rpm_pkg.posttrans]):
                         failed = True
         if not using:
             self.set_passed(self.NA)
@@ -1609,11 +1609,11 @@ class CheckUpdateDesktopDatabase(GenericCheckBase):
                 if self.flags['EPEL5'] or self.flags['EPEL6'] \
                     or self.flags['EPEL7']:
                     if not in_list('update-desktop-database',
-                                [rpm_pkg.post, rpm_pkg.postun]):
+                                   [rpm_pkg.post, rpm_pkg.postun]):
                         failed = True
                 else:
                     if in_list('update-desktop-database',
-                            [rpm_pkg.post, rpm_pkg.postun]):
+                               [rpm_pkg.post, rpm_pkg.postun]):
                         failed = True
         if not using:
             self.set_passed(self.NA)
@@ -1654,11 +1654,11 @@ class CheckGioQueryModules(GenericCheckBase):
                 if self.flags['EPEL5'] or self.flags['EPEL6'] \
                     or self.flags['EPEL7']:
                     if not in_list('gio-querymodules',
-                                [rpmpkg.post, rpmpkg.postun]):
+                                   [rpmpkg.post, rpmpkg.postun]):
                         failed = True
                 else:
                     if in_list('gio-querymodules',
-                                [rpmpkg.post, rpmpkg.postun]):
+                               [rpmpkg.post, rpmpkg.postun]):
                         failed = True
         if not using:
             self.set_passed(self.NA)
@@ -1698,11 +1698,11 @@ class CheckGtkQueryModules(GenericCheckBase):
                 if self.flags['EPEL5'] or self.flags['EPEL6'] \
                     or self.flags['EPEL7']:
                     if not in_list('gtk-query-immodules',
-                                [rpmpkg.postun, rpmpkg.posttrans]):
+                                   [rpmpkg.postun, rpmpkg.posttrans]):
                         failed = True
                 else:
                     if in_list('gtk-query-immodules',
-                                [rpmpkg.postun, rpmpkg.posttrans]):
+                               [rpmpkg.postun, rpmpkg.posttrans]):
                         failed = True
 
         if not using:
@@ -1742,11 +1742,11 @@ class CheckGlibCompileSchemas(GenericCheckBase):
                 if self.flags['EPEL5'] or self.flags['EPEL6'] \
                     or self.flags['EPEL7']:
                     if not in_list('glib-compile-schemas',
-                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                                   [rpm_pkg.postun, rpm_pkg.posttrans]):
                         failed = True
                 else:
                     if in_list('glib-compile-schemas',
-                                [rpm_pkg.postun, rpm_pkg.posttrans]):
+                               [rpm_pkg.postun, rpm_pkg.posttrans]):
                         failed = True
 
         if not using:
@@ -1845,11 +1845,11 @@ class CheckGdkPixbufLoaders(GenericCheckBase):
                 if self.flags['EPEL5'] or self.flags['EPEL6'] \
                     or self.flags['EPEL7']:
                     if not in_list('gdk-pixbuf-query-loaders',
-                                [rpmpkg.postun, rpmpkg.post]):
+                                   [rpmpkg.postun, rpmpkg.post]):
                         failed = True
                 else:
                     if in_list('gdk-pixbuf-query-loaders',
-                                [rpmpkg.postun, rpmpkg.post]):
+                               [rpmpkg.postun, rpmpkg.post]):
                         failed = True
 
         if not using:
@@ -1965,7 +1965,6 @@ class CheckIfDepsDeprecated(GenericCheckBase):
                 pkgs.extend(deps.resolve(requires_to_process))
             return set(pkgs)
 
-
         pkg_deps = set()
         for pkg in self.spec.packages:
             pkg_deps |= resolve(self.rpms.get(pkg).requires)
@@ -1975,8 +1974,8 @@ class CheckIfDepsDeprecated(GenericCheckBase):
         for pkg in pkg_deps:
             provides = deps.list_provides(pkg)
             if any('deprecated()' in p for p in provides):
-                self.set_passed(self.FAIL, pkg + ' is deprecated, you must '\
-                    'not depend on it.')
+                self.set_passed(self.FAIL, pkg + ' is deprecated, you must '
+                                'not depend on it.')
                 return
 
         self.set_passed(self.PASS)

@@ -127,9 +127,8 @@ class AbstractBug(HelpersMixin):
 
     def is_downloaded(self):
         ''' Return true iff self.{specfile, srpmfile} are valid. '''
-        ok = (self.spec_file and os.path.exists(self.spec_file)
-              and self.srpm_file and
-              os.path.exists(self.srpm_file))
+        ok = (self.spec_file and os.path.exists(self.spec_file) and
+              self.srpm_file and os.path.exists(self.srpm_file))
         return ok
 
     def _check_cache(self):
@@ -185,8 +184,8 @@ class AbstractBug(HelpersMixin):
     def find_urls(self):
         """ Retrieve the page and parse for srpm and spec url. """
         # pylint: disable=bare-except
-        self.log.info('Getting .spec and .srpm Urls from : '
-            + self.get_location())
+        self.log.info('Getting .spec and .srpm Urls from : ' +
+                      self.get_location())
         try:
             self.find_srpm_url()
             self.log.info("  --> SRPM url: " + self.srpm_url)
