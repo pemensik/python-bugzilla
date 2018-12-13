@@ -21,7 +21,7 @@ Spec file management.
 
 import re
 import sys
-import urllib
+from six.moves.urllib.parse import unquote
 
 import rpm
 
@@ -166,7 +166,7 @@ class SpecFile(object):
             tag = srctype + str(num)
             try:
                 result[tag] = \
-                    self.spec.sourceHeader.format(urllib.unquote(url))
+                    self.spec.sourceHeader.format(unquote(url))
             except Exception:
                 raise SpecParseReviewError("Cannot parse %s url %s"
                                            % (tag, url))

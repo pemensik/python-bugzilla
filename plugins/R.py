@@ -7,7 +7,7 @@
 
 import re
 import os
-import urllib
+from six.moves.urllib.request import urlopen
 
 import rpm
 
@@ -56,7 +56,7 @@ class RCheckBase(CheckBase):
         version = None
         for url in self.URLS:
             try:
-                stream = urllib.urlopen(url)
+                stream = urlopen(url)
                 content = stream.read()
                 stream.close()
             except IOError as err:

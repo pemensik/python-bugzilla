@@ -20,7 +20,7 @@ Tool to generate review from a COPR build.
 
 from __future__ import print_function
 
-import urllib
+from six.moves.urllib.request import urlopen
 import json
 import sys
 import re
@@ -37,7 +37,7 @@ COPR_API_URL_TEMPLATE = 'https://copr.fedoraproject.org/api/coprs/build/{}/'
 
 def get_build_data(build_id):
     """ Fetch build data from COPR and return them as json """
-    build_data_file = urllib.urlopen(
+    build_data_file = urlopen(
         COPR_API_URL_TEMPLATE.format(build_id))
     return json.load(build_data_file)
 
