@@ -484,7 +484,7 @@ class _Mock(HelpersMixin):
         cmd.append('--init')
         self._run_cmd(cmd, '--init')
         cmd = self._mock_cmd()
-        rpms = filter(is_not_installed, list(set(packages)))
+        rpms = [p for p in set(packages) if is_not_installed(p)]
         if not rpms:
             return None
         self._clear_rpm_db()

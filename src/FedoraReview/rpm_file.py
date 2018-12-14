@@ -52,9 +52,9 @@ class RpmFile(object):
         eq = rpm.RPMSENSE_EQUAL
         for ix in range(0, len(names) - 1):
             if not versions[ix]:
-                dp.append(names[ix])
+                dp.append(names[ix].decode('utf-8'))
                 continue
-            s = names[ix] + ' '
+            s = names[ix].decode('utf-8') + ' '
             if sense[ix] and eq:
                 s += '= '
             elif sense[ix] and lt:
@@ -64,7 +64,7 @@ class RpmFile(object):
             else:
                 s += 'What? : ' + bin(sense[ix])
                 self.log.warning("Bad RPMSENSE: %s", bin(sense[ix]))
-            s += versions[ix]
+            s += versions[ix].decode('utf-8')
             dp.append(s)
         return dp
 
@@ -86,9 +86,11 @@ class RpmFile(object):
     def header_to_str(self, tag):
         ''' Convert header in a string, to cope with API changes in F18'''
         if isinstance(self.header[tag], (dict, list)):
-            return ' '.join(self.header[tag])
-
-        return self.header[tag]
+            return b' '.join(self.header[tag]).decode('utf-8')
+        elif self.header[tag]:
+            return self.header[tag].decode('utf-8')
+        else:
+            return None
 
     def _scriptlet(self, prog_tag, script_tag):
         ''' Return inline -p script, script or None. '''
@@ -141,19 +143,19 @@ class RpmFile(object):
     def filelist(self):
         ''' List of files in this rpm (expanded). '''
         self.init()
-        return self.header[rpm.RPMTAG_FILENAMES]
+        return [x.decode('utf-8') for x in self.header[rpm.RPMTAG_FILENAMES]]
 
     @property
     def requires(self):
         ''' List of requires, also auto-generated for rpm. '''
         self.init()
-        return self.header[rpm.RPMTAG_REQUIRES]
+        return [x.decode('utf-8') for x in self.header[rpm.RPMTAG_REQUIRES]]
 
     @property
     def provides(self):
         ''' List of provides, also auto-generated for rpm. '''
         self.init()
-        return self.header[rpm.RPMTAG_PROVIDES]
+        return [x.decode('utf-8') for x in self.header[rpm.RPMTAG_PROVIDES]]
 
     @property
     def format_requires(self):

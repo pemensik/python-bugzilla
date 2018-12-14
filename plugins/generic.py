@@ -720,9 +720,8 @@ class CheckLicensInDoc(GenericCheckBase):
                               'COPYRIGHT', 'copyright']:
             pattern = '*' + potentialfile + '*'
             licenses.extend(self.rpms.find_all(pattern))
-        licenses = filter(lambda l: not self.rpms.find(l + '/*'),
-                          licenses)
-        licenses = map(lambda f: f.split('/')[-1], licenses)
+        licenses = [l.split('/')[-1] for l in licenses
+                    if not self.rpms.find(l + '/*')]
         if licenses == []:
             self.set_passed(self.PENDING)
             return
@@ -735,7 +734,7 @@ class CheckLicensInDoc(GenericCheckBase):
             cmd = 'rpm -qp%s %s' % (self._license_flag, rpm_path)
             doclist = check_output(cmd.split(), universal_newlines=True)
             flagged_files.extend(doclist.split('\n'))
-        flagged_files = map(lambda f: f.split('/')[-1], flagged_files)
+        flagged_files = [f.split('/')[-1] for f in flagged_files]
 
         if self._license_flag == 'L':
             for pkg in self.spec.packages:
@@ -744,7 +743,7 @@ class CheckLicensInDoc(GenericCheckBase):
                 cmd = 'rpm -qpL %s' % rpm_path
                 qpL_list = check_output(cmd.split(), universal_newlines=True)
                 qpL_files.extend(qpL_list.split('\n'))
-            qpL_files = map(lambda f: f.split('/')[-1], qpL_files)
+            qpL_files = [f.split('/')[-1] for f in qpL_files]
 
         for _license in licenses:
             if self._license_flag == 'L' and _license not in qpL_files:

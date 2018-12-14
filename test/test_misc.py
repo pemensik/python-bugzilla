@@ -543,10 +543,10 @@ class TestMisc(FR_TestCase):
                    '/usr/bin/python setup.py build']
 
         build = spec.get_section('%build')
-        build = map(fix_usr_link, build)
+        build = [fix_usr_link(b) for b in build]
         self.assertIn(''.join(build), ''.join(expected))
         install = spec.get_section('%install')
-        install = map(fix_usr_link, install)
+        install = [fix_usr_link(x) for x in install]
         expected = ['LANG=C', 'export LANG', 'unset DISPLAY',
                     'rm -rf $RPM_BUILD_ROOT',
                     '/usr/bin/python setup.py install -O1 --skip-build'

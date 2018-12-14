@@ -50,7 +50,7 @@ _OBSOLETE_CHECKS = {
 def _prepend_indent(text):
     ''' add the paragraph indentation '''
     lines = text.splitlines()
-    return '\n'.join(map(lambda x: "  " + x if x != "" else "", lines))
+    return '\n'.join(["  " + x if x != "" else "" for x in lines])
 
 
 class Registry(RegistryBase):
@@ -186,7 +186,7 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
                 return
 
             m4_lines = stdout.splitlines(False)
-            m4_lines = map(lambda x: x.strip('('), m4_lines)
+            m4_lines = [x.strip('(') for x in m4_lines]
             for m4_line in m4_lines:
                 line, m4 = m4_line.split(':')
 

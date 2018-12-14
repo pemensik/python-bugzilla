@@ -65,7 +65,7 @@ def list_deps(pkgs):
     deps = []
     while True:
         try:
-            line = dnf.stdout.next().strip()
+            line = next(dnf.stdout).strip()
         except StopIteration:
             return list(set(deps))
         name = line.rsplit('.', 2)[0]
@@ -129,7 +129,7 @@ def resolve_one(req):
     pkgs = []
     while True:
         try:
-            line = dnf.stdout.next().strip()
+            line = next(dnf.stdout).strip()
         except StopIteration:
             return list(set(pkgs))
 
@@ -153,7 +153,7 @@ def list_dirs(pkg_filename):
     dirs = []
     while True:
         try:
-            line = rpm.stdout.next().strip()
+            line = next(rpm.stdout).strip()
         except StopIteration:
             return dirs
         try:
@@ -244,7 +244,7 @@ def listpaths(pkg_filename):
     dirs = []
     while True:
         try:
-            line = rpm.stdout.next().strip()
+            line = next(rpm.stdout).strip()
         except StopIteration:
             return dirs, files
         try:

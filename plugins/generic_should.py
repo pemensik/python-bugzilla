@@ -175,8 +175,8 @@ class CheckFileRequires(GenericShouldCheckBase):
 
         def get_requires(rpm_name, requires):
             ''' Return printable requirements for a rpm. '''
-            requires = filter(lambda s: 'rpmlib' not in s, requires)
-            requires = filter(lambda s: 'GLIBC' not in s, requires)
+            requires = [s for s in requires
+                        if 'rpmlib' not in s and 'GLIBC' not in s]
             requires = sorted(list(set(requires)))
             hdr = rpm_name + ' (rpmlib, GLIBC filtered):'
             requires.insert(0, hdr)

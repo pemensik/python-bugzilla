@@ -100,7 +100,7 @@ def _write_section(results, output):
     groups = list(set([hdr(test.group) for test in results]))
     res = None
     for group in sorted(groups):
-        res = filter(lambda t: hdr(t.group) == group, results)
+        res = [r for r in results if hdr(r.group) == group]
         if not res:
             continue
         res = sorted(res, key=result_key)
@@ -133,15 +133,15 @@ def write_template(output, results, issues, attachments):
         results = [r for r in results if r not in issues]
 
     output.write("\n\n===== MUST items =====\n")
-    musts = filter(lambda r: r.type == 'MUST', results)
+    musts = [r for r in results if r.type == 'MUST']
     _write_section(musts, output)
 
     output.write("\n===== SHOULD items =====\n")
-    shoulds = filter(lambda r: r.type == 'SHOULD', results)
+    shoulds = [r for r in results if r.type == 'SHOULD']
     _write_section(shoulds, output)
 
     output.write("\n===== EXTRA items =====\n")
-    extras = filter(lambda r: r.type == 'EXTRA', results)
+    extras = [r for r in results if r.type == 'EXTRA']
     _write_section(extras, output)
 
     for a in sorted(attachments):

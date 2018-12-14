@@ -143,12 +143,12 @@ class ReviewHelper(object):
             ''' print filename + flags and checks defined in it. '''
             for f in sorted(files):
                 print('File:  ' + f)
-                flags_by_src = filter(lambda c: c.defined_in == f,
-                                      checks_lister.flags.values())
+                flags_by_src = [c for c in checks_lister.flags.values()
+                                if c.defined_in == f]
                 for flag in flags_by_src:
                     print('Flag: ' + flag.name)
-                files_per_src = filter(lambda c: c.defined_in == f,
-                                       checks_list)
+                files_per_src = [c for c in checks_list
+                                 if c.defined_in == f]
                 groups = list(set([c.group for c in files_per_src]))
                 for group in sorted(groups):
 
@@ -156,7 +156,7 @@ class ReviewHelper(object):
                         ''' check in correct group and file? '''
                         return c.group == group and c.defined_in == f
 
-                    checks = filter(check_match, checks_list)
+                    checks = [c for c in checks_list if check_match(c)]
                     if checks == []:
                         continue
                     print('Group: ' + group)
@@ -168,15 +168,14 @@ class ReviewHelper(object):
         checks_list = list(checks_lister.get_checks().values())
         files = list(set([c.defined_in for c in checks_list]))
         list_data_by_file(files, checks_list)
-        deps_list = filter(lambda c: c.needs != [] and
-                           c.needs != ['CheckBuildCompleted'],
-                           checks_list)
+        deps_list = [c for c in checks_list
+                     if c.needs != [] and c.needs != ['CheckBuildCompleted']]
         for dep in deps_list:
             print('Dependencies: ' + dep.name + ': ' +
                   os.path.basename(dep.defined_in))
             for needed in dep.needs:
                 print('     ' + needed)
-        deprecators = filter(lambda c: c.deprecates != [], checks_list)
+        deprecators = [c for c in checks_list if c.deprecates != []]
         for dep in deprecators:
             print('Deprecations: ' + dep.name + ': ' +
                   os.path.basename(dep.defined_in))

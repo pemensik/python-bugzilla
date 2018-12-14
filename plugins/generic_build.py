@@ -65,7 +65,7 @@ class BuildCheckBase(CheckBase):
         arg: filenames, list of filenames to run rpmlint on
         """
         rpmlint_cfg = tempfile.NamedTemporaryFile(delete=False)
-        rpmlint_cfg.write('addFilter("unknown-key")')
+        rpmlint_cfg.write(b'addFilter("unknown-key")')
         rpmlint_cfg.close()
 
         cmd = 'rpmlint -f ' + rpmlint_cfg.name + ' ' + ' '.join(filenames)

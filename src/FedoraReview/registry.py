@@ -43,8 +43,10 @@ class _Flag(object):
         self.defined_in = defined_in
         self.value = False
 
-    def __nonzero__(self):
+    def __bool__(self):
         return bool(self.value)
+
+    __nonzero__ = __bool__
 
     def __str__(self):
         return self.value if self.value else ''

@@ -327,7 +327,7 @@ class Checks(_ChecksLoader):
     def _get_ready_to_run(self):
         ''' Return checks ready to run, deprecating checks first. '''
         names = list(self.checkdict.keys())
-        tests_to_run = filter(self._ready_to_run, names)
+        tests_to_run = [n for n in names if self._ready_to_run(n)]
         return sorted(tests_to_run,
                       key=lambda t: len(self.checkdict[t].deprecates),
                       reverse=True)

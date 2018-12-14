@@ -110,7 +110,7 @@ class SpecFile(object):
                                  nvr.name, nvr.version, nvr.release)
                 return None
 
-        pkgs = [p.header[rpm.RPMTAG_NAME] for p in self.spec.packages]
+        pkgs = [p.header[rpm.RPMTAG_NAME].decode('utf-8') for p in self.spec.packages]
         pkgs = [p for p in pkgs if not self.get_files(p) is None]
         return [p for p in pkgs if check_pkg_path(p)]
 
@@ -150,7 +150,7 @@ class SpecFile(object):
         if not pkg_name:
             return self.spec.packages[0]
         for p in self.spec.packages:
-            if p.header[rpm.RPMTAG_NAME] == pkg_name:
+            if p.header[rpm.RPMTAG_NAME].decode('utf-8') == pkg_name:
                 return p
         raise KeyError(pkg_name + ': no such package')
 
@@ -219,7 +219,7 @@ class SpecFile(object):
                     lines.append(line)
             elif line:
                 lines.append(line)
-        return lines
+        return [l.decode('utf-8') for l in lines]
 
     @property
     def base_package(self):

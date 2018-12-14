@@ -135,11 +135,9 @@ class HelpersMixin(object):
 
         problems = re.compile(r'(\d+)\serrors\,\s(\d+)\swarnings')
         lines = out.split('\n')[:-1]
-        err_lines = filter(lambda l: l.lower().find('error') != -1,
-                           lines)
+        err_lines = [l for l in lines if l.lower().find('error') != -1]
         if not err_lines:
-            Settings.get_logger().debug('Cannot parse rpmlint output: %s',
-                                        out)
+            Settings.get_logger().debug('Cannot parse rpmlint output: %s', out)
             return False, 'Cannot parse rpmlint output:'
 
         res = problems.search(err_lines[-1])
