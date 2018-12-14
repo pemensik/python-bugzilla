@@ -16,7 +16,7 @@ class Registry(RegistryBase):
         if self.is_user_enabled():
             return self.user_enabled_value()
         archs = self.checks.spec.expand_tag('BuildArchs')
-        if len(archs) == 1 and archs[0].lower() == 'noarch':
+        if len(archs) == 1 and archs[0].lower() == b'noarch':
             return False
         if self.checks.buildsrc.is_available:
             src = self.checks.buildsrc

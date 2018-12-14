@@ -34,13 +34,6 @@ import subprocess
 import sys
 import tempfile
 
-# pylint: disable=W0611
-try:
-    from subprocess import check_output
-except ImportError:
-    from FedoraReview.el_compat import check_output
-# pylint: enable=W0611
-
 
 import FedoraReview.deps as deps
 from FedoraReview import CheckBase, Mock, ReviewDirs, Settings

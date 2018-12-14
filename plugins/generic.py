@@ -144,7 +144,7 @@ class CheckBuildCompilerFlags(GenericCheckBase):
 
     def run(self):
         archs = self.checks.spec.expand_tag('BuildArchs')
-        if len(archs) == 1 and archs[0].lower() == 'noarch':
+        if len(archs) == 1 and archs[0].lower() == b'noarch':
             self.set_passed(self.NA)
             return
         self.set_passed(self.PENDING)
@@ -253,7 +253,7 @@ class CheckDaemonCompileFlags(GenericCheckBase):
         try:
             cmd = 'find %s -perm -4000' % rpms_dir
             with open('/dev/null', 'w') as f:
-                suids = check_output(cmd.split(), stderr=f).strip().split()
+                suids = check_output(cmd.split(), stderr=f, universal_newlines=True).strip().split()
         except CalledProcessError:
             self.log.info('Cannot run find command: %s', cmd)
             suids = []
@@ -321,9 +321,9 @@ class CheckDescMacros(GenericCheckBase):
     def run(self):
         bad_tags = []
         for pkg_name in self.spec.packages:
-            if '%' in self.spec.expand_tag('Summary', pkg_name):
+            if '%' in self.spec.expand_tag('Summary', pkg_name).decode('utf-8'):
                 bad_tags.append(pkg_name + ' (summary)')
-            if '%' in self.spec.expand_tag('Description', pkg_name):
+            if '%' in self.spec.expand_tag('Description', pkg_name).decode('utf-8'):
                 bad_tags.append(pkg_name + ' (description)')
         if bad_tags:
             self.set_passed(self.PENDING,
@@ -654,7 +654,7 @@ class CheckLicenseField(GenericCheckBase):
             if os.path.exists(source_dir):
                 cmd = 'licensecheck -r ' + source_dir
                 try:
-                    out = check_output(cmd, shell=True)
+                    out = check_output(cmd, shell=True, universal_newlines=True)
                 except (OSError, CalledProcessError) as err:
                     self.set_passed(self.PENDING,
                                     "Cannot run licensecheck: " + str(err))
@@ -733,7 +733,7 @@ class CheckLicensInDoc(GenericCheckBase):
             nvr = self.spec.get_package_nvr(pkg)
             rpm_path = Mock.get_package_rpm_path(nvr)
             cmd = 'rpm -qp%s %s' % (self._license_flag, rpm_path)
-            doclist = check_output(cmd.split())
+            doclist = check_output(cmd.split(), universal_newlines=True)
             flagged_files.extend(doclist.split('\n'))
         flagged_files = map(lambda f: f.split('/')[-1], flagged_files)
 
@@ -742,7 +742,7 @@ class CheckLicensInDoc(GenericCheckBase):
                 nvr = self.spec.get_package_nvr(pkg)
                 rpm_path = Mock.get_package_rpm_path(nvr)
                 cmd = 'rpm -qpL %s' % rpm_path
-                qpL_list = check_output(cmd.split())
+                qpL_list = check_output(cmd.split(), universal_newlines=True)
                 qpL_files.extend(qpL_list.split('\n'))
             qpL_files = map(lambda f: f.split('/')[-1], qpL_files)
 
@@ -871,7 +871,7 @@ class CheckMultipleLicenses(GenericCheckBase):
         self.type = 'MUST'
 
     def is_applicable(self):
-        license_ = self.spec.expand_tag('License').lower().split()
+        license_ = self.spec.expand_tag('License').decode('utf-8').lower().split()
         return 'and' in license_ or 'or' in license_
 
 
@@ -1214,7 +1214,7 @@ class CheckSourceMD5(GenericCheckBase):
             cmd = '/usr/bin/diff -U2 -r %s %s' % (upstream, local)
             self.log.debug(' Diff cmd: %s', cmd)
             try:
-                p = Popen(cmd.split(), stdout=PIPE, stderr=PIPE)
+                p = Popen(cmd.split(), stdout=PIPE, stderr=PIPE, universal_newlines=True)
                 output = p.communicate()[0]
             except OSError:
                 self.log.error("Cannot run diff", exc_info=True)

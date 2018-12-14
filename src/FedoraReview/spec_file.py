@@ -86,12 +86,12 @@ class SpecFile(object):
         parse_spec()
         sys.stdout = stdout
         self._packages = None
-        self.name_vers_rel = [self.expand_tag(rpm.RPMTAG_NAME),
-                              self.expand_tag(rpm.RPMTAG_VERSION),
+        self.name_vers_rel = [self.expand_tag(rpm.RPMTAG_NAME).decode('utf-8'),
+                              self.expand_tag(rpm.RPMTAG_VERSION).decode('utf-8'),
                               '*']
         update_macros()
         parse_spec()
-        self.name_vers_rel[2] = self.expand_tag(rpm.RPMTAG_RELEASE)
+        self.name_vers_rel[2] = self.expand_tag(rpm.RPMTAG_RELEASE).decode('utf-8')
 
     name = property(lambda self: self.name_vers_rel[0])
     version = property(lambda self: self.name_vers_rel[1])
@@ -265,12 +265,14 @@ class SpecFile(object):
     @property
     def build_requires(self):
         ''' Return the list of build requirements. '''
-        return self.spec.sourceHeader[rpm.RPMTAG_REQUIRES]
+        return [x.decode('utf-8')
+                for x in self.spec.sourceHeader[rpm.RPMTAG_REQUIRES]]
 
     def get_requires(self, pkg_name=None):
         ''' Return list of requirements i. e., Requires: '''
         package = self._get_pkg_by_name(pkg_name)
-        return package.header[rpm.RPMTAG_REQUIRES]
+        return [x.decode('utf-8')
+                for x in package.header[rpm.RPMTAG_REQUIRES]]
 
     def get_package_nvr(self, pkg_name=None):
         ''' Return object with name, version, release for a package. '''
@@ -282,9 +284,9 @@ class SpecFile(object):
 
         package = self._get_pkg_by_name(pkg_name)
         nvr = NVR()
-        nvr.version = package.header[rpm.RPMTAG_VERSION]
-        nvr.release = package.header[rpm.RPMTAG_RELEASE]
-        nvr.name = package.header[rpm.RPMTAG_NAME]
+        nvr.version = package.header[rpm.RPMTAG_VERSION].decode('utf-8')
+        nvr.release = package.header[rpm.RPMTAG_RELEASE].decode('utf-8')
+        nvr.name = package.header[rpm.RPMTAG_NAME].decode('utf-8')
         return nvr
 
     def get_files(self, pkg_name=None):
@@ -293,8 +295,8 @@ class SpecFile(object):
         '''
         try:
             files = self._get_pkg_by_name(pkg_name).fileList
-            return \
-                [l for l in [f.strip() for f in files.split('\n')] if l]
+            return [l for l in [f.decode('utf-8').strip()
+                                for f in files.split(b'\n')] if l]
         except AttributeError:
             # No fileList attribute...
             # https://bugzilla.redhat.com/show_bug.cgi?id=857653

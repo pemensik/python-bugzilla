@@ -30,7 +30,7 @@ class VersionError(ReviewError):
 def _setup():
     ''' Setup  the 'version' file from version.tmpl. '''
     try:
-        octets = check_output(['git', 'log', '--pretty=format:%h %ci', '-1'])
+        octets = check_output(['git', 'log', '--pretty=format:%h %ci', '-1'], universal_newlines=True)
     except:
         raise VersionError("No version file and git not available.")
     line = octets.decode('utf-8')

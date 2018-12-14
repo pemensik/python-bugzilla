@@ -56,7 +56,7 @@ class TestDist(FR_TestCase):
         self.assertEqual(len(glob('dist/*')), 4)
         lint = check_output(
                     'rpmlint -f test/rpmlint.conf dist/*spec dist/*rpm',
-                    shell=True)
+                    shell=True, universal_newlines=True)
         self.assertIn('0 error', lint)
         self.assertIn('0 warning', lint)
 

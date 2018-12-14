@@ -254,7 +254,7 @@ class CheckFullVerReqSub(GenericShouldCheckBase):
         if len(self.spec.packages) == 1:
             self.set_passed(self.NA)
             return
-        if len(archs) == 1 and archs[0].lower() == 'noarch':
+        if len(archs) == 1 and archs[0].lower() == b'noarch':
             isa = ''
         else:
             isa = Mock.get_macro('%_isa', self.spec, self.flags)
@@ -294,7 +294,7 @@ class CheckIllegalSpecTags(GenericShouldCheckBase):
         for tag in ('Packager', 'Vendor', 'PreReq', 'Copyright'):
             if not self.spec.find_re(r'^\s*' + tag + r'\s*:'):
                 continue
-            value = self.spec.expand_tag(tag)
+            value = self.spec.expand_tag(tag).decode('utf-8')
             if value:
                 passed = False
                 output += 'Found : %s: %s\n' % (tag, value)
@@ -544,7 +544,7 @@ class CheckSpecAsInSRPM(GenericShouldCheckBase):
         url_spec_file = self.spec.filename
         cmd = ["diff", '-U2', url_spec_file, srpm_spec_file]
         try:
-            p = Popen(cmd, stdout=PIPE, stderr=PIPE)
+            p = Popen(cmd, stdout=PIPE, stderr=PIPE, universal_newlines=True)
             output = p.communicate()[0]
         except OSError:
             self.log.error("Cannot run diff", exc_info=True)
@@ -596,7 +596,7 @@ class CheckSupportAllArchs(GenericShouldCheckBase):
         build_ok = self.checks.checkdict['CheckBuild'].is_passed
 
         arch = self.spec.expand_tag('BuildArch')
-        noarch = arch and arch[0].lower() == 'noarch'
+        noarch = arch and arch[0].lower() == b'noarch'
         one_arch = self.spec.expand_tag('ExclusiveArch')
         if build_ok and (one_arch or noarch):
             self.set_passed(self.PASS)

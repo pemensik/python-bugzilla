@@ -58,7 +58,7 @@ def list_deps(pkgs):
            ' '.join(list(set(pkgs)))]
     Settings.get_logger().debug("Running: %s", ' '.join(cmd))
     try:
-        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
         Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
@@ -85,14 +85,14 @@ def list_provides(pkgs):
            + ' '.join(list(set(pkgs)))]
     Settings.get_logger().debug("Running: %s", ' '.join(cmd))
     try:
-        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
         Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
     provides = []
     while True:
         try:
-            line = dnf.stdout.next().strip()
+            line = next(dnf.stdout).strip()
         except StopIteration:
             return list(set(provides))
         provides.append(line)
@@ -121,7 +121,7 @@ def resolve_one(req):
     Settings.get_logger().debug("Running: %s", ' '.join(cmd))
 
     try:
-        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
         Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
@@ -146,7 +146,7 @@ def list_dirs(pkg_filename):
 
     cmd = ['rpm', '-ql', '--dump', '-p', pkg_filename]
     try:
-        rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+        rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
         Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
@@ -180,7 +180,8 @@ def list_owners(paths):
                               '--enable-network', 'shell',
                               'rpm --qf %{NAME}\n -qf ' + path],
                              stdout=subprocess.PIPE,
-                             stderr=subprocess.PIPE)
+                             stderr=subprocess.PIPE,
+                             universal_newlines=True)
         path_owners = p.communicate()[0].split()
         if p.returncode != 0:
             continue
@@ -197,7 +198,7 @@ def list_owners(paths):
                'shell', 'dnf repoquery -C --quiet --file ' + path]
         Settings.get_logger().debug("Running: %s", ' '.join(cmd))
         try:
-            lines = check_output(cmd).split()
+            lines = check_output(cmd, universal_newlines=True).split()
             lines = [l.strip() for l in lines]
             if not lines or not lines[0]:
                 continue
@@ -222,7 +223,7 @@ def list_paths(pkgs):
 
     Settings.get_logger().debug("Running: %s", ' '.join(cmd))
     try:
-        paths = check_output(cmd)
+        paths = check_output(cmd, universal_newlines=True)
     except OSError:
         Settings.get_logger().warning("Cannot run dnf repoquery")
         return []
@@ -235,7 +236,7 @@ def listpaths(pkg_filename):
     cmd = ['rpm', '-ql', '--dump', '--nosignature', '-p', pkg_filename]
     Settings.get_logger().debug("Running: %s", ' '.join(cmd))
     try:
-        rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+        rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
         Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []

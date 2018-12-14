@@ -248,7 +248,7 @@ def _write_section(spec, env, s):
 
 def _write_tag(spec, env, tag):
     ''' Substitute a spec tag into env. '''
-    value = spec.expand_tag(tag.upper())
+    value = spec.expand_tag(tag.upper()).decode('utf-8')
     if value:
         env = env.replace('@' + tag + '@', value)
     else:
@@ -432,7 +432,7 @@ class ShellCheck(GenericCheck):
         Actually invoke the external script, returning
         (retcode, stdout, stderr)
         '''
-        p = Popen(cmd, shell=True, stdout=PIPE, stderr=PIPE)
+        p = Popen(cmd, shell=True, stdout=PIPE, stderr=PIPE, universal_newlines=True)
         try:
             stdout, stderr = p.communicate()
         except OSError:

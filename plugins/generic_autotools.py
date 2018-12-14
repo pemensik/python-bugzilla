@@ -171,7 +171,8 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
 
             try:
                 self.log.debug("running: %s", ' '.join(cmd))
-                p = Popen(cmd, stdout=PIPE, stderr=PIPE)
+                p = Popen(cmd, stdout=PIPE, stderr=PIPE,
+                          universal_newlines=True)
                 stdout, stderr = p.communicate()
             except IOError:
                 self.set_passed(self.PENDING,

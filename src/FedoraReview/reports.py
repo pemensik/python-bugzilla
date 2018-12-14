@@ -72,7 +72,7 @@ def _get_specfile():
     if len(spec) != 1:
         return '?', '?'
     path = spec[0].strip()
-    cs = check_output(['sha224sum', path]).split()[0]
+    cs = check_output(['sha224sum', path], universal_newlines=True).split()[0]
     path = path.rsplit('/', 1)[1]
     return path, cs
 
@@ -182,7 +182,10 @@ def write_xml_report(spec, results):
 
         def txt2utf(txt):
             ''' Convert txt to utf-8. '''
-            return unicode(txt, encoding='utf-8', errors='replace')
+            if isinstance(txt, bytes):
+                return txt.decode('utf-8', errors='replace')
+
+            return txt
 
         path = root.find('metadata/file').attrib['given-path']
         results = root.find('results')
@@ -203,5 +206,5 @@ def write_xml_report(spec, results):
             root = add_xml_result(root, result)
     dom = xml.dom.minidom.parseString(ET.tostring(root))
     prettyxml = dom.toprettyxml(indent='    ', encoding='utf-8')
-    with open('report.xml', 'w') as f:
+    with open('report.xml', 'wb') as f:
         f.write(prettyxml)

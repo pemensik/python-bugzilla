@@ -241,7 +241,7 @@ class ReviewRequest(object):
         cmd = ['koji', 'build', '--scratch', target, self.srpmfile]
         self.log.debug(cmd)
         try:
-            proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
             output = proc.communicate()[0]
         except OSError as err:
             print("OSError : %s" % str(err))
@@ -368,7 +368,7 @@ class ReviewRequest(object):
                self.username + "@" + self.settings.upload_target]
         self.log.debug(cmd)
         try:
-            proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
             output = proc.communicate()[0]
         except OSError as err:
             print("OSError : %s" % str(err))

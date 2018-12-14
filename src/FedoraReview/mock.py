@@ -47,7 +47,7 @@ _RPMLINT_SCRIPT = " mock  @config@ --chroot " \
 def _run_script(script):
     """ Run a script,  return (ok, output). """
     try:
-        p = Popen(script, stdout=PIPE, stderr=STDOUT, shell=True)
+        p = Popen(script, stdout=PIPE, stderr=STDOUT, shell=True, universal_newlines=True)
         output, error = p.communicate()
     except OSError as e:
         return False, e.strerror + ' stderr: ' + error
@@ -143,7 +143,7 @@ class _Mock(HelpersMixin):
         macros = _add_disttag_macros({}, tag)
         buildarch, macros = _add_buildarch_macros(macros, paths)
         try:
-            _arch = check_output('rpm --eval %_arch'.split()).strip()
+            _arch = check_output('rpm --eval %_arch'.split(), universal_newlines=True).strip()
         except CalledProcessError:
             raise ReviewError("Can't evaluate 'rpm --eval %_arch")
         if buildarch == 'x86_64' and _arch != 'x86_64':
@@ -217,7 +217,7 @@ class _Mock(HelpersMixin):
         header = header if header else ""
         self.log.debug(header + ' command: ' + ', '.join(cmd))
         try:
-            p = Popen(cmd, stdout=PIPE, stderr=STDOUT)
+            p = Popen(cmd, stdout=PIPE, stderr=STDOUT, universal_newlines=True)
             output, error = p.communicate()
             logging.debug(log_text(output, error), exc_info=True)
         except OSError:
@@ -235,7 +235,7 @@ class _Mock(HelpersMixin):
         cmd = self._mock_cmd()
         cmd.extend(['-q', '--chroot', '--', 'rpm --eval %_topdir'])
         try:
-            self._topdir = check_output(cmd).strip()
+            self._topdir = check_output(cmd, universal_newlines=True).strip()
             self.log.debug("_topdir: %s", str(self._topdir))
         except (CalledProcessError, OSError):
             self.log.info("Cannot evaluate %topdir in mock, using"
@@ -260,7 +260,7 @@ class _Mock(HelpersMixin):
         ''' Run rpm --eval <arg> inside mock, return output. '''
         cmd = self._mock_cmd()
         cmd.extend(['--quiet', '--chroot', '--', 'rpm --eval "' + arg + '"'])
-        return check_output(cmd).decode('utf-8').strip()
+        return check_output(cmd, universal_newlines=True).strip()
 
 # Last (cached?) output from rpmlint, list of lines.
     rpmlint_output = property(_get_rpmlint_output)

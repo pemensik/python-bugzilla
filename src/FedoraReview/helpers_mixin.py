@@ -51,7 +51,7 @@ class HelpersMixin(object):
         ''' Run a command using using subprocess, return output. '''
         self.log.debug(header + ': ' + cmd)
         cmd = cmd.split(' ')
-        proc = Popen(cmd, stdout=PIPE, stderr=PIPE)
+        proc = Popen(cmd, stdout=PIPE, stderr=PIPE, universal_newlines=True)
         output, error = '', 'undefined'
         try:
             output, error = proc.communicate()
@@ -70,7 +70,7 @@ class HelpersMixin(object):
         '''
         ck = hashlib.new(Settings.checksum)
         with open(path, 'rb') as f:
-            for chunk in iter(lambda: f.read(8192), ''):
+            for chunk in iter(lambda: f.read(8192), b''):
                 ck.update(chunk)
         return ck.hexdigest()
 
@@ -116,7 +116,7 @@ class HelpersMixin(object):
         """
         cmd = 'rpmdev-extract -qC ' + extract_dir + ' ' + archive
         cmd += ' &>/dev/null'
-        p = Popen(cmd, stdout=PIPE, stderr=PIPE, shell=True)
+        p = Popen(cmd, stdout=PIPE, stderr=PIPE, shell=True, universal_newlines=True)
         stdout, stderr = p.communicate()
         if p.returncode != 0:
             log = Settings.get_logger()
