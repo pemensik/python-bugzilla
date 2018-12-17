@@ -23,7 +23,7 @@ import os
 import os.path
 import re
 from glob import glob
-from StringIO import StringIO
+from io import BytesIO
 from subprocess import Popen, PIPE, CalledProcessError
 try:
     from subprocess import check_output          # pylint: disable=E0611
@@ -638,9 +638,9 @@ class CheckLicenseField(GenericCheckBase):
                 'GENERATED' not in _license
 
         files_by_license = {}
-        raw_file = StringIO(raw_text)
+        raw_file = BytesIO(raw_text.encode('utf-8'))
         while True:
-            line = raw_file.readline()
+            line = raw_file.readline().decode('utf-8')
             if not line:
                 break
             try:
@@ -1471,31 +1471,54 @@ class CheckNoNameConflict(GenericCheckBase):
         self.type = 'MUST'
 
     def run(self):
-        import pkgdb2client
+        import json
         import pycurl
+        from six.moves.urllib.parse import urlencode
+
         name = self.spec.name
 
         def already_exist(name):
             ''' Check if a package name is already in Fedora '''
-            p = pkgdb2client.PkgDB()
+            buf = BytesIO()
+            params = {'pattern': name, 'short': '1', 'fork': '0'}
+            url = 'https://src.fedoraproject.org/api/0/projects'
+            headers = ['Content-Type: application/json',
+                       'Accept: application/json']
+
+            curl = pycurl.Curl()
+            curl.setopt(pycurl.URL, url + '?' + urlencode(params))
+            curl.setopt(pycurl.HTTPHEADER, headers)
+            curl.setopt(pycurl.WRITEFUNCTION, buf.write)
             try:
-                p.get_package(name)
-                return True
-            except pkgdb2client.PkgDBException:
-                return False
+                curl.perform()
+            finally:
+                curl.close()
+
+            try:
+                j = json.loads(buf.getvalue())
+                if j['total_projects'] <= 0:
+                    return None
+
+                return [str(x['fullname']) for x in j['projects']]
+            except (ValueError, KeyError):
+                return None
 
         try:
-            if already_exist(name.lower()) or already_exist(name):
+            fullnames = already_exist(name.lower())
+            if fullnames is None:
+                fullnames = already_exist(name)
+            if fullnames is not None:
+                urls = ['https://src.fedoraproject.org/' + x
+                        for x in fullnames]
                 self.set_passed(
                     self.FAIL,
-                    'A package with this name already exists.  Please check'
-                    ' https://admin.fedoraproject.org/pkgdb/package/' +
-                    name)
+                    'A package with this name already exists.  Please check ' +
+                    ', '.join(urls))
             else:
                 self.set_passed(self.PASS)
         except pycurl.error:
             self.set_passed(self.PENDING,
-                            "Couldn't connect to PackageDB, check manually")
+                            "Couldn't connect to Pagure, check manually")
 
 
 class CheckSourcedirMacroUse(GenericCheckBase):
