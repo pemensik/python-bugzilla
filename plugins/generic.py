@@ -25,12 +25,9 @@ import re
 from glob import glob
 from io import BytesIO
 from subprocess import Popen, PIPE, CalledProcessError
-try:
-    from subprocess import check_output          # pylint: disable=E0611
-except ImportError:
-    from FedoraReview.el_compat import check_output
-import rpm
 
+import rpm
+from FedoraReview.el_compat import check_output
 from FedoraReview import CheckBase, Mock, ReviewDirs
 from FedoraReview import ReviewError             # pylint: disable=W0611
 from FedoraReview import RegistryBase, Settings
