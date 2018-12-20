@@ -37,13 +37,11 @@ import logging
 import os
 import stat
 import subprocess
-from subprocess import Popen
+from subprocess import Popen, check_output
 import sys
 from xmlrpclib import Fault
-import fedora_cert
 import rpm
 from bugzilla.rhbugzilla import RHBugzilla
-
 
 SETTINGS_FILE = os.path.join(os.environ['HOME'],
                              '.config',
@@ -62,6 +60,22 @@ logging.basicConfig()
 LOG = logging.getLogger("fedora-create-review")
 if '--debug' in sys.argv:
     LOG.setLevel(logging.DEBUG)
+
+
+def read_fas_user():
+    """ Try to read FAS username """
+    if os.path.exists(os.path.expanduser('~/.fedora.upn')):
+        with open(os.path.expanduser('~/.fedora.upn'), 'r') as f:
+            return f.read().replace('\n', '')
+
+    klist_line = 'Default principal: '
+    koutput = check_output('klist', universal_newlines=True).split('\n')
+    line = [l for l in koutput if l.startswith(klist_line)][0]
+    line = line[len(klist_line):]
+    if line.endswith('@FEDORAPROJECT.ORG'):
+        return line[:line.index('@')]
+
+    raise Exception('Could not determine FAS username')
 
 
 def create_conf(configfile):
@@ -288,9 +302,9 @@ class ReviewRequest(object):
         if not self.username:
             # pylint: disable=bare-except
             try:
-                self.username = fedora_cert.read_user_cert()
+                self.username = read_fas_user()
             except:
-                self.log.debug('Could not read Fedora cert, using login name')
+                self.log.debug('Could not determine FAS username')
                 self.username = raw_input('FAS username: ')
 
         self.bzclient = RHBugzilla(url="%s/xmlrpc.cgi" % bzurl)
