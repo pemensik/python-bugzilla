@@ -31,8 +31,8 @@ class CheckPythonBuildRequires(PythonCheckBase):
 
     def __init__(self, checks):
         PythonCheckBase.__init__(self, checks)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:Python' \
-                   '#BuildRequires'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/Python/#_dependencies'
         self.text = 'Package contains BR: python2-devel or python3-devel'
         self.automatic = True
 
@@ -46,8 +46,8 @@ class CheckPythonRequires(PythonCheckBase):
     """ Check that there is no unversioned Python dependencies """
     def __init__(self, base):
         PythonCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Python' \
-                   '#Dependencies'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/Python/#_dependencies'
         self.text = 'Packages MUST NOT have dependencies (either build-time ' \
             'or runtime) on packages named with the unversioned python- ' \
             'prefix unless no properly versioned package exists. ' \

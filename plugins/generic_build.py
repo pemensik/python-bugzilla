@@ -163,8 +163,8 @@ class CheckBuild(BuildCheckBase):
 
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Architecture_Support'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_architecture_support'
         self.text = 'Package successfully compiles and builds into' \
                     ' binary rpms on at least one supported primary' \
                     ' architecture.'
@@ -215,7 +215,7 @@ class CheckRpmlint(BuildCheckBase):
     '''
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines#rpmlint'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/#_use_rpmlint'
         self.text = 'Rpmlint is run on all rpms the build produces.'
         self.automatic = True
         self.type = 'MUST'
@@ -237,7 +237,7 @@ class CheckPackageInstalls(BuildCheckBase):
 
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Guidelines'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/'
         self.text = 'Package installs properly.'
         self.automatic = True
         self.type = 'MUST'
@@ -293,8 +293,8 @@ class CheckRpmlintInstalled(BuildCheckBase):
     '''
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#rpmlint'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_use_rpmlint'
         self.text = 'Rpmlint is run on all installed packages.'
         self.automatic = True
         self.type = 'EXTRA'
@@ -326,8 +326,8 @@ class CheckRpmlintDebuginfo(BuildCheckBase):
     '''
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#rpmlint'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_use_rpmlint'
         self.text = 'Rpmlint is run on debuginfo package(s).'
         self.automatic = True
         self.type = 'EXTRA'

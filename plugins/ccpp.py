@@ -45,8 +45,8 @@ class CheckLDConfig(CCppCheckBase):
     '''
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   '/Guidelines#Shared_Libraries'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_shared_libraries'
         self.text = 'ldconfig called in %post and %postun if required.'
         self.automatic = True
         self.type = 'MUST'
@@ -101,8 +101,8 @@ class CheckHeaderFiles(CCppCheckBase):
     '''
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#DevelPackages'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_devel_packages'
         self.text = 'Header files in -devel subpackage, if present.'
         self.automatic = True
         self.type = 'MUST'
@@ -134,8 +134,8 @@ class CheckNoStaticExecutables(CCppCheckBase):
 
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#Staticly_Linking_Executables'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_statically_linking_executables'
         self.text = 'Package contains no static executables.'
         self.automatic = False
         self.type = 'MUST'
@@ -149,8 +149,8 @@ class CheckSoFiles(CCppCheckBase):
     '''
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#DevelPackages'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_devel_packages'
         self.text = 'Development (unversioned) .so files ' \
                     'in -devel subpackage, if present.'
         self.automatic = True
@@ -203,8 +203,8 @@ class CheckLibToolArchives(CCppCheckBase):
     '''
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#StaticLibraries'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#packaging-static-libraries'
         self.text = 'Package does not contain any libtool archives (.la)'
         self.automatic = True
         self.type = 'MUST'
@@ -226,8 +226,8 @@ class CheckRPATH(CCppCheckBase):
 
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#Beware_of_Rpath'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_beware_of_rpath'
         self.text = 'Rpath absent or only used for internal libs.'
         self.automatic = True
         self.type = 'MUST'
@@ -250,8 +250,8 @@ class CheckBundledGnulib(CCppCheckBase):
 
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:' \
-                   'No_Bundled_Libraries#Requirement_if_you_bundle'
+        self.url = 'https://fedoraproject.org/wiki' \
+                   '/Bundled_Libraries#Requirement_if_you_bundle'
         self.text = 'Provides: bundled(gnulib) in place as required.'
         self.automatic = True
         self.type = 'MUST'
@@ -282,8 +282,9 @@ class CheckNoKernelModules(CCppCheckBase):
     '''
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#No_External_Kernel_Modules'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/what-can-be-packaged' \
+                   '/#_no_external_kernel_modules'
         self.text = 'Package does not contain kernel modules.'
         self.automatic = False
         self.type = 'MUST'
@@ -293,7 +294,8 @@ class CheckGccBuildRequires(CCppCheckBase):
     """ Check that gcc/gcc-c++/clang is present """
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:C_and_C%2B%2B'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines' \
+                   '/C_and_C++/'
         self.text = 'If your application is a C or C++ application you must ' \
                     'list a BuildRequires against gcc, gcc-c++ or clang.'
         self.automatic = True

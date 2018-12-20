@@ -23,4 +23,4 @@ class FontsCheckBase(CheckBase):
     """ Base class for all fonts specific checks. """
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:FontsPolicy'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/FontsPolicy/'

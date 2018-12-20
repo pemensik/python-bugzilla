@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-''' PHP specifics checks, http://fedoraproject.org/wiki/Packaging:PHP '''
+''' PHP specifics checks, https://docs.fedoraproject.org/en-US/packaging-guidelines/PHP/ '''
 
 from FedoraReview import CheckBase, RegistryBase
 

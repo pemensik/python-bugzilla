@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 '''
-Haskell specifics checks, http://fedoraproject.org/wiki/Packaging:Haskell
+Haskell specifics checks, https://docs.fedoraproject.org/en-US/packaging-guidelines/Haskell/
 '''
 
 from FedoraReview import CheckBase, RegistryBase

@@ -30,7 +30,7 @@ class PerlCheckBuildRequires(PerlCheckBase):
 
     def __init__(self, checks):
         PerlCheckBase.__init__(self, checks)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:Perl'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/Perl/'
         self.text = 'Package contains the mandatory BuildRequires' \
                     ' and Requires:.'
         self.automatic = True

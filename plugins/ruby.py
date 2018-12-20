@@ -6,7 +6,7 @@ import rpm
 
 from FedoraReview import CheckBase, Mock, RegistryBase
 
-_GUIDELINES_URI = 'http://fedoraproject.org/wiki/Packaging:Ruby'
+_GUIDELINES_URI = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/Ruby/'
 _GUIDELINES_SECTION_URI = '%(uri)s#%%(section)s' % {'uri': _GUIDELINES_URI}
 
 
@@ -121,8 +121,8 @@ class RubyCheckBuildArchitecture(RubyCheckBase):
     """ Check if package is noarch """
     def __init__(self, base):
         RubyCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Guidelines' \
-                   '#Architecture_Support'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_architecture_support'
         self.text = 'Pure Ruby package must be built as noarch'
         self.automatic = True
 

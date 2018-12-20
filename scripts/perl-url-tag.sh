@@ -1,6 +1,6 @@
 #!/bin/bash
 # @group: Perl
-# @url: http://fedoraproject.org/wiki/Packaging:Perl
+# @url: https://docs.fedoraproject.org/en-US/packaging-guidelines/Perl/
 # @text: CPAN urls should be non-versioned.
 
 if [[ "${FR_URL^^}" ==  *CPAN* ]]; then

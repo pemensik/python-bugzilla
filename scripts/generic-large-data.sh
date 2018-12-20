@@ -1,6 +1,6 @@
 #!/bin/bash
 # @group: Generic
-# @url: http://fedoraproject.org/wiki/Packaging:ReviewGuidelines#Package_Review_Guidelines
+# @url: https://fedoraproject.org/wiki/Packaging:ReviewGuidelines#Package_Review_Guidelines
 # @text: Large data in /usr/share should live in a noarch subpackage
 # @text: if package is arched.
 # @type: EXTRA

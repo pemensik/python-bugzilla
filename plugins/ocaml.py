@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 '''
-Ocaml specifics checks, http://fedoraproject.org/wiki/Packaging:Ocaml
+Ocaml specifics checks, https://docs.fedoraproject.org/en-US/packaging-guidelines/OCaml/
 '''
 
 from FedoraReview import CheckBase, RegistryBase

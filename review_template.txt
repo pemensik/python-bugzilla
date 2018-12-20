@@ -159,8 +159,8 @@ or
 *** REJECTED ***
 ================
 
-[1] https://fedoraproject.org/wiki/Packaging:NamingGuidelines
-[2] https://fedoraproject.org/wiki/Packaging:Guidelines
-[3] https://fedoraproject.org/wiki/Packaging:LicensingGuidelines
+[1] https://docs.fedoraproject.org/en-US/packaging-guidelines/Naming/
+[2] https://docs.fedoraproject.org/en-US/packaging-guidelines/
+[3] https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 [4] https://fedoraproject.org/wiki/Licensing:Main
-[6] https://fedoraproject.org/wiki/Packaging:Java#Filenames
+[6] https://docs.fedoraproject.org/en-US/packaging-guidelines/Java/#_filenames

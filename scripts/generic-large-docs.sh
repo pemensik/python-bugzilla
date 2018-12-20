@@ -1,7 +1,7 @@
 #!/bin/bash
 # @deprecates: CheckLargeDocs
 # @group: Generic
-# @url: http://fedoraproject.org/wiki/Packaging/Guidelines#PackageDocumentation
+# @url: https://docs.fedoraproject.org/en-US/packaging-guidelines/#_documentation
 # @text: Large documentation must go in a -doc subpackage. Large could be size
 # @text: (~1MB) or number of files.
 

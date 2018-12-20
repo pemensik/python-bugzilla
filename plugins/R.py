@@ -83,7 +83,7 @@ class RCheckBuildRequires(RCheckBase):
     def __init__(self, base):
         """ Instanciate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:R'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/R/'
         self.text = 'Package contains the mandatory BuildRequires.'
         self.automatic = True
 
@@ -105,7 +105,7 @@ class RCheckRequires(RCheckBase):
     def __init__(self, base):
         """ Instanciate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:R'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/R/'
         self.text = 'Package requires R-core.'
         self.automatic = True
 
@@ -125,7 +125,7 @@ class RCheckDoc(RCheckBase):
     def __init__(self, base):
         """ Instanciate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:R'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/R/'
         self.automatic = True
         self.text = 'Package have the default element marked as %%doc :'
 
@@ -152,7 +152,7 @@ class RCheckLatestVersionIsPackaged(RCheckBase):
     def __init__(self, base):
         """ Instanciate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Guidelines'
+        self.url = 'ihttps://docs.fedoraproject.org/en-US/packaging-guidelines/'
         self.text = 'Latest version is packaged.'
         self.automatic = True
         self.type = 'SHOULD'
@@ -180,7 +180,7 @@ class RCheckCheckMacro(RCheckBase):
     def __init__(self, base):
         """ Instantiate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Guidelines'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/'
         self.text = 'The %check macro is present'
         self.automatic = True
         self.type = 'SHOULD'
@@ -197,7 +197,7 @@ class RCheckInstallSection(RCheckBase):
     def __init__(self, base):
         """ Instanciate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:R'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/R/'
         self.text = 'The package has the standard %install section.'
         self.automatic = True
         self.type = 'MUST'
