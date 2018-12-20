@@ -43,24 +43,6 @@ from xmlrpclib import Fault
 import rpm
 from bugzilla.rhbugzilla import RHBugzilla
 
-try:
-    from fedora_cert import read_user_cert as read_fas_user
-except ImportError:
-    def read_fas_user():
-        """ Try to read FAS username """
-        if os.path.exists(os.path.expanduser('~/.fedora.upn')):
-            with open(os.path.expanduser('~/.fedora.upn'), 'r') as f:
-                return f.read().replace('\n', '')
-
-        klist_line = 'Default principal: '
-        koutput = check_output('klist', universal_newlines=True).split('\n')
-        line = [l for l in koutput if l.startswith(klist_line)][0]
-        line = line[len(klist_line):]
-        if line.endswith('@FEDORAPROJECT.ORG'):
-            return line[:line.index('@')]
-
-        raise Exception('Could not determine FAS username')
-
 SETTINGS_FILE = os.path.join(os.environ['HOME'],
                              '.config',
                              'fedora-create-review')
@@ -78,6 +60,22 @@ logging.basicConfig()
 LOG = logging.getLogger("fedora-create-review")
 if '--debug' in sys.argv:
     LOG.setLevel(logging.DEBUG)
+
+
+def read_fas_user():
+    """ Try to read FAS username """
+    if os.path.exists(os.path.expanduser('~/.fedora.upn')):
+        with open(os.path.expanduser('~/.fedora.upn'), 'r') as f:
+            return f.read().replace('\n', '')
+
+    klist_line = 'Default principal: '
+    koutput = check_output('klist', universal_newlines=True).split('\n')
+    line = [l for l in koutput if l.startswith(klist_line)][0]
+    line = line[len(klist_line):]
+    if line.endswith('@FEDORAPROJECT.ORG'):
+        return line[:line.index('@')]
+
+    raise Exception('Could not determine FAS username')
 
 
 def create_conf(configfile):
