@@ -27,7 +27,7 @@ from version import __version__, BUILD_ID
 
 
 class _Flag(object):
-    ''' A flag such as EPEL5, set byuser, handled by checks. '''
+    ''' A flag such as EPEL7, set byuser, handled by checks. '''
 
     def __init__(self, name, doc, defined_in):
         '''
@@ -76,7 +76,7 @@ class AbstractRegistry(object):
     build_id = BUILD_ID
 
     class Flag(_Flag):
-        ''' A value defined in a check, set by user e. g., EPEL5. '''
+        ''' A value defined in a check, set by user e. g., EPEL7. '''
         pass
 
     def register(self, plugin):

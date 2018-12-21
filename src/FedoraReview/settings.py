@@ -118,8 +118,8 @@ def _add_optionals(optional):
                           ' use the ones in the cache.')
     optional.add_argument('-D', '--define', metavar='<flag>',
                           action='append', dest='flags', default=[],
-                          help='Define a flag like --define EPEL5 or '
-                          ' -D EPEL5=1')
+                          help='Define a flag like --define EPEL7 or '
+                          ' -D EPEL7=1')
     optional.add_argument('-L', '--local-repo', metavar='<rpm directory>',
                           dest='repo',
                           help='directory with rpms to install together with'

@@ -80,16 +80,9 @@ class CheckBuildroot(GenericShouldCheckBase):
         self.type = 'SHOULD'
 
     def run(self):
-        if self.flags['EPEL5']:
-            self.text = \
-                "Explicit BuildRoot: tag as required by EPEL5 present."
         br_tags = self.spec.find_all_re('^BuildRoot')
         if not br_tags:
-            if self.flags['EPEL5']:
-                self.set_passed(self.FAIL,
-                                'Missing buildroot (required for EPEL5)')
-            else:
-                self.set_passed(self.PASS)
+            self.set_passed(self.PASS)
             return
         elif len(br_tags) > 1:
             self.set_passed(self.FAIL,
@@ -105,18 +98,15 @@ class CheckBuildroot(GenericShouldCheckBase):
             '%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)',
             '%{_tmppath}/%{name}-%{version}-%{release}-root']
         if br in legal_buildroots:
-            if self.flags['EPEL5']:
-                self.set_passed(self.PASS)
-            else:
-                self.set_passed(self.PENDING,
-                                'Buildroot: present but not needed')
+            self.set_passed(self.PENDING,
+                            'Buildroot: present but not needed')
         else:
             self.set_passed(self.FAIL,
                             'Invalid buildroot found: %s' % br)
 
 
 class CheckClean(GenericShouldCheckBase):
-    ''' Package has or has not %clean depending on EPEL5. '''
+    ''' Package has not %clean. '''
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -137,20 +127,11 @@ class CheckClean(GenericShouldCheckBase):
             regex = r'rm\s+\-[rf][rf]\s+(%{buildroot}|\$RPM_BUILD_ROOT)'
             regex = regex.replace('%{buildroot}', buildroot)
             has_clean = re.search(regex, sec_clean)
-        if self.flags['EPEL5']:
-            self.text = 'EPEL5 requires explicit %clean with rm -rf' \
-                            ' %{buildroot} (or $RPM_BUILD_ROOT)'
-            self.type = 'MUST'
-            if has_clean:
-                self.set_passed(self.PASS)
-            else:
-                self.set_passed(self.FAIL)
+        if has_clean:
+            self.set_passed(self.PENDING,
+                            '%clean present but not required')
         else:
-            if has_clean:
-                self.set_passed(self.PENDING,
-                                '%clean present but not required')
-            else:
-                self.set_passed(self.PASS)
+            self.set_passed(self.PASS)
 
 
 class CheckContainsLicenseText(GenericShouldCheckBase):
@@ -685,9 +666,6 @@ class CheckTmpfiles(GenericShouldCheckBase):
         self.type = 'SHOULD'
 
     def run(self):
-        if self.flags['EPEL5']:
-            self.set_passed(self.NA)
-            return
         for p in ['/run/*', '/var/run/*', '/var/lock/*', '/run/lock/*']:
             if self.rpms.find(p):
                 self.set_passed(self.PENDING)
@@ -766,7 +744,7 @@ class CheckUpdateMimeDatabase(GenericShouldCheckBase):
             if self.rpms.find('/usr/share/mime/packages/*', pkg):
                 using.append(pkg)
                 rpm_pkg = self.rpms.get(pkg)
-                if self.flags['EPEL5'] or self.flags['EPEL6'] \
+                if self.flags['EPEL6'] \
                     or self.flags['EPEL7']:
                     if not in_list('update-mime-database',
                                    [rpm_pkg.postun, rpm_pkg.posttrans]):
@@ -780,7 +758,7 @@ class CheckUpdateMimeDatabase(GenericShouldCheckBase):
             self.set_passed(self.NA)
             return
         text = 'mimeinfo file(s) in ' + ', '.join(using)
-        if self.flags['EPEL5'] or self.flags['EPEL6'] or self.flags['EPEL7']:
+        if self.flags['EPEL6'] or self.flags['EPEL7']:
             self.set_passed(self.FAIL if failed else self.PENDING, text)
         else:
             self.url = 'https://fedoraproject.org/w/index.php?title=' \

@@ -64,7 +64,7 @@ class CheckLDConfig(CCppCheckBase):
             rpm = RpmFile(pkg, nvr.version, nvr.release)
             if not self.rpms.find_re(self.sofiles_regex, pkg):
                 continue
-            if self.flags['EPEL5'] or self.flags['EPEL6'] \
+            if self.flags['EPEL6'] \
                 or self.flags['EPEL7']:
                 if not rpm.post or '/sbin/ldconfig' not in rpm.post or \
                     not rpm.postun or '/sbin/ldconfig' not in rpm.postun:
@@ -74,7 +74,7 @@ class CheckLDConfig(CCppCheckBase):
                     or (rpm.postun and '/sbin/ldconfig' in rpm.postun):
                         bad_pkgs.append(pkg)
 
-        if self.flags['EPEL5'] or self.flags['EPEL6'] \
+        if self.flags['EPEL6'] \
             or self.flags['EPEL7']:
             if bad_pkgs:
                 self.set_passed(self.FAIL,

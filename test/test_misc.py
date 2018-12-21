@@ -205,7 +205,6 @@ class TestMisc(FR_TestCase):
         checks = ChecksMockup()
         checks.spec = SpecFile(os.path.join(os.getcwd(), 'disabled.spec'))
         checks.sources = SourcesDataSource(checks.spec)
-        checks.flags = {'EPEL5': False}
         check = CheckSourceComment(checks)
         check.run()
         self.assertTrue(check.is_pending)
@@ -255,7 +254,6 @@ class TestMisc(FR_TestCase):
                        argv=['-n', 'python-test', '--cache',
                              '--no-build'])
         checks = ChecksMockup()
-        flags = {'EPEL5': False}
         checks.log = self.log
         checks.flags = flags
         check = CheckCleanBuildroot(checks)
@@ -311,12 +309,12 @@ class TestMisc(FR_TestCase):
         ''' test a flag defined in python, set by user' '''
         self.init_test('test_misc',
                        argv=['-n', 'python-test', '--cache',
-                             '--no-build', '-D', 'EPEL5'])
+                             '--no-build', '-D', 'EPEL7'])
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
         checks = Checks(bug.spec_file, bug.srpm_file)
-        self.assertTrue(checks.flags['EPEL5'])
+        self.assertTrue(checks.flags['EPEL7'])
 
     def test_flags_2(self):
         ''' Flag defined in python, not set by user' '''
@@ -327,7 +325,7 @@ class TestMisc(FR_TestCase):
         bug.find_urls()
         bug.download_files()
         checks = Checks(bug.spec_file, bug.srpm_file)
-        self.assertFalse(checks.flags['EPEL5'])
+        self.assertFalse(checks.flags['EPEL7'])
 
     def test_flags_3(self):
         ''' Flag not defined , set by user' '''
