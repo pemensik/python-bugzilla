@@ -62,7 +62,6 @@ class Registry(RegistryBase):
         batch = self.Flag('BATCH',
                           'Disable all build, install, rpmlint etc. tasks',
                           __file__)
-        self.checks.flags.add(epel5)
         self.checks.flags.add(epel6)
         self.checks.flags.add(epel7)
         self.checks.flags.add(disttag)
