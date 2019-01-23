@@ -77,7 +77,7 @@ Extending
 
 As of 0.4, fedora-review has two plugin interfaces:
 
- * The native python interface used by modules in the src/checks
+ * The native Python interface used by modules in the src/checks
    directory. This is the most complete, and is required e. g., when
    defining a new group of tests for a new language. This is
    descibed in the project wiki, at
@@ -85,8 +85,8 @@ As of 0.4, fedora-review has two plugin interfaces:
 
  * The script interface used by scripts in the scripts/ directory.
    This is a small interface designed to make it possible to write
-   simple tests in plain bash. This is covered in the Wiki, at
-   https://fedorahosted.org/FedoraReview/wiki/ScriptsApi
+   simple tests in plain bash. This is covered at
+   https://pagure.io/FedoraReview/blob/master/f/SCRIPTS_API
 
 The JSON-based interface which existed in earlier versions has been
 retired.
