@@ -52,8 +52,7 @@ class CoprBug(UrlBug):
         """
         self.log = Settings.get_logger()
 
-        if build_descriptor.startswith('http://') or \
-               build_descriptor.startswith('https://'):
+        if build_descriptor.startswith(('http://', 'https://')):
             build_id = self.parse_build_id_from_uri(build_descriptor)
         else:
             build_id = build_descriptor.lstrip('0')

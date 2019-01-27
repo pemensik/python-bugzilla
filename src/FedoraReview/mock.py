@@ -138,7 +138,7 @@ class _Mock(HelpersMixin):
 
         paths = self.get_package_rpm_paths(spec)
         tag = _get_tag(paths)
-        if not tag.startswith('fc') and not tag.startswith('el'):
+        if not tag.startswith(('fc', 'el')):
             tag = _get_tag_from_flags(self, flags)
         macros = _add_disttag_macros({}, tag)
         buildarch, macros = _add_buildarch_macros(macros, paths)
