@@ -1,5 +1,5 @@
 # See: https://bugzilla.redhat.com/show_bug.cgi?id=675140#c1
-# From: http://people.redhat.com/mikeb/scripts/download-scratch.py
+# From: https://people.redhat.com/mikeb/scripts/download-scratch.py
 
 ''' Download a scrath build from koji. '''
 

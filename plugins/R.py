@@ -33,14 +33,14 @@ class RCheckBase(CheckBase):
     DIR = ['%{packname}']
     DOCS = ['doc', 'DESCRIPTION', 'NEWS', 'CITATION']
     URLS = [
-        'http://www.bioconductor.org/packages/release/data/'
+        'https://www.bioconductor.org/packages/release/data/'
         'experiment/src/contrib/PACKAGES',
-        'http://www.bioconductor.org/packages/release/data/'
+        'https://www.bioconductor.org/packages/release/data/'
         'annotation/src/contrib/PACKAGES',
-        'http://www.bioconductor.org/packages/release/bioc/'
+        'https://www.bioconductor.org/packages/release/bioc/'
         'src/contrib/PACKAGES',
-        'http://cran.at.r-project.org/src/contrib/PACKAGES',
-        'http://r-forge.r-project.org/src/contrib/PACKAGES',
+        'https://cran.r-project.org/src/contrib/PACKAGES',
+        'https://r-forge.r-project.org/src/contrib/PACKAGES',
     ]
 
     def __init__(self, base):

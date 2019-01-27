@@ -248,7 +248,7 @@ class ReviewRequest(object):
         info in the settings.
         """
         complement_url = self.settings.upload_target.split('public_html/')[1]
-        url = 'http://%s.fedorapeople.org/%s/' % (
+        url = 'https://%s.fedorapeople.org/%s/' % (
             self.username, complement_url)
         self.info['specurl'] = url + os.path.basename(self.specfile)
         self.info['srpmurl'] = url + os.path.basename(self.srpmfile)
