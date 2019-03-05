@@ -157,7 +157,9 @@ class _Mock(HelpersMixin):
             config = Settings.mock_config
         mockdir = Settings.configdir if Settings.configdir \
             else '/etc/mock'
-        path = os.path.join(mockdir, config + '.cfg')
+        path = os.path.join(mockdir, config + '.cfg') \
+            if not config.endswith('.cfg') \
+            else os.path.join(mockdir, config)
 
         config_opts = {}
         with open(path) as f:
