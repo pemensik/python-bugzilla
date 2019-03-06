@@ -42,6 +42,7 @@ from subprocess import Popen, check_output
 import sys
 
 import six.moves.configparser
+from six.moves import input
 from six.moves.xmlrpc_client import Fault
 
 from bugzilla.rhbugzilla import RHBugzilla
@@ -281,13 +282,13 @@ class ReviewRequest(object):
             print("\t", bug.url)
 
         if bugbz:
-            usr_inp = raw_input('Do you want to proceed anyway? [Y/N]')
+            usr_inp = input('Do you want to proceed anyway? [Y/N]')
             if usr_inp.lower() == ''  or usr_inp.lower().startswith('n'):
                 raise FedoraCreateReviewError()
 
     def login_bz(self):
         """ Login into the bugzilla. """
-        username = raw_input('Bugzilla username: ')
+        username = input('Bugzilla username: ')
         self.bzclient.login(user=username,
                             password=getpass.getpass())
 
@@ -308,7 +309,7 @@ class ReviewRequest(object):
                 self.username = read_fas_user()
             except:
                 self.log.debug('Could not determine FAS username')
-                self.username = raw_input('FAS username: ')
+                self.username = input('FAS username: ')
 
         self.bzclient = RHBugzilla(url="%s/xmlrpc.cgi" % bzurl)
         self.srpmfile = os.path.expanduser(args.srpmfile)
