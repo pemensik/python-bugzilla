@@ -63,7 +63,8 @@ class RCheckBase(CheckBase):
                 self.log.warning('Could not retrieve info from %s', url)
                 self.log.debug('Error: %s', err, exc_info=True)
                 continue
-            res = re.search('Package: %s\nVersion:.*' % name, content)
+            res = re.search(('Package: %s\nVersion:.*' % name).encode(),
+                            content)
             if res is not None:
                 self.log.debug("Found in: %s", url)
                 versionok.append(url)
