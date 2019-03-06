@@ -298,8 +298,8 @@ class _Mock(HelpersMixin):
         '''
         pattern = '%s-%s*' % (nvr.name, nvr.version)
         paths = self._get_rpm_paths(pattern)
-        paths = filter(lambda p: p.endswith('.rpm') and
-                       not p.endswith('.src.rpm'), paths)
+        paths = [p for p in paths if p.endswith('.rpm') and
+                 not p.endswith('.src.rpm')]
         if not paths:
             raise ReviewError('No built package found for ' + nvr.name)
         elif len(paths) > 1:
