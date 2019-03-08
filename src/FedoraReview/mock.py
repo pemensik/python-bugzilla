@@ -455,7 +455,7 @@ class _Mock(HelpersMixin):
             return None
         else:
             self.log.debug('Build failed rc = %s', rc)
-            error = ReviewError('mock build failed, see %s/build.log',
+            error = ReviewError('mock build failed, see %s/build.log' %
                                 self.resultdir)
             error.show_logs = False
             raise error
