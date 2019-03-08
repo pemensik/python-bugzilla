@@ -6,6 +6,7 @@
 #    $ cd .git/hooks
 #    $ ln -s ../../update-version post-commit
 
+from __future__ import print_function
 import os.path
 import os
 import sys
@@ -13,7 +14,7 @@ import sys
 here = os.path.dirname(os.path.realpath(__file__))
 os.chdir(os.path.join(here, 'src', 'FedoraReview'))
 if not os.access(os.getcwd(), os.W_OK):
-    print "I cannot write into " + os.getcwd() + ", giving up"
+    print("I cannot write into " + os.getcwd() + ", giving up")
     sys.exit(1)
 if os.path.exists('version'):
     os.remove('version')
