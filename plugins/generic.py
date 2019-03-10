@@ -1033,6 +1033,8 @@ class CheckOwnDirs(GenericCheckBase):
             '''
             pkgs = []
             requires = [re.split('[<=>]+', r)[0] for r in requires_arg]
+            requires = [r.strip('(') for r in requires]
+            requires = [re.sub('/.*$', ')', r) for r in requires]
             requires_to_process = list(requires)
             for r in requires:
                 if r.startswith('rpmlib'):
@@ -1945,6 +1947,8 @@ class CheckIfDepsDeprecated(GenericCheckBase):
             '''
             pkgs = []
             requires = [re.split('[<=>]+', r)[0] for r in requires_arg]
+            requires = [r.strip('(') for r in requires]
+            requires = [re.sub('/.*$', ')', r) for r in requires]
             requires_to_process = list(requires)
             for r in requires:
                 if r.startswith('rpmlib'):
