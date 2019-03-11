@@ -69,7 +69,7 @@ class RCheckBase(CheckBase):
                 self.log.debug("Found in: %s", url)
                 versionok.append(url)
                 if version is None:
-                    ver = res.group().split('\n')[1]
+                    ver = res.group().split(b'\n')[1]
                     version = ver.replace('Version:', '').strip()
                 else:
                     self.log.warning(
