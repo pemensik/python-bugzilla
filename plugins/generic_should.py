@@ -264,7 +264,7 @@ class CheckFullVerReqSub(GenericShouldCheckBase):
         for pkg in self.spec.packages:
             if pkg == self.spec.base_package:
                 continue
-            for pkg_end in ['debuginfo', 'debugsource', '-javadoc', '-doc']:
+            if pkg.endswith(('debuginfo', 'debugsource', '-javadoc', '-doc')):
                 continue
             reqs = ''.join(self.rpms.get(pkg).format_requires)
             if regex not in reqs:
