@@ -70,7 +70,7 @@ class RCheckBase(CheckBase):
                 versionok.append(url)
                 if version is None:
                     ver = res.group().split(b'\n')[1]
-                    version = ver.replace('Version:', '').strip()
+                    version = ver.replace(b'Version:', b'').strip()
                 else:
                     self.log.warning(
                         " * Found two version of the package in %s",
@@ -161,7 +161,7 @@ class RCheckLatestVersionIsPackaged(RCheckBase):
     def run_on_applicable(self):
         """ Run the check """
         cur_version = self.spec.expand_tag('Version').decode('utf-8')
-        up_version = self.get_upstream_r_package_version()
+        up_version = self.get_upstream_r_package_version().decode('utf-8')
         if up_version is None:
             self.set_passed(
                 self.PENDING,
