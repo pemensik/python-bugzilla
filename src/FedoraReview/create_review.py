@@ -339,19 +339,19 @@ class ReviewRequest(object):
 
     def retrieve_description(self):
         """ Retrieve the description tag from a spec file. """
-        description = self.spec.packages[0].header[1005]
+        description = self.spec.packages[0].header[1005].decode('utf-8')
         self.log.debug('Description: %s', description)
         return description
 
     def retrieve_name(self):
         """ Retrieve the name tag from a spec file. """
-        name = self.spec.packages[0].header[1000]
+        name = self.spec.packages[0].header[1000].decode('utf-8')
         self.log.debug('Name: %s', name)
         return name
 
     def retrieve_summary(self):
         """ Retrieve the summary tag from a spec file. """
-        summary = self.spec.packages[0].header[1004]
+        summary = self.spec.packages[0].header[1004].decode('utf-8')
         self.log.debug('Summary: %s', summary)
         return summary
 
