@@ -1032,11 +1032,8 @@ class CheckOwnDirs(GenericCheckBase):
             skipping any version requirements.
             '''
             pkgs = []
-            requires = [re.split('[<=>]+', r)[0] for r in requires_arg]
-            requires = [r.strip('(') for r in requires]
-            requires = [re.sub('/.*$', ')', r) for r in requires]
-            requires_to_process = list(requires)
-            for r in requires:
+            requires_to_process = list(requires_arg)
+            for r in requires_arg:
                 if r.startswith('rpmlib'):
                     requires_to_process.remove(r)
                     continue
@@ -1942,15 +1939,11 @@ class CheckIfDepsDeprecated(GenericCheckBase):
         # pylint: disable=R0912
         def resolve(requires_arg):
             '''
-            Resolve list of symbols to packages in srpm or by repoquery,
-            skipping any version requirements.
+            Resolve list of symbols to packages in srpm or by repoquery
             '''
             pkgs = []
-            requires = [re.split('[<=>]+', r)[0] for r in requires_arg]
-            requires = [r.strip('(') for r in requires]
-            requires = [re.sub('/.*$', ')', r) for r in requires]
-            requires_to_process = list(requires)
-            for r in requires:
+            requires_to_process = list(requires_arg)
+            for r in requires_arg:
                 if r.startswith('rpmlib'):
                     requires_to_process.remove(r)
                     continue
@@ -1963,10 +1956,12 @@ class CheckIfDepsDeprecated(GenericCheckBase):
             return set(pkgs)
 
         pkg_deps = set()
+        pkg_list = set()
         for pkg in self.spec.packages:
-            pkg_deps |= resolve(self.rpms.get(pkg).requires)
+            pkg_list |= set(self.rpms.get(pkg).requires)
+        pkg_list |= set(self.spec.build_requires)
 
-        pkg_deps |= set(self.spec.build_requires)
+        pkg_deps |= resolve(pkg_list)
 
         for pkg in pkg_deps:
             provides = deps.list_provides(pkg)
