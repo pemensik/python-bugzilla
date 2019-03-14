@@ -1947,6 +1947,9 @@ class CheckIfDepsDeprecated(GenericCheckBase):
                 if r.startswith('rpmlib'):
                     requires_to_process.remove(r)
                     continue
+                if "python(abi)" in r:
+                    requires_to_process.remove(r)
+                    continue
                 for pkg in self.spec.packages:
                     if r in self.rpms.get(pkg).provides:
                         requires_to_process.remove(r)
