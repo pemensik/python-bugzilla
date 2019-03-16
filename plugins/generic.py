@@ -731,7 +731,7 @@ class CheckLicensInDoc(GenericCheckBase):
         for pkg in self.spec.packages:
             nvr = self.spec.get_package_nvr(pkg)
             rpm_path = Mock.get_package_rpm_path(nvr)
-            cmd = 'rpm -qp%s %s' % (self._license_flag, rpm_path)
+            cmd = 'rpm -qp{} {}'.format(self._license_flag, rpm_path)
             doclist = check_output(cmd.split(), universal_newlines=True)
             flagged_files.extend(doclist.split('\n'))
         flagged_files = [f.split('/')[-1] for f in flagged_files]
@@ -901,7 +901,7 @@ class CheckNameCharset(GenericCheckBase):
         if passed:
             self.set_passed(passed)
         else:
-            self.set_passed(passed, '%s\n%s' % (self.spec.name, output))
+            self.set_passed(passed, '{}\n{}'.format(self.spec.name, output))
 
 
 class CheckNaming(GenericCheckBase):
@@ -1111,7 +1111,7 @@ class CheckOwnOther(GenericCheckBase):
             items = []
             for d in owners_by_dir:
                 owners = ', '.join(owners_by_dir[d])
-                items.append("{0}({1})".format(d, owners))
+                items.append("{}({})".format(d, owners))
             return "Dirs in package are owned also by: " + \
                 ', '.join(items)
 
@@ -1210,7 +1210,7 @@ class CheckSourceMD5(GenericCheckBase):
                 self.log.warn(
                     "Cannot extract local source: %s", s.filename)
                 return(False, None)
-            cmd = '/usr/bin/diff -U2 -r %s %s' % (upstream, local)
+            cmd = '/usr/bin/diff -U2 -r {} {}'.format(upstream, local)
             self.log.debug(' Diff cmd: %s', cmd)
             try:
                 p = Popen(cmd.split(), stdout=PIPE, stderr=PIPE, universal_newlines=True)
@@ -1237,9 +1237,9 @@ class CheckSourceMD5(GenericCheckBase):
             local = self.srpm.check_source_checksum(source.filename)
             upstream = source.check_source_checksum()
             text += source.url + ' :\n'
-            text += '  CHECKSUM({0}) this package     : {1}\n'.\
+            text += '  CHECKSUM({}) this package     : {}\n'.\
                     format(Settings.checksum.upper(), local)
-            text += '  CHECKSUM({0}) upstream package : {1}\n'.\
+            text += '  CHECKSUM({}) upstream package : {}\n'.\
                     format(Settings.checksum.upper(), upstream)
             if local != upstream:
                 all_sources_passed = False
@@ -1870,8 +1870,8 @@ class CheckSystemdUnitdirScriplets(GenericCheckBase):
     def run(self):
         using = []
         failed = False
-        systemd_post_re = re.compile(re.escape(rpm.expandMacro('%systemd_post .*.service')).replace('\.\*', '.*')[2:-4], re.M)
-        systemd_preun_re = re.compile(re.escape(rpm.expandMacro('%systemd_preun .*.service')).replace('\.\*', '.*')[2:-4], re.M)
+        systemd_post_re = re.compile(re.escape(rpm.expandMacro('%systemd_post .*.service')).replace(r'\.\*', '.*')[2:-4], re.M)
+        systemd_preun_re = re.compile(re.escape(rpm.expandMacro('%systemd_preun .*.service')).replace(r'\.\*', '.*')[2:-4], re.M)
         for pkg in self.spec.packages:
             if self.rpms.find('/usr/lib/systemd/system/*', pkg):
                 using.append(pkg)
@@ -1903,8 +1903,8 @@ class CheckSystemdUserunitdirScriplets(GenericCheckBase):
     def run(self):
         using = []
         failed = False
-        systemd_user_post_re = re.compile(re.escape(rpm.expandMacro('%systemd_user_post .*.service')).replace('\.\*', '.*')[2:], re.M)
-        systemd_user_preun_re = re.compile(re.escape(rpm.expandMacro('%systemd_user_preun .*.service')).replace('\.\*', '.*')[2:], re.M)
+        systemd_user_post_re = re.compile(re.escape(rpm.expandMacro('%systemd_user_post .*.service')).replace(r'\.\*', '.*')[2:], re.M)
+        systemd_user_preun_re = re.compile(re.escape(rpm.expandMacro('%systemd_user_preun .*.service')).replace(r'\.\*', '.*')[2:], re.M)
         for pkg in self.spec.packages:
             if self.rpms.find('/usr/lib/systemd/user/*', pkg):
                 using.append(pkg)

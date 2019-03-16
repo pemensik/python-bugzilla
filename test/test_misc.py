@@ -394,7 +394,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(check.is_passed)
         paths = check.checks.sources.find_all_re('.*[.]py')
         files = [os.path.basename(p) for p in paths]
-        self.assertEqual(set(files), set(['setup.py', '__init__.py']))
+        self.assertEqual(set(files), {'setup.py', '__init__.py'})
         files = check.checks.sources.get_filelist()
         self.assertEqual(len(files), 10)
 
@@ -452,7 +452,7 @@ class TestMisc(FR_TestCase):
                              '--no-build'])
         wdir = Mock.get_builddir('BUILD')
         len1 = len(glob.glob(os.path.join(wdir, "*")))
-        s = "cd {0}; ln -sf foo bar || :".format(wdir)
+        s = "cd {}; ln -sf foo bar || :".format(wdir)
         check_output(s, shell=True)
         Mock.builddir_cleanup()
         len2 = len(glob.glob(os.path.join(wdir, "*")))

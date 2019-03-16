@@ -210,7 +210,7 @@ class ReviewRequest(object):
             'product': 'Fedora',
             'component': 'Package Review',
             'version': 'rawhide',
-            'short_desc': '%s: %s - %s' % (review_type,
+            'short_desc': '{}: {} - {}'.format(review_type,
                                            self.info['name'],
                                            self.info['summary']),
             'comment': BUG_COMMENT % (self.info['specurl'],
@@ -252,7 +252,7 @@ class ReviewRequest(object):
         info in the settings.
         """
         complement_url = self.settings.upload_target.split('public_html/')[1]
-        url = 'https://%s.fedorapeople.org/%s/' % (
+        url = 'https://{}.fedorapeople.org/{}/'.format(
             self.username, complement_url)
         self.info['specurl'] = url + os.path.basename(self.specfile)
         self.info['srpmurl'] = url + os.path.basename(self.srpmfile)
@@ -270,7 +270,7 @@ class ReviewRequest(object):
         """
         bugbz = self.bzclient.query(
             #  'bug_status': ['CLOSED'],
-            {'short_desc': "Request: {0} -".format(self.info['name']),
+            {'short_desc': "Request: {} -".format(self.info['name']),
              'short_desc_type': 'allwordssubstr',
              'query_format': 'advanced',
              'component': 'Package Review'})
@@ -333,7 +333,7 @@ class ReviewRequest(object):
         bug = self.create_review_request(args.rename_request)
         if not args.no_build:
             add_comment_build(output_build, bug)
-        print('Review created at: %s/show_bug.cgi?id=%s' % (bzurl,
+        print('Review created at: {}/show_bug.cgi?id={}'.format(bzurl,
                                                             bug.id))
         print(bug)
 

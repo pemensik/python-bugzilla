@@ -97,7 +97,7 @@ def _write_section(results, output):
 
         return '3' + str(result.check.sort_key)
 
-    groups = list(set([hdr(test.group) for test in results]))
+    groups = list({hdr(test.group) for test in results})
     res = None
     for group in sorted(groups):
         res = [r for r in results if hdr(r.group) == group]

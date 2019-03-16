@@ -116,7 +116,7 @@ class SpecFile(object):
 
     # pylint: disable=W1401
     def _get_lines(self, filename):
-        ''' Read line from specfile, fold \ continuation lines. '''
+        r''' Read line from specfile, fold \ continuation lines. '''
         with open(filename, "r") as f:
             lines = f.readlines()
         last = None

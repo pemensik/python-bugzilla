@@ -149,7 +149,7 @@ class ReviewHelper(object):
                     print('Flag: ' + flag.name)
                 files_per_src = [c for c in checks_list
                                  if c.defined_in == f]
-                groups = list(set([c.group for c in files_per_src]))
+                groups = list({c.group for c in files_per_src})
                 for group in sorted(groups):
 
                     def check_match(c):
@@ -161,12 +161,12 @@ class ReviewHelper(object):
                         continue
                     print('Group: ' + group)
                     for c in sorted(checks):
-                        print('    %s: %s' % (c.name, c.text))
+                        print('    {}: {}'.format(c.name, c.text))
                 print()
 
         checks_lister = ChecksLister()
         checks_list = list(checks_lister.get_checks().values())
-        files = list(set([c.defined_in for c in checks_list]))
+        files = list({c.defined_in for c in checks_list})
         list_data_by_file(files, checks_list)
         deps_list = [c for c in checks_list
                      if c.needs != [] and c.needs != ['CheckBuildCompleted']]

@@ -139,7 +139,7 @@ function attach()
     fi
     sort_hint=$1
     shift
-    title=${*//\/ }
+    title=${*//\\/ }
     file="$sort_hint;${title/;/:};$i"
     cat > .attachments/"$file"
     cd $startdir
@@ -182,7 +182,7 @@ def _settings_generator():
             value = ''
         if isinstance(value, str):
             value = value.replace('"', r'\"')
-        body += 'FR_SETTINGS[%s]="%s"\n' % (key, value)
+        body += 'FR_SETTINGS[{}]="{}"\n'.format(key, value)
     return body
 
 
@@ -207,7 +207,7 @@ def _files_generator(spec):
     body = 'declare -A FR_FILES\n'
     for pkg in spec.packages:
         item = _quote('\n'.join(spec.get_files(pkg)))
-        body += """FR_FILES[%s]='%s'\n""" % (pkg, item)
+        body += """FR_FILES[{}]='{}'\n""".format(pkg, item)
     return body
 
 
@@ -220,7 +220,7 @@ def _description_generator(spec):
         section = spec.get_section('%description', pkg)
         if section:
             item = _quote('\n'.join(section))
-            body += """FR_DESCRIPTION[%s]='%s'\n""" % (pkg, item)
+            body += """FR_DESCRIPTION[{}]='{}'\n""".format(pkg, item)
     return body
 
 
@@ -228,7 +228,7 @@ def _flags_generator(flags):
     ''' Bash code defining FR_FLAGS,reflecting checks.flags. '''
     body = 'declare -A FR_FLAGS\n'
     for flag in flags.values():
-        body += """FR_FLAGS[%s]='%s'\n""" % (flag.name, str(flag))
+        body += """FR_FLAGS[{}]='{}'\n""".format(flag.name, str(flag))
     return body
 
 

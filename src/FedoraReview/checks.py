@@ -287,7 +287,7 @@ class Checks(_ChecksLoader):
         with open('.testlog.txt', 'w') as f:
             for r in results:
                 f.write('\n' + 24 * ' ' +
-                        "('%s', '%s')," % (r.state, r.name))
+                        "('{}', '{}'),".format(r.state, r.name))
 
     def _ready_to_run(self, name):
         """
@@ -389,7 +389,7 @@ class Checks(_ChecksLoader):
             with open('.testlog.txt', 'w') as f:
                 for r in results:
                     f.write('\n' + 24 * ' ' +
-                            "('%s', '%s')," % (r.state, r.name))
+                            "('{}', '{}'),".format(r.state, r.name))
 
 
 # vim: set expandtab ts=4 sw=4:

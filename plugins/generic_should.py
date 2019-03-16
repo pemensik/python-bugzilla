@@ -297,7 +297,7 @@ class CheckIllegalSpecTags(GenericShouldCheckBase):
             value = self.spec.expand_tag(tag).decode('utf-8')
             if value:
                 passed = False
-                output += 'Found : %s: %s\n' % (tag, value)
+                output += 'Found : {}: {}\n'.format(tag, value)
         if not passed:
             self.set_passed(passed, output)
         else:
@@ -419,7 +419,7 @@ class CheckPkgConfigFiles(GenericShouldCheckBase):
             for fn in files_by_pkg[pkg]:
                 if '-devel' not in pkg:
                     passed = 'pending'
-                    extra += '%s : %s\n' % (pkg, fn)
+                    extra += '{} : {}\n'.format(pkg, fn)
         self.set_passed(passed, extra)
 
 

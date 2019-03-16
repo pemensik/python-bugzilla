@@ -96,7 +96,7 @@ def _add_buildarch_macros(macros, paths):
     if not paths:
         return '', macros
     arches = [p.rsplit('.', 2)[1] for p in paths]
-    if set(arches) == set(['noarch']):
+    if set(arches) == {'noarch'}:
         buildarch = 'noarch'
     else:
         buildarch = [a for a in arches if a != 'noarch'][0]
@@ -296,7 +296,7 @@ class _Mock(HelpersMixin):
         on missing or multiple matches. Argument should have
         have name, version and release attributes.
         '''
-        pattern = '%s-%s*' % (nvr.name, nvr.version)
+        pattern = '{}-{}*'.format(nvr.name, nvr.version)
         paths = self._get_rpm_paths(pattern)
         paths = [p for p in paths if p.endswith('.rpm') and
                  not p.endswith('.src.rpm')]
@@ -315,7 +315,7 @@ class _Mock(HelpersMixin):
 
         def get_package_srpm_path(spec):
             ''' Return path to srpm given a spec. '''
-            pattern = '*%s-%s*' % (spec.name, spec.version)
+            pattern = '*{}-{}*'.format(spec.name, spec.version)
             paths = self._get_rpm_paths(pattern)
             paths = [p for p in paths if p.endswith('.src.rpm')]
             if not paths:
@@ -335,7 +335,7 @@ class _Mock(HelpersMixin):
 
     def get_package_debuginfo_paths(self, nvr):
         ''' Return paths to debuginfo rpms for given nvr.  '''
-        pattern = '%s-*debuginfo*-%s-*' % (nvr.name, nvr.version)
+        pattern = '{}-*debuginfo*-{}-*'.format(nvr.name, nvr.version)
         return self._get_rpm_paths(pattern)
 
     def get_builddir(self, subdir=None):

@@ -35,7 +35,7 @@ class DownloadError(ReviewError):
     ''' Error in urlretrieve(). '''
     def __init__(self, code, url):
         ReviewError.__init__(
-            self, "Error %s downloading %s" % (code, url))
+            self, "Error {} downloading {}".format(code, url))
 
 
 class HelpersMixin(object):

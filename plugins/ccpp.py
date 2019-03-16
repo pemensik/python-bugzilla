@@ -125,7 +125,7 @@ class CheckHeaderFiles(CCppCheckBase):
                 # All other .h files should be in a -devel package.
                 if '-devel' not in pkg:
                     passed = False
-                    extra += "%s : %s\n" % (pkg, path)
+                    extra += "{} : {}\n".format(pkg, path)
         self.set_passed(passed, extra)
 
 
@@ -173,7 +173,7 @@ class CheckSoFiles(CCppCheckBase):
             if pkg.endswith('-devel'):
                 continue
             for path in self.rpms.find_all('*.so', pkg):
-                bad_list.append("%s: %s" % (pkg, path))
+                bad_list.append("{}: {}".format(pkg, path))
                 if self.bad_re.search(path):
                     in_libdir = True
                 else:
@@ -217,7 +217,7 @@ class CheckLibToolArchives(CCppCheckBase):
             extra = ""
             for pkg in self.spec.packages:
                 for path in self.rpms.find_all('*.la', pkg):
-                    extra += "%s : %s\n" % (pkg, path)
+                    extra += "{} : {}\n".format(pkg, path)
             self.set_passed(self.FAIL, extra)
 
 
