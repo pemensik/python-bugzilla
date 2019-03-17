@@ -29,7 +29,7 @@ function irc_log()
 {
     [ -z "$IRC_MSG_PREFIX" ] && return
     echo "Sending build complete message: $*"
-    python << EOF
+    python3 << EOF
 import socket
 s = socket.create_connection(("mumin.crabdance.com",12345))
 s.send("${IRC_MSG_PREFIX}$*")
@@ -76,8 +76,8 @@ done > MANIFEST
 
 echo "src/FedoraReview/version" >> MANIFEST
 echo "test/restore-links.sh" >> MANIFEST
-env PYTHONPATH=src python setup.py --quiet clean
-env PYTHONPATH=src python setup.py --quiet build sdist
+env PYTHONPATH=src python3 setup.py --quiet clean
+env PYTHONPATH=src python3 setup.py --quiet build sdist
 if [ ! -e "$dfile" ];  then
     echo "Error: could not create $dfile"
     exit 1

@@ -1,7 +1,7 @@
 #!/bin/bash
 # @group: Generic
 # @name: generic-srv-opt
-# @url: http://fedoraproject.org/wiki/Packaging/Guidelines#PackageDocumentation
+# @url: https://docs.fedoraproject.org/en-US/packaging-guidelines/#_documentation
 # @text: Packages must not store files under /srv, /opt or /usr/local
 # @type: MUST
 

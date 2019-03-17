@@ -61,6 +61,11 @@ changes in user's group list is not read until a new login.
 Run against Fedora bugzilla at bugzilla.redhat.com, using the bugzilla
 bug number
 .TP 4
+.B --copr-build <build_descriptor>
+Run against COPR build identified by its ID, frontend build uri, or backend build chroot uri.
+Checks for overall build success and looks up rawhide build results of the client machine arch.
+Implies --prebuilt.
+.TP 4
 .B -n, --name <name>
 Runs the checks against the named spec and source rpm located in the
 current working directory. The files are expected to have the names
@@ -97,7 +102,7 @@ Do not redownload the files from bugzilla or upstream, use the local ones
 from previous run instead.
 .TP 4
 .B -D, --define <flag[=value]>
-Define a flag e. g., EPEL5. A flag can either just be activated
+Define a flag e. g., EPEL7. A flag can either just be activated
 using
 flag
 or set to a value using
@@ -117,9 +122,9 @@ with the .cfg suffix stripped. Defaults to the root defined in
 /etc/mock/default.cfg
 .TP 4
 .B -o, --mock-options "options..."
-Mock options for the build. Defaults to --no-cleanup-after, you might
-want this along with other options
-you provide.
+Mock options for the build. Defaults to --no-cleanup-after --no-clean,
+for use with mock >= 1.4.1 --no-bootstrap-chroot additionally, you might
+want this along with other options you provide.
 .TP 4
 .B --no-report
 Do not generate the review template.
@@ -266,8 +271,15 @@ you need to download files manually. Using --rpm-spec only the srpm
 is needed:
 .nf
 .IP "" 4
-$ wget http://somewhere.com/bad-srpmlink -O my-package-1.2-1.fc16.src.rpm
+$ wget https://somewhere.com/bad-srpmlink -O my-package-1.2-1.fc16.src.rpm
 $ fedora-review --rpm-spec -n my-package-1.2-1.fc16.src.rpm
+.fi
+.PP
+You can use this command to run a review against a COPR build with a given ID
+(the ID 670893 is just an example one):
+.nf
+.IP "" 4
+$ fedora-review --copr-build 670893
 .fi
 
 .SH FILES
@@ -334,5 +346,5 @@ Another CLI tool to create and modify bugzilla bug tickets.
 https://fedorahosted.org/FedoraReview/
 source, issue tracker, etc.
 .TP
-http://fedoraproject.org/wiki/Packaging:Guidelines
+https://docs.fedoraproject.org/en-US/packaging-guidelines/
 Rules for Fedora packages.

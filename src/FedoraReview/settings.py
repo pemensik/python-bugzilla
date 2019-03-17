@@ -19,6 +19,7 @@
 ''' Tools for helping Fedora package reviewers '''
 
 
+from __future__ import print_function
 import argparse
 import grp
 import logging
@@ -26,11 +27,14 @@ import errno
 import os
 import os.path
 import re
+import subprocess
 import sys
 
-import ansi
-from review_error import ReviewError
-from xdg_dirs import XdgDirs
+from packaging import version
+
+from . import ansi
+from .review_error import ReviewError
+from .xdg_dirs import XdgDirs
 
 PARSER_SECTION = 'review'
 
@@ -53,6 +57,24 @@ def _check_mock_grp():
         raise ReviewError(mock_msg)
 
 
+def _check_mock_ver():
+    """ Returns mock version """
+    try:
+        mock_ver = subprocess.check_output(['mock', '--version'],
+                                           universal_newlines=True)
+    except subprocess.CalledProcessError:
+        mock_ver = '0'
+    return mock_ver
+
+
+def _mock_options_default():
+    """ Returns the default mock options """
+    mock_opts = '--no-cleanup-after --no-clean'
+    if version.parse(_check_mock_ver()) >= version.parse('1.4.1'):
+        mock_opts = '--no-bootstrap-chroot %s' % mock_opts
+    return mock_opts
+
+
 def _add_modes(modes):
     ''' Add all mode arguments to the option parser group modes. '''
     modes.add_argument('-b', '--bug', metavar='<bug>',
@@ -65,6 +87,12 @@ def _add_modes(modes):
                        metavar='<url>',
                        help='Use another bugzilla, using complete'
                        ' url to bug page.')
+    modes.add_argument('--copr-build', default=None,
+                       dest='copr_build_descriptor',
+                       metavar='<build_descriptor>',
+                       help='Use COPR build identified by its ID,'
+                       ' frontend URI, or backend URI. \
+                       Implies --prebuilt.')
     modes.add_argument('-d', '--display-checks', default=False,
                        action='store_true', dest='list_checks',
                        help='List all available checks.')
@@ -93,8 +121,8 @@ def _add_optionals(optional):
                           ' use the ones in the cache.')
     optional.add_argument('-D', '--define', metavar='<flag>',
                           action='append', dest='flags', default=[],
-                          help='Define a flag like --define EPEL5 or '
-                          ' -D EPEL5=1')
+                          help='Define a flag like --define EPEL7 or '
+                          ' -D EPEL7=1')
     optional.add_argument('-L', '--local-repo', metavar='<rpm directory>',
                           dest='repo',
                           help='directory with rpms to install together with'
@@ -111,10 +139,10 @@ def _add_optionals(optional):
                           help='Do not rebuild or install the srpm, use last'
                           ' built one in mock. Implies --cache')
     optional.add_argument('-o', '--mock-options', metavar='<mock options>',
-                          default='--no-cleanup-after --no-clean',
+                          default=_mock_options_default(),
                           dest='mock_options',
-                          help='Options to specify to mock for the build,'
-                          ' defaults to --no-cleanup-after --no-clean')
+                          help=('Options to specify to mock for the build,'
+                                ' defaults to %s' % _mock_options_default()))
     optional.add_argument('--other-bz', default=None,
                           metavar='<bugzilla url>', dest='other_bz',
                           help='Alternative bugzilla URL')
@@ -225,7 +253,7 @@ class _Settings(object):                         # pylint: disable=R0902
         This instanciate the Settings object and load into the _dict
         attributes the default configuration which each available option.
         '''
-        for key, value in self.defaults.iteritems():
+        for key, value in self.defaults.items():
             setattr(self, key, value)
         self._dict = self.defaults
         self.log = None
@@ -237,6 +265,7 @@ class _Settings(object):                         # pylint: disable=R0902
         self.uniqueext = None
         self.configdir = None
         self.log_level = None
+        self.prebuilt = None
         self.verbose = False
         self.name = None
         self.use_colors = False
@@ -279,7 +308,7 @@ class _Settings(object):                         # pylint: disable=R0902
         self.do_logger_setup()
         for opt in ['--assign', '--login', '--user', '-a', '-i', '-l']:
             if opt in sys.argv:
-                print self.BZ_OPTS_MESSAGE
+                print(self.BZ_OPTS_MESSAGE)
                 self.init_done = True
                 raise self.SettingsError()
         parser = argparse.ArgumentParser(
@@ -298,6 +327,8 @@ class _Settings(object):                         # pylint: disable=R0902
         _parse_plugins(args)
         self.add_args(args)
         self.do_logger_setup(logging.DEBUG if args.verbose else None)
+        if self.copr_build_descriptor:
+            self.prebuilt = True
         if self.nobuild:
             self.cache = True
         if not self.prebuilt:
@@ -308,7 +339,7 @@ class _Settings(object):                         # pylint: disable=R0902
     def add_args(self, args):
         """ Load all command line options in args. """
         var_dict = vars(args)
-        for key, value in var_dict.iteritems():
+        for key, value in var_dict.items():
             setattr(self, key, value)
 
     @property
@@ -321,13 +352,13 @@ class _Settings(object):                         # pylint: disable=R0902
         if not self.log:
             return
         self.log.debug("Active settings after processing options")
-        for k, v in vars(self).iteritems():
+        for k, v in vars(self).items():
             if k in ['_dict', 'mock_config_options', 'log']:
                 continue
             try:
                 self.log.debug("    " + k + ": " + v.__str__())
             except AttributeError:
-                self.log.debug("    " + k + ": not printable")
+                self.log.debug("    %s: not printable", k)
 
     def do_logger_setup(self, lvl=None):
         ''' Setup Python logging. lvl is a logging.* thing like

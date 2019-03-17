@@ -50,7 +50,7 @@ _OBSOLETE_CHECKS = {
 def _prepend_indent(text):
     ''' add the paragraph indentation '''
     lines = text.splitlines()
-    return '\n'.join(map(lambda x: "  " + x if x != "" else "", lines))
+    return '\n'.join(["  " + x if x != "" else "" for x in lines])
 
 
 class Registry(RegistryBase):
@@ -104,7 +104,7 @@ class AutotoolsCheckBase(CheckBase):
         # check_for('autoconf', ['autoconf', 'autoconf213'])
         check_for('libtool', ['libtool'])
 
-        self.log.debug("autotools used: " + ' '.join(self.used_tools))
+        self.log.debug("autotools used: %s", ' '.join(self.used_tools))
 
 
 # CHECKERS #
@@ -170,8 +170,9 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
             cmd = trace_cmd + [configure_ac]
 
             try:
-                self.log.debug("running: " + ' '.join(cmd))
-                p = Popen(cmd, stdout=PIPE, stderr=PIPE)
+                self.log.debug("running: %s", ' '.join(cmd))
+                p = Popen(cmd, stdout=PIPE, stderr=PIPE,
+                          universal_newlines=True)
                 stdout, stderr = p.communicate()
             except IOError:
                 self.set_passed(self.PENDING,
@@ -185,7 +186,7 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
                 return
 
             m4_lines = stdout.splitlines(False)
-            m4_lines = map(lambda x: x.strip('('), m4_lines)
+            m4_lines = [x.strip('(') for x in m4_lines]
             for m4_line in m4_lines:
                 line, m4 = m4_line.split(':')
 
@@ -234,7 +235,7 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
         # trace for warnings
         self.trace()
 
-        if not len(self.warn_items):
+        if not self.warn_items:
             self.set_passed(self.PASS)
             return
 

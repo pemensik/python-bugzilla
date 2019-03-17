@@ -6,7 +6,7 @@ import rpm
 
 from FedoraReview import CheckBase, Mock, RegistryBase
 
-_GUIDELINES_URI = 'http://fedoraproject.org/wiki/Packaging:Ruby'
+_GUIDELINES_URI = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/Ruby/'
 _GUIDELINES_SECTION_URI = '%(uri)s#%%(section)s' % {'uri': _GUIDELINES_URI}
 
 
@@ -121,13 +121,13 @@ class RubyCheckBuildArchitecture(RubyCheckBase):
     """ Check if package is noarch """
     def __init__(self, base):
         RubyCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Guidelines' \
-                   '#Architecture_Support'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_architecture_support'
         self.text = 'Pure Ruby package must be built as noarch'
         self.automatic = True
 
     def run_on_applicable(self):
-        arch = self.spec.expand_tag('arch')
+        arch = self.spec.expand_tag('arch').decode('utf-8')
         if _has_extension(self):
             self.set_passed('noarch' not in arch,
                             "Package with binary extension can't be built"
@@ -453,11 +453,11 @@ class GemCheckUsesMacros(GemCheckBase):
 
         err_message = []
         # construct the error message for all non-present macros
-        for key, value in re_dict.iteritems():
+        for key, value in re_dict.items():
             if value is False:
                 err_message.append(key.pattern.replace('\\s+', ' '))
 
-        if len(err_message) == 0:
+        if not err_message:
             self.set_passed(self.PASS)
         else:
             self.set_passed(self.PENDING,

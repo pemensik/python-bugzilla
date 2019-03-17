@@ -22,17 +22,12 @@
 import os
 import os.path
 import re
-import rpm
-
 from glob import glob
-from StringIO import StringIO
+from six import BytesIO
 from subprocess import Popen, PIPE, CalledProcessError
-try:
-    from subprocess import check_output          # pylint: disable=E0611
-except ImportError:
-    from FedoraReview.el_compat import check_output
 
-
+import rpm
+from FedoraReview.el_compat import check_output
 from FedoraReview import CheckBase, Mock, ReviewDirs
 from FedoraReview import ReviewError             # pylint: disable=W0611
 from FedoraReview import RegistryBase, Settings
@@ -59,16 +54,16 @@ class Registry(RegistryBase):
     group = 'Generic'
 
     def register_flags(self):
-        epel5 = self.Flag('EPEL5', 'Review package for EPEL5', __file__)
         epel6 = self.Flag('EPEL6', 'Review package for EPEL6', __file__)
+        epel7 = self.Flag('EPEL7', 'Review package for EPEL7', __file__)
         disttag = self.Flag('DISTTAG',
                             'Default disttag e. g., "fc21".',
                             __file__)
         batch = self.Flag('BATCH',
                           'Disable all build, install, rpmlint etc. tasks',
                           __file__)
-        self.checks.flags.add(epel5)
         self.checks.flags.add(epel6)
+        self.checks.flags.add(epel7)
         self.checks.flags.add(disttag)
         self.checks.flags.add(batch)
 
@@ -93,8 +88,8 @@ class CheckApprovedLicense(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/LicensingGuidelines'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/LicensingGuidelines/'
         self.text = 'Package is licensed with an open-source'       \
                     ' compatible license and meets other legal'     \
                     ' requirements as defined in the legal section' \
@@ -109,8 +104,8 @@ class CheckBundledLibs(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging:Guidelines#Duplication_of_system_libraries'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#bundling'
         self.text = 'Package contains no bundled libraries without' \
                     ' FPC exception.'
         self.automatic = True
@@ -128,8 +123,8 @@ class CheckBundledLibs(GenericCheckBase):
         if check_dirs:
             self.set_passed(
                 self.PENDING,
-                'Especially check following dirs for bundled code: '
-                + ', '.join(check_dirs))
+                'Especially check following dirs for bundled code: ' +
+                ', '.join(check_dirs))
         else:
             self.set_passed(self.PENDING)
 
@@ -139,8 +134,8 @@ class CheckBuildCompilerFlags(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Compiler_flags'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_compiler_flags'
         self.text = '%build honors applicable compiler flags or ' \
                     'justifies otherwise.'
         self.automatic = True
@@ -149,54 +144,10 @@ class CheckBuildCompilerFlags(GenericCheckBase):
 
     def run(self):
         archs = self.checks.spec.expand_tag('BuildArchs')
-        if len(archs) == 1 and archs[0].lower() == 'noarch':
+        if len(archs) == 1 and archs[0].lower() == b'noarch':
             self.set_passed(self.NA)
             return
         self.set_passed(self.PENDING)
-
-
-class CheckBuildRequires(GenericCheckBase):
-    '''
-    MUST: All build dependencies must be listed in BuildRequires,
-    except for any that are listed in the exceptions section of the
-    Packaging Guidelines Inclusion of those as BuildRequires is
-    optional. Apply common sense.
-    '''
-    def __init__(self, base):
-        GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Exceptions_2'
-        self.text = 'All build dependencies are listed in BuildRequires,' \
-                    ' except for any that are  listed in the exceptions' \
-                    ' section of Packaging Guidelines.'
-        self.automatic = True
-        self.type = 'MUST'
-
-    def run(self):
-
-        if self.checks.checkdict['CheckBuild'].is_pending or \
-            Settings.prebuilt:
-                self.set_passed(self.PENDING, 'Using prebuilt rpms.')
-        elif self.checks.checkdict['CheckBuild'].is_passed:
-            brequires = self.spec.build_requires
-            pkg_by_default = ['bash', 'bzip2', 'coreutils', 'cpio',
-                              'diffutils', 'fedora-release', 'findutils',
-                              'gawk', 'gcc', 'gcc-c++', 'grep', 'gzip',
-                              'info', 'make', 'patch', 'redhat-rpm-config',
-                              'rpm-build', 'sed', 'shadow-utils', 'tar',
-                              'unzip', 'util-linux-ng', 'which', 'xz']
-            intersec = list(set(brequires).intersection(set(pkg_by_default)))
-            if intersec:
-                self.set_passed(self.FAIL, 'These BR are not needed: %s' % (
-                    ' '.join(intersec)))
-            else:
-                self.set_passed(self.PASS)
-        else:
-            self.set_passed(self.FAIL,
-                            'The package did not build.'
-                            ' BR could therefore not be checked or the'
-                            ' package failed to build because of'
-                            ' missing BR')
 
 
 class CheckChangelogFormat(GenericCheckBase):
@@ -204,8 +155,8 @@ class CheckChangelogFormat(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Changelogs'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#changelogs'
         self.text = 'Changelog in prescribed format.'
         self.automatic = False
         self.type = 'MUST'
@@ -216,8 +167,9 @@ class CheckCodeAndContent(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#CodeVsContent'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/what-can-be-packaged' \
+                   '/#_impermissible_content'
         self.text = 'Sources contain only permissible' \
                     ' code or content.'
         self.automatic = False
@@ -229,8 +181,8 @@ class CheckConfigNoReplace(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Configuration_files'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_configuration_files'
         self.text = '%config files are marked noreplace or the reason' \
                     ' is justified.'
         self.automatic = True
@@ -273,19 +225,12 @@ class CheckCleanBuildroot(GenericCheckBase):
         if not install_sec:
             self.set_passed(self.NA)
             return
-        self.log.debug('regex: ' + regex)
-        self.log.debug('install_sec: ' + install_sec)
+        self.log.debug('regex: %s', regex)
+        self.log.debug('install_sec: %s', install_sec)
         has_clean = install_sec and re.search(regex, install_sec)
-        if self.flags['EPEL5']:
-            self.text = 'EPEL5: Package does run rm -rf %{buildroot}' \
-                        ' (or $RPM_BUILD_ROOT) at the beginning of %install.'
-        if has_clean and self.flags['EPEL5']:
-            self.set_passed(self.PASS)
-        elif has_clean and not self.flags['EPEL5']:
+        if has_clean:
             self.set_passed(self.PENDING,
                             'rm -rf %{buildroot} present but not required')
-        elif not has_clean and self.flags['EPEL5']:
-            self.set_passed(self.FAIL)
         else:
             self.set_passed(self.PASS)
 
@@ -296,8 +241,8 @@ class CheckDaemonCompileFlags(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:Guidelines?' \
-                   'rd=Packaging/Guidelines#Compiler_flags'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_compiler_flags'
         self.text = 'Package uses hardened build flags if required to.'
         self.automatic = True
         self.needs.append('generic-large-data')      # Ensure unpacked rpms
@@ -308,9 +253,9 @@ class CheckDaemonCompileFlags(GenericCheckBase):
         try:
             cmd = 'find %s -perm -4000' % rpms_dir
             with open('/dev/null', 'w') as f:
-                suids = check_output(cmd.split(), stderr=f).strip().split()
+                suids = check_output(cmd.split(), stderr=f, universal_newlines=True).strip().split()
         except CalledProcessError:
-            self.log.info('Cannot run find command: ' + cmd)
+            self.log.info('Cannot run find command: %s', cmd)
             suids = []
         else:
             suids = [os.path.basename(s) for s in suids]
@@ -340,15 +285,15 @@ class CheckDefattr(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#FilePermissions'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_file_permissions'
         self.text = 'Each %files section contains %defattr if rpm < 4.4'
         self.automatic = True
 
     def run(self):
         has_defattr = False
         for pkg in self.spec.packages:
-            if pkg.endswith('-debuginfo'):
+            if pkg.endswith('-debuginfo') or pkg.endswith('-debugsource'):
                 # auto-generated %defattr, ignore
                 continue
             for line in self.spec.get_files(pkg):
@@ -366,8 +311,8 @@ class CheckDescMacros(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Source_RPM_Buildtime_Macros'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_source_rpm_buildtime_macros'
         self.text = 'Macros in Summary, %description expandable at' \
                     ' SRPM build time.'
         self.automatic = True
@@ -376,9 +321,9 @@ class CheckDescMacros(GenericCheckBase):
     def run(self):
         bad_tags = []
         for pkg_name in self.spec.packages:
-            if '%' in self.spec.expand_tag('Summary', pkg_name):
+            if '%' in self.spec.expand_tag('Summary', pkg_name).decode('utf-8'):
                 bad_tags.append(pkg_name + ' (summary)')
-            if '%' in self.spec.expand_tag('Description', pkg_name):
+            if '%' in self.spec.expand_tag('Description', pkg_name).decode('utf-8'):
                 bad_tags.append(pkg_name + ' (description)')
         if bad_tags:
             self.set_passed(self.PENDING,
@@ -396,8 +341,8 @@ class CheckDesktopFile(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#desktop'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_desktop_files'
         self.text = 'Package contains desktop file if it is a GUI' \
                     ' application.'
         self.automatic = True
@@ -416,8 +361,8 @@ class CheckDesktopFileInstall(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#desktop'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_desktop_files'
         self.text = 'Package installs a  %{name}.desktop using' \
                     ' desktop-file-install or desktop-file-validate' \
                     ' if there is such a file.'
@@ -439,8 +384,8 @@ class CheckDevelFilesInDevel(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#DevelPackages'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_devel_packages'
         self.text = 'Development files must be in a -devel package'
         self.automatic = False
         self.type = 'MUST'
@@ -451,7 +396,8 @@ class CheckDistTag(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:DistTag'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/DistTag/'
         self.text = 'Dist tag is present.'
         self.automatic = True
         self.type = 'MUST'
@@ -461,7 +407,7 @@ class CheckDistTag(GenericCheckBase):
         found = in_list('%{?dist}', rel_tags)
         if len(rel_tags) > 1:
             self.set_passed(found, 'Multiple Release: tags found')
-        elif len(rel_tags) == 0:
+        elif not rel_tags:
             self.set_passed(found, 'No Release: tags found')
         else:
             self.set_passed(found)
@@ -474,7 +420,8 @@ class CheckDirectoryRequire(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Guidelines'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_file_and_directory_ownership'
         self.text = 'Package requires other packages for directories it uses.'
         self.automatic = True
         self.type = 'MUST'
@@ -512,12 +459,11 @@ class CheckDocRuntime(GenericCheckBase):
     MUST: If a package includes something as %doc, it must not affect
     the runtime of the application.  To summarize: If it is in %doc,
     the program must run properly if it is not present.
-    http://fedoraproject.org/wiki/Packaging/Guidelines#PackageDocumentation
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#PackageDocumentation'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_documentation'
         self.text = 'Package uses nothing in %doc for runtime.'
         self.automatic = False
         self.type = 'MUST'
@@ -535,8 +481,8 @@ class CheckExcludeArch(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Architecture_Build_Failures'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_architecture_build_failures'
         self.text = 'Package is not known to require ExcludeArch.'
         self.automatic = False
         self.type = 'MUST'
@@ -550,8 +496,8 @@ class CheckFileDuplicates(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#DuplicateFiles'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_duplicate_files'
         self.text = 'Package does not contain duplicates in %files.'
         self.automatic = True
         self.type = 'MUST'
@@ -580,8 +526,8 @@ class CheckFilePermissions(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#FilePermissions'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_file_permissions'
         self.text = 'Permissions on files are set properly.'
         self.automatic = True
         self.type = 'MUST'
@@ -605,7 +551,7 @@ class CheckGuidelines(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:Guidelines'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/'
         self.text = 'Package complies to the Packaging Guidelines'
         self.automatic = False
         self.type = 'MUST'
@@ -620,8 +566,8 @@ class CheckLargeDocs(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#PackageDocumentation'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_documentation'
         self.text = 'Large documentation files are in a -doc' \
                     ' subpackage, if required.'
         self.automatic = False
@@ -639,8 +585,9 @@ class CheckLicenseField(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/' \
-                   'LicensingGuidelines#ValidLicenseShortNames'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/LicensingGuidelines/' \
+                   '#_valid_license_short_names'
         self.text = 'License field in the package spec file' \
                     ' matches the actual license.'
         self.automatic = True
@@ -650,7 +597,7 @@ class CheckLicenseField(GenericCheckBase):
     def _write_license(files_by_license, filename):
         ''' Dump files_by_license to filename. '''
         with open(filename, 'w') as f:
-            for license_ in sorted(files_by_license.iterkeys()):
+            for license_ in sorted(files_by_license.keys()):
                 f.write('\n' + license_ + '\n')
                 f.write('-' * len(license_) + '\n')
                 for path in sorted(files_by_license[license_]):
@@ -664,7 +611,7 @@ class CheckLicenseField(GenericCheckBase):
         tarballs if first option fails '''
         s = Mock.get_builddir('BUILD') + '/*'
         globs = glob(s)
-        if globs and len(globs) > 0:
+        if globs:
             msg = 'Checking patched sources after %prep for licenses.'
             source_dir = globs[0]
         else:
@@ -682,9 +629,9 @@ class CheckLicenseField(GenericCheckBase):
                 'GENERATED' not in _license
 
         files_by_license = {}
-        raw_file = StringIO(raw_text)
+        raw_file = BytesIO(raw_text.encode('utf-8'))
         while True:
-            line = raw_file.readline()
+            line = raw_file.readline().decode('utf-8')
             if not line:
                 break
             try:
@@ -695,7 +642,7 @@ class CheckLicenseField(GenericCheckBase):
             license_ = license_.strip()
             if not license_is_valid(license_):
                 license_ = self.unknown_license
-            if license_ not in files_by_license.iterkeys():
+            if license_ not in files_by_license.keys():
                 files_by_license[license_] = []
             files_by_license[license_].append(file_)
         return files_by_license
@@ -703,36 +650,36 @@ class CheckLicenseField(GenericCheckBase):
     def run(self):
         try:
             source_dir, msg = self._get_source_dir()
-            self.log.debug("Scanning sources in " + source_dir)
+            self.log.debug("Scanning sources in %s", source_dir)
             if os.path.exists(source_dir):
                 cmd = 'licensecheck -r ' + source_dir
                 try:
-                    out = check_output(cmd, shell=True)
+                    out = check_output(cmd, shell=True, universal_newlines=True)
                 except (OSError, CalledProcessError) as err:
                     self.set_passed(self.PENDING,
                                     "Cannot run licensecheck: " + str(err))
                     return
-                self.log.debug("Got license reply, length: %d" % len(out))
+                self.log.debug("Got license reply, length: %d", len(out))
                 files_by_license = self._parse_licenses(out)
                 filename = os.path.join(ReviewDirs.root,
                                         'licensecheck.txt')
                 self._write_license(files_by_license, filename)
             else:
-                self.log.error('Source directory %s does not exist!' %
+                self.log.error('Source directory %s does not exist!',
                                source_dir)
             if not files_by_license:
                 msg += ' No licenses found.'
                 msg += ' Please check the source files for licenses manually.'
             else:
                 msg += ' Licenses found: "' \
-                       + '", "'.join(files_by_license.iterkeys()) + '".'
+                       + '", "'.join(files_by_license.keys()) + '".'
                 if self.unknown_license in files_by_license:
                     msg += ' %d files have unknown license.' % \
                                 len(files_by_license[self.unknown_license])
                 msg += ' Detailed output of licensecheck in ' + filename
             self.set_passed(self.PENDING, msg)
         except OSError as e:
-            self.log.error('OSError: %s' % str(e))
+            self.log.error('OSError: %s', str(e))
             msg = ' Programmer error: ' + e.strerror
             self.set_passed(self.PENDING, msg)
 
@@ -744,9 +691,9 @@ class CheckLicensInDoc(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/LicensingGuidelines#License_Text'
-        if not (self.flags['EPEL5'] or self.flags['EPEL6']):
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/LicensingGuidelines/#_license_text'
+        if not self.flags['EPEL6']:
             self._license_flag = 'L'
             self._license_macro = '%license'
         else:
@@ -763,7 +710,7 @@ class CheckLicensInDoc(GenericCheckBase):
 
     def run(self):
         """ Check if there is a license file and if it is present in the
-        %license section (%doc for EPEL5 and EPEL6).
+        %license section (%doc for  EPEL6).
         """
         # pylint: disable=invalid-name
 
@@ -773,9 +720,8 @@ class CheckLicensInDoc(GenericCheckBase):
                               'COPYRIGHT', 'copyright']:
             pattern = '*' + potentialfile + '*'
             licenses.extend(self.rpms.find_all(pattern))
-        licenses = filter(lambda l: not self.rpms.find(l + '/*'),
-                          licenses)
-        licenses = map(lambda f: f.split('/')[-1], licenses)
+        licenses = [l.split('/')[-1] for l in licenses
+                    if not self.rpms.find(l + '/*')]
         if licenses == []:
             self.set_passed(self.PENDING)
             return
@@ -785,32 +731,31 @@ class CheckLicensInDoc(GenericCheckBase):
         for pkg in self.spec.packages:
             nvr = self.spec.get_package_nvr(pkg)
             rpm_path = Mock.get_package_rpm_path(nvr)
-            cmd = 'rpm -qp%s %s' % (self._license_flag, rpm_path)
-            doclist = check_output(cmd.split())
+            cmd = 'rpm -qp{} {}'.format(self._license_flag, rpm_path)
+            doclist = check_output(cmd.split(), universal_newlines=True)
             flagged_files.extend(doclist.split('\n'))
-        flagged_files = map(lambda f: f.split('/')[-1], flagged_files)
+        flagged_files = [f.split('/')[-1] for f in flagged_files]
 
         if self._license_flag == 'L':
             for pkg in self.spec.packages:
                 nvr = self.spec.get_package_nvr(pkg)
                 rpm_path = Mock.get_package_rpm_path(nvr)
                 cmd = 'rpm -qpL %s' % rpm_path
-                qpL_list = check_output(cmd.split())
+                qpL_list = check_output(cmd.split(), universal_newlines=True)
                 qpL_files.extend(qpL_list.split('\n'))
-            qpL_files = map(lambda f: f.split('/')[-1], qpL_files)
+            qpL_files = [f.split('/')[-1] for f in qpL_files]
 
         for _license in licenses:
             if self._license_flag == 'L' and _license not in qpL_files:
-                self.log.debug("Found " + _license + " not marked as %license")
+                self.log.debug("Found %s not marked as %%license", _license)
                 self.set_passed(
                     self.FAIL,
                     "License file %s is not marked as %%license" % _license)
                 return
             if _license not in flagged_files:
-                self.log.debug("Cannot find " + _license +
-                               " in doclist")
+                self.log.debug("Cannot find %s in doclist", _license)
                 self.set_passed(self.FAIL,
-                                "Cannot find %s in rpm(s)" % _license)
+                                "Cannot find %s in rpm(s)", _license)
                 return
         self.set_passed(self.PASS)
 
@@ -822,8 +767,9 @@ class CheckLicenseInSubpackages(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/LicensingGuidelines#Subpackage_Licensing'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/LicensingGuidelines' \
+                   '/#subpackage-licensing'
         self.text = 'License file installed when any subpackage' \
                     ' combination is installed.'
         self.automatic = False
@@ -842,8 +788,8 @@ class CheckLocale(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Handling_Locale_Files'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_handling_locale_files'
         self.text = 'The spec file handles locales properly.'
         self.automatic = False
         self.type = 'MUST'
@@ -857,8 +803,8 @@ class CheckMacros(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/' \
-                   'wiki/Packaging/Guidelines#macros'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_macros'
         self.text = 'Package consistently uses macros' \
                     ' (instead of hard-coded directory names).'
         self.automatic = False
@@ -870,8 +816,8 @@ class CheckBuildrootMacros(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/' \
-                   'wiki/Packaging/Guidelines#macros'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_macros'
         self.text = 'Package uses either  %{buildroot} or $RPM_BUILD_ROOT'
         self.automatic = True
         self.type = 'MUST'
@@ -891,8 +837,9 @@ class CheckMakeinstall(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#Why_the_.25makeinstall_macro_should_not_be_used'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/' \
+                   '#_why_the_makeinstall_macro_should_not_be_used'
         self.text = "Package use %makeinstall only when make install" \
                     " DESTDIR=... doesn't work."
         self.automatic = True
@@ -914,15 +861,16 @@ class CheckMultipleLicenses(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/LicensingGuidelines#Multiple_Licensing_Scenarios'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/LicensingGuidelines' \
+                   '/#_multiple_licensing_scenarios'
         self.text = 'If the package is under multiple licenses, the licensing'\
                     ' breakdown must be documented in the spec.'
         self.automatic = False
         self.type = 'MUST'
 
     def is_applicable(self):
-        license_ = self.spec.expand_tag('License').lower().split()
+        license_ = self.spec.expand_tag('License').decode('utf-8').lower().split()
         return 'and' in license_ or 'or' in license_
 
 
@@ -933,7 +881,8 @@ class CheckNameCharset(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/NamingGuidelines'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/Naming/'
         self.text = 'Package is named using only allowed ASCII characters.'
         self.automatic = True
         self.type = 'MUST'
@@ -952,7 +901,7 @@ class CheckNameCharset(GenericCheckBase):
         if passed:
             self.set_passed(passed)
         else:
-            self.set_passed(passed, '%s\n%s' % (self.spec.name, output))
+            self.set_passed(passed, '{}\n{}'.format(self.spec.name, output))
 
 
 class CheckNaming(GenericCheckBase):
@@ -962,7 +911,8 @@ class CheckNaming(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/NamingGuidelines'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/Naming/'
         self.text = 'Package is named according to the Package Naming' \
                     ' Guidelines.'
         self.automatic = False
@@ -974,8 +924,8 @@ class CheckNoConfigInUsr(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Configuration_files'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_configuration_files'
         self.text = 'No %config files under /usr.'
         self.automatic = False
         self.type = 'MUST'
@@ -1009,8 +959,8 @@ class CheckNoConflicts(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/' \
-                   'wiki/Packaging/Guidelines#Conflicts'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_conflicts'
         self.text = 'Package does not generate any conflict.'
         self.automatic = True
         self.type = 'MUST'
@@ -1028,8 +978,8 @@ class CheckObeysFHS(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Filesystem_Layout'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_filesystem_layout'
         self.text = 'Package obeys FHS, except libexecdir and /usr/target.'
         self.automatic = False
         self.type = 'MUST'
@@ -1040,8 +990,9 @@ class CheckObsoletesForRename(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Guidelines' \
-                   'Renaming.2FReplacing_Existing_Packages'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines' \
+                   '/#renaming-or-replacing-existing-packages'
         self.text = 'If the package is a rename of another package, proper' \
                     ' Obsoletes and Provides are present.'
         self.automatic = False
@@ -1059,8 +1010,8 @@ class CheckOwnDirs(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#FileAndDirectoryOwnership'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_file_and_directory_ownership'
         self.text = 'Package must own all directories that it creates.'
         self.automatic = True
         self.type = 'MUST'
@@ -1080,9 +1031,8 @@ class CheckOwnDirs(GenericCheckBase):
             skipping any version requirements.
             '''
             pkgs = []
-            requires = [re.split('[<=>]+', r)[0] for r in requires_arg]
-            requires_to_process = list(requires)
-            for r in requires:
+            requires_to_process = list(requires_arg)
+            for r in requires_arg:
                 if r.startswith('rpmlib'):
                     requires_to_process.remove(r)
                     continue
@@ -1124,8 +1074,8 @@ class CheckOwnDirs(GenericCheckBase):
         if bad_dirs:
             bad_dirs = list(set(bad_dirs))
             self.set_passed(self.PENDING,
-                            "Directories without known owners: "
-                            + ', '.join(bad_dirs))
+                            "Directories without known owners: " +
+                            ', '.join(bad_dirs))
         else:
             self.set_passed(self.PASS)
 
@@ -1147,8 +1097,8 @@ class CheckOwnOther(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#FileAndDirectoryOwnership'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_file_and_directory_ownership'
         self.text = 'Package does not own files or directories' \
                     ' owned by other packages.'
         self.automatic = True
@@ -1161,7 +1111,7 @@ class CheckOwnOther(GenericCheckBase):
             items = []
             for d in owners_by_dir:
                 owners = ', '.join(owners_by_dir[d])
-                items.append("{0}({1})".format(d, owners))
+                items.append("{}({})".format(d, owners))
             return "Dirs in package are owned also by: " + \
                 ', '.join(items)
 
@@ -1170,7 +1120,7 @@ class CheckOwnOther(GenericCheckBase):
             if path.endswith('.src.rpm'):
                 return True
             pkg = path.rsplit('-', 2)[0]
-            return pkg.endswith('-debuginfo')
+            return pkg.endswith('-debuginfo') or pkg.endswith('-debugsource')
 
         bad_owners_by_dir = {}
         rpm_files = glob(os.path.join(Mock.resultdir, '*.rpm'))
@@ -1180,6 +1130,8 @@ class CheckOwnOther(GenericCheckBase):
             my_dirs = []
             allowed = set(self.spec.packages)
             for rpm_dir in rpm_dirs:
+                if '/usr/lib/.build-id' in rpm_dir:
+                    continue
                 if [d for d in my_dirs if rpm_dir.startswith(d)]:
                     continue
                 owners = set(deps.list_owners(rpm_dir))
@@ -1202,8 +1154,8 @@ class CheckRelocatable(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#RelocatablePackages'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_relocatable_packages'
         self.text = 'Package is not relocatable.'
         self.automatic = False
         self.type = 'MUST'
@@ -1215,41 +1167,14 @@ class CheckRelocatable(GenericCheckBase):
             self.set_passed(self.PASS)
 
 
-class CheckReqPkgConfig(GenericCheckBase):
-    '''
-    rpm in EPEL5 and below does not automatically create dependencies
-    for pkgconfig files.  Packages containing pkgconfig(.pc) files
-    must Requires: pkgconfig (for directory ownership and usability).
-    '''
-    def __init__(self, base):
-        GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'EPEL/GuidelinesAndPolicies#EL5'
-        self.text = 'EPEL5: Package requires pkgconfig, if .pc files' \
-                    ' are present.'
-        self.automatic = True
-        self.type = 'MUST'
-
-    def run(self):
-        if not self.rpms.find('*.pc') or not self.flags['EPEL5']:
-            self.set_passed(self.NA)
-            return
-        result = self.FAIL
-        for line in self.spec.get_requires():
-            if 'pkgconfig' in line:
-                result = self.PASS
-                break
-        self.set_passed(result)
-
-
 class CheckRequires(GenericCheckBase):
     '''
-    http://fedoraproject.org/wiki/Packaging/Guidelines#Requires
+    https://docs.fedoraproject.org/en-US/packaging-guidelines/#_explicit_requires
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Requires'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_explicit_requires'
         self.text = 'Requires correct, justified where necessary.'
         self.automatic = False
         self.type = 'MUST'
@@ -1265,7 +1190,8 @@ class CheckSourceMD5(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/SourceURL'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/SourceURL/'
         self.text = 'Sources used to build the package match the' \
                     ' upstream source, as provided in the spec URL.'
         self.automatic = True
@@ -1282,17 +1208,17 @@ class CheckSourceMD5(GenericCheckBase):
             local = self.srpm.extract(s.filename)
             if not local:
                 self.log.warn(
-                    "Cannot extract local source: " + s.filename)
+                    "Cannot extract local source: %s", s.filename)
                 return(False, None)
-            cmd = '/usr/bin/diff -U2 -r %s %s' % (upstream, local)
-            self.log.debug(' Diff cmd: ' + cmd)
+            cmd = '/usr/bin/diff -U2 -r {} {}'.format(upstream, local)
+            self.log.debug(' Diff cmd: %s', cmd)
             try:
-                p = Popen(cmd.split(), stdout=PIPE, stderr=PIPE)
+                p = Popen(cmd.split(), stdout=PIPE, stderr=PIPE, universal_newlines=True)
                 output = p.communicate()[0]
             except OSError:
                 self.log.error("Cannot run diff", exc_info=True)
                 return (False, None)
-            if output and len(output) > 0:
+            if output:
                 return (False, output)
         return (True, None)
 
@@ -1302,8 +1228,8 @@ class CheckSourceMD5(GenericCheckBase):
         all_sources_passed = True
         for source in sources:
             if source.local:
-                self.log.debug('Skipping md5-test for '
-                               + source.filename)
+                self.log.debug('Skipping md5-test for %s',
+                               source.filename)
                 continue
             if source.local_src:
                 text += "Using local file " + source.local_src + \
@@ -1311,9 +1237,9 @@ class CheckSourceMD5(GenericCheckBase):
             local = self.srpm.check_source_checksum(source.filename)
             upstream = source.check_source_checksum()
             text += source.url + ' :\n'
-            text += '  CHECKSUM({0}) this package     : {1}\n'.\
+            text += '  CHECKSUM({}) this package     : {}\n'.\
                     format(Settings.checksum.upper(), local)
-            text += '  CHECKSUM({0}) upstream package : {1}\n'.\
+            text += '  CHECKSUM({}) upstream package : {}\n'.\
                     format(Settings.checksum.upper(), upstream)
             if local != upstream:
                 all_sources_passed = False
@@ -1347,7 +1273,7 @@ class CheckSourceMD5(GenericCheckBase):
                     text += 'diff -r also reports differences\n'
                     msg = 'Upstream MD5sum check error, diff is in ' + p
         except AttributeError as e:
-            self.log.debug("CheckSourceMD5(): Attribute error " + str(e),
+            self.log.debug("CheckSourceMD5(): Attribute error %s", str(e),
                            exc_info=True)
             msg = 'Internal Error!'
             passed = False
@@ -1366,8 +1292,8 @@ class CheckSpecLegibility(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Spec_Legibility'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_spec_legibility'
         self.text = 'Spec file is legible and written in American English.'
         self.automatic = False
         self.type = 'MUST'
@@ -1380,8 +1306,8 @@ class CheckSpecName(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/NamingGuidelines#Spec_file_name'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_spec_file_naming'
         self.text = 'Spec file name must match the spec package' \
                     ' %{name}, in the format %{name}.spec.'
         self.automatic = True
@@ -1400,8 +1326,8 @@ class CheckStaticLibs(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#StaticLibraries'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#packaging-static-libraries'
         self.text = 'Static libraries in -static or -devel subpackage, ' \
                      'providing  -devel if present.'
         self.automatic = False
@@ -1442,7 +1368,7 @@ class CheckSystemdScripts(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Guidelines'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/'
         self.text = 'Package contains  systemd file(s) if in need.'
         self.automatic = True
         self.type = 'MUST'
@@ -1460,8 +1386,8 @@ class CheckUTF8Filenames(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#FilenameEncoding'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_non_ascii_filenames'
         self.text = 'File names are valid UTF-8.'
         self.automatic = True
         self.type = 'MUST'
@@ -1488,8 +1414,8 @@ class CheckUsefulDebuginfo(GenericCheckBase):
     '''
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Debuginfo_packages'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_debuginfo_packages'
         self.text = 'Useful -debuginfo package or justification' \
                     ' otherwise.'
         self.automatic = False
@@ -1507,38 +1433,61 @@ class CheckNoNameConflict(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = "https://fedoraproject.org/wiki/Packaging/" \
-                   "NamingGuidelines#Conflicting_Package_Names"
+        self.url = "https://docs.fedoraproject.org/en-US" \
+                   "/packaging-guidelines/Naming/#_conflicting_package_names"
         self.text = 'Package does not use a name that already exists.'
         self.automatic = True
         self.type = 'MUST'
 
     def run(self):
-        import pkgdb2client
+        import json
         import pycurl
+        from six.moves.urllib.parse import urlencode
+
         name = self.spec.name
 
         def already_exist(name):
             ''' Check if a package name is already in Fedora '''
-            p = pkgdb2client.PkgDB()
+            buf = BytesIO()
+            params = {'pattern': name, 'short': '1', 'fork': '0'}
+            url = 'https://src.fedoraproject.org/api/0/projects'
+            headers = ['Content-Type: application/json',
+                       'Accept: application/json']
+
+            curl = pycurl.Curl()
+            curl.setopt(pycurl.URL, url + '?' + urlencode(params))
+            curl.setopt(pycurl.HTTPHEADER, headers)
+            curl.setopt(pycurl.WRITEFUNCTION, buf.write)
             try:
-                p.get_package(name)
-                return True
-            except pkgdb2client.PkgDBException:
-                return False
+                curl.perform()
+            finally:
+                curl.close()
+
+            try:
+                j = json.loads(buf.getvalue())
+                if j['total_projects'] <= 0:
+                    return None
+
+                return [str(x['fullname']) for x in j['projects']]
+            except (ValueError, KeyError):
+                return None
 
         try:
-            if already_exist(name.lower()) or already_exist(name):
+            fullnames = already_exist(name.lower())
+            if fullnames is None:
+                fullnames = already_exist(name)
+            if fullnames is not None:
+                urls = ['https://src.fedoraproject.org/' + x
+                        for x in fullnames]
                 self.set_passed(
                     self.FAIL,
-                    'A package with this name already exists.  Please check'
-                    ' https://admin.fedoraproject.org/pkgdb/package/'
-                    + name)
+                    'A package with this name already exists.  Please check ' +
+                    ', '.join(urls))
             else:
                 self.set_passed(self.PASS)
         except pycurl.error:
             self.set_passed(self.PENDING,
-                            "Couldn't connect to PackageDB, check manually")
+                            "Couldn't connect to Pagure, check manually")
 
 
 class CheckSourcedirMacroUse(GenericCheckBase):
@@ -1546,8 +1495,8 @@ class CheckSourcedirMacroUse(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:Guidelines' \
-                   '#Improper_use_of_.25_sourcedir'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_improper_use_of_sourcedir'
         self.text = 'Only use %_sourcedir in very specific situations.'
         self.automatic = True
         self.type = 'MUST'
@@ -1567,8 +1516,8 @@ class CheckUpdateIconCache(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#Icon_Cache'
+        self.url = 'https://fedoraproject.org/wiki/EPEL' \
+                   ':Packaging#Icon_Cache'
         self.text = 'gtk-update-icon-cache is invoked in %postun' \
                     ' and %posttrans if package contains icons.'
         self.automatic = True
@@ -1581,14 +1530,26 @@ class CheckUpdateIconCache(GenericCheckBase):
             if self.rpms.find('/usr/share/icons/*', pkg):
                 using.append(pkg)
                 rpm_pkg = self.rpms.get(pkg)
-                if not in_list('gtk-update-icon-cache',
+                if self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('gtk-update-icon-cache',
+                                   [rpm_pkg.postun, rpm_pkg.posttrans]):
+                        failed = True
+                else:
+                    if in_list('gtk-update-icon-cache',
                                [rpm_pkg.postun, rpm_pkg.posttrans]):
-                    failed = True
+                        failed = True
         if not using:
             self.set_passed(self.NA)
             return
         text = "icons in " + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        if self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = ''
+            self.text = 'gtk-update-icon-cache must not be invoked' \
+                        ' in %post and %posttrans for Fedora 26 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
 
 
 class CheckUpdateDesktopDatabase(GenericCheckBase):
@@ -1596,11 +1557,12 @@ class CheckUpdateDesktopDatabase(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#desktop-database'
+        self.url = 'https://fedoraproject.org/wiki/EPEL' \
+                   ':Packaging#desktop-database'
         self.text = 'update-desktop-database is invoked in %post and' \
                     ' %postun if package contains desktop file(s)' \
                     ' with a MimeType: entry.'
+
         self.automatic = True
         self.needs.append('generic-large-docs')   # Needed to unpack rpms
         self.type = 'MUST'
@@ -1617,7 +1579,7 @@ class CheckUpdateDesktopDatabase(GenericCheckBase):
             if os.path.isdir(path):
                 return False
             elif not os.path.exists(path):
-                self.log.warning("Can't access desktop file: " + path)
+                self.log.warning("Can't access desktop file: %s", path)
                 return False
             with open(path) as f:
                 for line in f.readlines():
@@ -1633,14 +1595,27 @@ class CheckUpdateDesktopDatabase(GenericCheckBase):
             if dt_files:
                 using.append(pkg)
                 rpm_pkg = self.rpms.get(pkg)
-                if not in_list('update-desktop-database',
+                if self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('update-desktop-database',
+                                   [rpm_pkg.post, rpm_pkg.postun]):
+                        failed = True
+                else:
+                    if in_list('update-desktop-database',
                                [rpm_pkg.post, rpm_pkg.postun]):
-                    failed = True
+                        failed = True
         if not using:
             self.set_passed(self.NA)
             return
         text = "desktop file(s) with MimeType entry in " + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        if self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = 'https://fedoraproject.org/w/index.php?title=' \
+                       'Packaging:Scriptlets&oldid=494555#desktop-database'
+            self.text = 'update-desktop-database must not be invoked' \
+                        ' in %post and %postun for Fedora 24 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
 
 
 class CheckGioQueryModules(GenericCheckBase):
@@ -1648,8 +1623,7 @@ class CheckGioQueryModules(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#GIO_modules'
+        self.url = 'https://fedoraproject.org/wiki/EPEL:Packaging#GIO_modules'
         self.text = 'gio-querymodules is invoked in %postun and %post' \
                     ' if package has /lib/gio/modules/* files'
 
@@ -1665,14 +1639,27 @@ class CheckGioQueryModules(GenericCheckBase):
             if self.rpms.find(gio_pattern, pkg):
                 using.append(pkg)
                 rpmpkg = self.rpms.get(pkg)
-                if not in_list('gio-querymodules',
+                if self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('gio-querymodules',
+                                   [rpmpkg.post, rpmpkg.postun]):
+                        failed = True
+                else:
+                    if in_list('gio-querymodules',
                                [rpmpkg.post, rpmpkg.postun]):
-                    failed = True
+                        failed = True
         if not using:
             self.set_passed(self.NA)
             return
         text = "gio module file(s) in " + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        if self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = 'https://fedoraproject.org/w/index.php?title=' \
+                       'Packaging:Scriptlets&oldid=494555#GIO_modules'
+            self.text = 'gio-querymodules must not be invoked in %postun' \
+                        ' and %post ifor Fedora 24 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
 
 
 class CheckGtkQueryModules(GenericCheckBase):
@@ -1680,9 +1667,10 @@ class CheckGtkQueryModules(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#GTK.2B_modules'
+        self.url = 'https://fedoraproject.org/wiki/EPEL' \
+                   ':Packaging#GTK.2B_modules'
         self.text = 'gtk-query-immodules is invoked when required'
+
         self.automatic = True
         self.type = 'MUST'
 
@@ -1695,14 +1683,28 @@ class CheckGtkQueryModules(GenericCheckBase):
             if self.rpms.find(pattern, pkg):
                 using.append(pkg)
                 rpmpkg = self.rpms.get(pkg)
-                if not in_list('gtk-query-immodules',
+                if self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('gtk-query-immodules',
+                                   [rpmpkg.postun, rpmpkg.posttrans]):
+                        failed = True
+                else:
+                    if in_list('gtk-query-immodules',
                                [rpmpkg.postun, rpmpkg.posttrans]):
-                    failed = True
+                        failed = True
+
         if not using:
             self.set_passed(self.NA)
             return
         text = "Gtk module file(s) in " + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        if self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = 'https://fedoraproject.org/w/index.php?title=' \
+                       'Packaging:Scriptlets&oldid=494555#GTK.2B_modules'
+            self.text = 'gtk-query-immodules must not be invoked for' \
+                        ' Fedora 24 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
 
 
 class CheckGlibCompileSchemas(GenericCheckBase):
@@ -1710,10 +1712,11 @@ class CheckGlibCompileSchemas(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#GSettings_Schema'
+        self.url = 'https://fedoraproject.org/wiki/EPEL' \
+                   ':Packaging#GSettings_Schema'
         self.text = 'glib-compile-schemas is run in %postun and' \
                     ' %posttrans if package has *.gschema.xml files. '
+
         self.automatic = True
         self.type = 'MUST'
 
@@ -1724,14 +1727,28 @@ class CheckGlibCompileSchemas(GenericCheckBase):
             if self.rpms.find('*.gschema.xml', pkg):
                 using.append(pkg)
                 rpm_pkg = self.rpms.get(pkg)
-                if not in_list('glib-compile-schemas',
+                if self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('glib-compile-schemas',
+                                   [rpm_pkg.postun, rpm_pkg.posttrans]):
+                        failed = True
+                else:
+                    if in_list('glib-compile-schemas',
                                [rpm_pkg.postun, rpm_pkg.posttrans]):
-                    failed = True
+                        failed = True
+
         if not using:
             self.set_passed(self.NA)
             return
         text = 'gschema file(s) in ' + ', '.join(using)
-        self.set_passed(self.FAIL if failed else self.PENDING, text)
+        if self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = 'https://fedoraproject.org/w/index.php?title=' \
+                       'Packaging:Scriptlets&oldid=494555#GSettings_Schema'
+            self.text = 'glib-compile-schemas must not be run in %postun and' \
+                        ' %posttrans for Fedora 24 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
 
 
 class CheckGconfSchemaInstall(GenericCheckBase):
@@ -1739,8 +1756,8 @@ class CheckGconfSchemaInstall(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#GConf'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/Scriptlets/#_gconf'
         self.text = 'GConf schemas are properly installed'
         self.automatic = True
         self.type = 'MUST'
@@ -1767,8 +1784,8 @@ class CheckInfoInstall(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   ':ScriptletSnippets#Texinfo'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/Scriptlets/#_texinfo'
         self.text = 'Texinfo files are installed using install-info' \
                     ' in %post and %preun if package has .info files.'
         self.automatic = True
@@ -1789,6 +1806,173 @@ class CheckInfoInstall(GenericCheckBase):
             return
         text = 'Texinfo .info file(s) in ' + ', '.join(using)
         self.set_passed(self.FAIL if failed else self.PENDING, text)
+
+
+class CheckGdkPixbufLoaders(GenericCheckBase):
+    ''' Check that gdk-pixbuf-query-loaders is run if required. '''
+
+    def __init__(self, base):
+        GenericCheckBase.__init__(self, base)
+        self.url = 'https://fedoraproject.org/wiki/EPEL' \
+                   ':Packaging#gdk-pixbuf_loaders'
+        self.text = 'gdk-pixbuf-query-loaders is invoked in %post and' \
+                    ' %postun to update gdk-pixbuf'
+
+        self.automatic = True
+        self.type = 'MUST'
+
+    def run(self):
+        using = []
+        failed = False
+        libdir = Mock.get_macro('%_libdir', self.spec, self.flags)
+        pattern = os.path.join(libdir, 'gdk-pixbuf-2.0/2.10.0/loaders/', '*')
+        for pkg in self.spec.packages:
+            if self.rpms.find(pattern, pkg):
+                using.append(pkg)
+                rpmpkg = self.rpms.get(pkg)
+                if self.flags['EPEL6'] \
+                    or self.flags['EPEL7']:
+                    if not in_list('gdk-pixbuf-query-loaders',
+                                   [rpmpkg.postun, rpmpkg.post]):
+                        failed = True
+                else:
+                    if in_list('gdk-pixbuf-query-loaders',
+                               [rpmpkg.postun, rpmpkg.post]):
+                        failed = True
+
+        if not using:
+            self.set_passed(self.NA)
+            return
+        text = "gdk-pixbux module file(s) in " + ', '.join(using)
+        if self.flags['EPEL6'] or self.flags['EPEL7']:
+            self.set_passed(self.FAIL if failed else self.PENDING, text)
+        else:
+            self.url = 'https://fedoraproject.org/w/index.php?title=' \
+                       'Packaging:Scriptlets&oldid=494555#gdk-pixbuf_loaders'
+            self.text = 'gdk-pixbuf-query-loaders must not be invoked for' \
+                        ' Fedora 24 and later.'
+            self.set_passed(self.FAIL if failed else self.NA, text)
+
+
+class CheckSystemdUnitdirScriplets(GenericCheckBase):
+    ''' Check that Systemd unitdir scriplets are run if required. '''
+
+    def __init__(self, base):
+        GenericCheckBase.__init__(self, base)
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/Scriptlets/#_scriptlets'
+        self.text = 'systemd_post is invoked in %post, systemd_preun in' \
+                    ' %preun, and systemd_postun in %postun for Systemd' \
+                    ' service files.'
+        self.automatic = True
+        self.type = 'MUST'
+
+    def run(self):
+        using = []
+        failed = False
+        systemd_post_re = re.compile(re.escape(rpm.expandMacro('%systemd_post .*.service')).replace(r'\.\*', '.*')[2:-4], re.M)
+        systemd_preun_re = re.compile(re.escape(rpm.expandMacro('%systemd_preun .*.service')).replace(r'\.\*', '.*')[2:-4], re.M)
+        for pkg in self.spec.packages:
+            if self.rpms.find('/usr/lib/systemd/system/*', pkg):
+                using.append(pkg)
+                rpmpkg = self.rpms.get(pkg)
+                if not systemd_post_re.search(str(rpmpkg.post)) \
+                    or not systemd_preun_re.search(str(rpmpkg.preun)):
+                    failed = True
+
+        if not using:
+            self.set_passed(self.NA)
+            return
+        text = "Systemd service file(s) in " + ', '.join(using)
+        self.set_passed(self.FAIL if failed else self.PASS, text)
+
+
+class CheckSystemdUserunitdirScriplets(GenericCheckBase):
+    ''' Check that Systemd userunitdir scriplets are run if required. '''
+
+    def __init__(self, base):
+        GenericCheckBase.__init__(self, base)
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/Scriptlets/#_user_units'
+        self.text = 'systemd_user_post is invoked in %post and' \
+                    ' systemd_user_preun in %preun for Systemd' \
+                    ' user units service files.'
+        self.automatic = True
+        self.type = 'MUST'
+
+    def run(self):
+        using = []
+        failed = False
+        systemd_user_post_re = re.compile(re.escape(rpm.expandMacro('%systemd_user_post .*.service')).replace(r'\.\*', '.*')[2:], re.M)
+        systemd_user_preun_re = re.compile(re.escape(rpm.expandMacro('%systemd_user_preun .*.service')).replace(r'\.\*', '.*')[2:], re.M)
+        for pkg in self.spec.packages:
+            if self.rpms.find('/usr/lib/systemd/user/*', pkg):
+                using.append(pkg)
+                rpmpkg = self.rpms.get(pkg)
+                if not systemd_user_post_re.search(str(rpmpkg.post)) \
+                    or not systemd_user_preun_re.search(str(rpmpkg.preun)):
+                    failed = True
+
+        if not using:
+            self.set_passed(self.NA)
+            return
+        text = "Systemd user unit service file(s) in " + ', '.join(using)
+        self.set_passed(self.FAIL if failed else self.PASS, text)
+
+
+class CheckIfDepsDeprecated(GenericCheckBase):
+    '''
+    MUST: Check if package does not depend on deprecated() packages
+    '''
+
+    def __init__(self, base):
+        GenericCheckBase.__init__(self, base)
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/deprecating-packages/'
+        self.text = 'Package must not depend on deprecated() packages.'
+        self.automatic = True
+        self.type = 'MUST'
+
+    def run_on_applicable(self):
+
+        # pylint: disable=R0912
+        def resolve(requires_arg):
+            '''
+            Resolve list of symbols to packages in srpm or by repoquery
+            '''
+            pkgs = []
+            requires_to_process = list(requires_arg)
+            for r in requires_arg:
+                if r.startswith('rpmlib'):
+                    requires_to_process.remove(r)
+                    continue
+                if "python(abi)" in r:
+                    requires_to_process.remove(r)
+                    continue
+                for pkg in self.spec.packages:
+                    if r in self.rpms.get(pkg).provides:
+                        requires_to_process.remove(r)
+                        break
+            if requires_to_process:
+                pkgs.extend(deps.resolve(requires_to_process))
+            return set(pkgs)
+
+        pkg_deps = set()
+        pkg_list = set()
+        for pkg in self.spec.packages:
+            pkg_list |= set(self.rpms.get(pkg).requires)
+        pkg_list |= set(self.spec.build_requires)
+
+        pkg_deps |= resolve(pkg_list)
+
+        for pkg in pkg_deps:
+            provides = deps.list_provides(pkg)
+            if any('deprecated()' in p for p in provides):
+                self.set_passed(self.FAIL, pkg + ' is deprecated, you must '
+                                'not depend on it.')
+                return
+
+        self.set_passed(self.PASS)
 
 
 #

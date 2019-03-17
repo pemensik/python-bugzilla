@@ -24,13 +24,13 @@ import tempfile
 
 from abc import ABCMeta, abstractmethod
 from glob import glob
-from urlparse import urlparse
+from six.moves.urllib.parse import urlparse
 
-from helpers_mixin import HelpersMixin
-from review_error import ReviewError
-from settings import Settings
-from srpm_file import SRPMFile
-from review_dirs import ReviewDirs
+from .helpers_mixin import HelpersMixin
+from .review_error import ReviewError
+from .settings import Settings
+from .srpm_file import SRPMFile
+from .review_dirs import ReviewDirs
 
 
 class AbstractBug(HelpersMixin):
@@ -107,7 +107,7 @@ class AbstractBug(HelpersMixin):
             self.dir = ReviewDirs.srpm
 
         if has_srpm() and Settings.cache:
-            self.log.debug("Using cached source: " + self.srpm_file)
+            self.log.debug("Using cached source: %s", self.srpm_file)
             return
         srpm_name = os.path.basename(self.srpm_url)
         self.srpm_file = os.path.join(self.dir, srpm_name)
@@ -118,6 +118,7 @@ class AbstractBug(HelpersMixin):
         Download the spec file and srpm extracted from the page.
         Raises IOError.
         """
+        self.log.info('Downloading .spec and .srpm files')
         if not self.srpm_file:
             self.do_download_srpm()
         if not self.spec_file:
@@ -126,9 +127,8 @@ class AbstractBug(HelpersMixin):
 
     def is_downloaded(self):
         ''' Return true iff self.{specfile, srpmfile} are valid. '''
-        ok = (self.spec_file and os.path.exists(self.spec_file)
-              and self.srpm_file and
-              os.path.exists(self.srpm_file))
+        ok = (self.spec_file and os.path.exists(self.spec_file) and
+              self.srpm_file and os.path.exists(self.srpm_file))
         return ok
 
     def _check_cache(self):
@@ -147,8 +147,8 @@ class AbstractBug(HelpersMixin):
             self.spec_url = 'file://' + specs[0]
             self.srpm_url = 'file://' + srpms[0]
             return True
-        else:
-            return False
+
+        return False
 
     def download_files(self):
         """ Download the spec file and srpm extracted from the bug
@@ -158,11 +158,10 @@ class AbstractBug(HelpersMixin):
             self.log.info("Using cached copies of spec and srpm")
             return True
         try:
-            self.log.info('Downloading .spec and .srpm files')
             self.do_download_files()
         except IOError as ex:
             self.log.debug('bug download error', exc_info=True)
-            self.log.error('Cannot download file(s): ' + str(ex))
+            self.log.error('Cannot download file(s): %s', str(ex))
             return False
         return True
 
@@ -185,14 +184,16 @@ class AbstractBug(HelpersMixin):
     def find_urls(self):
         """ Retrieve the page and parse for srpm and spec url. """
         # pylint: disable=bare-except
+        self.log.info('Getting .spec and .srpm Urls from : %s',
+                      self.get_location())
         try:
             self.find_srpm_url()
-            self.log.info("  --> SRPM url: " + self.srpm_url)
+            self.log.info("  --> SRPM url: %s", self.srpm_url)
             if Settings.rpm_spec:
                 self._get_spec_from_srpm()
             else:
                 self.find_spec_url()
-                self.log.info("  --> Spec url: " + self.spec_url)
+                self.log.info("  --> Spec url: %s", self.spec_url)
         except ReviewError as fre:
             raise fre
         except:
@@ -213,16 +214,16 @@ class AbstractBug(HelpersMixin):
         elif self.srpm_url:
             basename = os.path.basename(urlparse(self.srpm_url).path)
             return basename.rsplit('-', 2)[0]
-        else:
-            return '?'
+
+        return '?'
 
     def get_dirname(self, prefix='review-'):
         ''' Return dirname to be used for this bug. '''
         if self.get_name() != '?':
             return prefix + self.get_name()
-        else:
-            return prefix + tempfile.mkdtemp(prefix=prefix,
-                                             dir=os.getcwd())
+
+        return prefix + tempfile.mkdtemp(prefix=prefix,
+                                         dir=os.getcwd())
 
     @staticmethod
     def do_check_options(mode, bad_opts):

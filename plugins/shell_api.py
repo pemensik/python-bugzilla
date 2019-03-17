@@ -139,7 +139,7 @@ function attach()
     fi
     sort_hint=$1
     shift
-    title=${*//\/ }
+    title=${*//\\/ }
     file="$sort_hint;${title/;/:};$i"
     cat > .attachments/"$file"
     cd $startdir
@@ -174,7 +174,7 @@ def _quote(s):
 def _settings_generator():
     ''' Bash code defining FR_SETTINGS, reflecting Settings. '''
     body = 'declare -A FR_SETTINGS \n'
-    for key in Settings.__dict__.iterkeys():
+    for key in Settings.__dict__.keys():
         if key.startswith('_'):
             continue
         value = Settings.__dict__[key]
@@ -182,14 +182,14 @@ def _settings_generator():
             value = ''
         if isinstance(value, str):
             value = value.replace('"', r'\"')
-        body += 'FR_SETTINGS[%s]="%s"\n' % (key, value)
+        body += 'FR_SETTINGS[{}]="{}"\n'.format(key, value)
     return body
 
 
 def _source_generator(spec):
     ''' Bash code defining the %sourceX items. '''
     body = ''
-    for tag, path in spec.sources_by_tag.iteritems():
+    for tag, path in spec.sources_by_tag.items():
         body += 'export ' + tag + '="' + path + '"\n'
     return body
 
@@ -197,7 +197,7 @@ def _source_generator(spec):
 def _patch_generator(spec):
     ''' Bash code defining the %patchX items. '''
     body = ''
-    for tag, path in spec.patches_by_tag.iteritems():
+    for tag, path in spec.patches_by_tag.items():
         body += 'export ' + tag + '="' + path + '"\n'
     return body
 
@@ -207,7 +207,7 @@ def _files_generator(spec):
     body = 'declare -A FR_FILES\n'
     for pkg in spec.packages:
         item = _quote('\n'.join(spec.get_files(pkg)))
-        body += """FR_FILES[%s]='%s'\n""" % (pkg, item)
+        body += """FR_FILES[{}]='{}'\n""".format(pkg, item)
     return body
 
 
@@ -220,15 +220,15 @@ def _description_generator(spec):
         section = spec.get_section('%description', pkg)
         if section:
             item = _quote('\n'.join(section))
-            body += """FR_DESCRIPTION[%s]='%s'\n""" % (pkg, item)
+            body += """FR_DESCRIPTION[{}]='{}'\n""".format(pkg, item)
     return body
 
 
 def _flags_generator(flags):
     ''' Bash code defining FR_FLAGS,reflecting checks.flags. '''
     body = 'declare -A FR_FLAGS\n'
-    for flag in flags.itervalues():
-        body += """FR_FLAGS[%s]='%s'\n""" % (flag.name, str(flag))
+    for flag in flags.values():
+        body += """FR_FLAGS[{}]='{}'\n""".format(flag.name, str(flag))
     return body
 
 
@@ -248,7 +248,7 @@ def _write_section(spec, env, s):
 
 def _write_tag(spec, env, tag):
     ''' Substitute a spec tag into env. '''
-    value = spec.expand_tag(tag.upper())
+    value = spec.expand_tag(tag.upper()).decode('utf-8')
     if value:
         env = env.replace('@' + tag + '@', value)
     else:
@@ -432,7 +432,7 @@ class ShellCheck(GenericCheck):
         Actually invoke the external script, returning
         (retcode, stdout, stderr)
         '''
-        p = Popen(cmd, shell=True, stdout=PIPE, stderr=PIPE)
+        p = Popen(cmd, shell=True, stdout=PIPE, stderr=PIPE, universal_newlines=True)
         try:
             stdout, stderr = p.communicate()
         except OSError:

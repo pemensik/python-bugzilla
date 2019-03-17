@@ -32,13 +32,7 @@ import os.path
 import shutil
 import subprocess
 import sys
-
-# pylint: disable=W0611
-try:
-    from subprocess import check_output
-except ImportError:
-    from FedoraReview.el_compat import check_output
-# pylint: enable=W0611
+import tempfile
 
 
 import FedoraReview.deps as deps
@@ -68,19 +62,26 @@ class BuildCheckBase(CheckBase):
     def run_rpmlint(self, filenames):
         """ Runs rpmlint against the provided files.
 
-        arg: filenames, list of filenames  to run rpmlint on
+        arg: filenames, list of filenames to run rpmlint on
         """
-        cmd = 'rpmlint -f .rpmlint ' + ' '.join(filenames)
+        rpmlint_cfg = tempfile.NamedTemporaryFile(delete=False)
+        rpmlint_cfg.write(b'addFilter("unknown-key")')
+        rpmlint_cfg.close()
+
+        cmd = 'rpmlint -f ' + rpmlint_cfg.name + ' ' + ' '.join(filenames)
         out = 'Checking: '
         sep = '\n' + ' ' * len(out)
         out += sep.join([os.path.basename(f) for f in filenames])
         out += '\n'
         out += self._run_cmd(cmd)
         out += '\n'
+
+        os.unlink(rpmlint_cfg.name)
+
         with open('rpmlint.txt', 'w') as f:
             f.write(out)
         for line in out.split('\n'):
-            if line and len(line) > 0:
+            if line:
                 self.rpmlint_output.append(line)
         no_errors, msg = self.check_rpmlint_errors(out, self.log)
         return no_errors, msg if msg else out
@@ -155,8 +156,8 @@ class CheckBuild(BuildCheckBase):
 
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#Architecture_Support'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_architecture_support'
         self.text = 'Package successfully compiles and builds into' \
                     ' binary rpms on at least one supported primary' \
                     ' architecture.'
@@ -207,7 +208,7 @@ class CheckRpmlint(BuildCheckBase):
     '''
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines#rpmlint'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/#_use_rpmlint'
         self.text = 'Rpmlint is run on all rpms the build produces.'
         self.automatic = True
         self.type = 'MUST'
@@ -229,7 +230,7 @@ class CheckPackageInstalls(BuildCheckBase):
 
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Guidelines'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/'
         self.text = 'Package installs properly.'
         self.automatic = True
         self.type = 'MUST'
@@ -260,7 +261,7 @@ class CheckPackageInstalls(BuildCheckBase):
                 self.set_passed(self.FAIL,
                                 '--no-build: package(s) not installed')
                 self.log.info('Packages required by --no-build are'
-                              ' not installed: ' + ', '.join(bad_ones))
+                              ' not installed: %s', ', '.join(bad_ones))
             return
         _mock_root_setup('While installing built packages', force=True)
         rpms = Mock.get_package_rpm_paths(self.spec)
@@ -285,8 +286,8 @@ class CheckRpmlintInstalled(BuildCheckBase):
     '''
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#rpmlint'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_use_rpmlint'
         self.text = 'Rpmlint is run on all installed packages.'
         self.automatic = True
         self.type = 'EXTRA'
@@ -318,8 +319,8 @@ class CheckRpmlintDebuginfo(BuildCheckBase):
     '''
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/' \
-                   'Packaging/Guidelines#rpmlint'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_use_rpmlint'
         self.text = 'Rpmlint is run on debuginfo package(s).'
         self.automatic = True
         self.type = 'EXTRA'
@@ -382,7 +383,7 @@ class CheckBuildCompleted(BuildCheckBase):
         text += 'Active plugins: ' + ', '.join(plugins) + '\n'
         plugins = self.checks.get_plugins(False)
         text += 'Disabled plugins: ' + ', '.join(plugins) + '\n'
-        flags = [f for f in self.checks.flags.iterkeys()
+        flags = [f for f in self.checks.flags.keys()
                  if not self.checks.flags[f]]
         flags = ', '.join(flags) if flags else 'None'
         text += 'Disabled flags: ' + flags + '\n'
@@ -407,7 +408,7 @@ class CheckBuildCompleted(BuildCheckBase):
             else:
                 shutil.rmtree('BUILD')
         os.symlink(Mock.get_builddir('BUILD'), 'BUILD')
-        self.log.info('Active plugins: ' +
+        self.log.info('Active plugins: %s',
                       ', '.join(self.checks.get_plugins(True)))
         self.set_passed(self.NA, None, [self.setup_attachment()])
 

@@ -205,7 +205,6 @@ class TestMisc(FR_TestCase):
         checks = ChecksMockup()
         checks.spec = SpecFile(os.path.join(os.getcwd(), 'disabled.spec'))
         checks.sources = SourcesDataSource(checks.spec)
-        checks.flags = {'EPEL5': False}
         check = CheckSourceComment(checks)
         check.run()
         self.assertTrue(check.is_pending)
@@ -255,7 +254,6 @@ class TestMisc(FR_TestCase):
                        argv=['-n', 'python-test', '--cache',
                              '--no-build'])
         checks = ChecksMockup()
-        flags = {'EPEL5': False}
         checks.log = self.log
         checks.flags = flags
         check = CheckCleanBuildroot(checks)
@@ -311,12 +309,12 @@ class TestMisc(FR_TestCase):
         ''' test a flag defined in python, set by user' '''
         self.init_test('test_misc',
                        argv=['-n', 'python-test', '--cache',
-                             '--no-build', '-D', 'EPEL5'])
+                             '--no-build', '-D', 'EPEL7'])
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
         checks = Checks(bug.spec_file, bug.srpm_file)
-        self.assertTrue(checks.flags['EPEL5'])
+        self.assertTrue(checks.flags['EPEL7'])
 
     def test_flags_2(self):
         ''' Flag defined in python, not set by user' '''
@@ -327,7 +325,7 @@ class TestMisc(FR_TestCase):
         bug.find_urls()
         bug.download_files()
         checks = Checks(bug.spec_file, bug.srpm_file)
-        self.assertFalse(checks.flags['EPEL5'])
+        self.assertFalse(checks.flags['EPEL7'])
 
     def test_flags_3(self):
         ''' Flag not defined , set by user' '''
@@ -396,7 +394,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(check.is_passed)
         paths = check.checks.sources.find_all_re('.*[.]py')
         files = [os.path.basename(p) for p in paths]
-        self.assertEqual(set(files), set(['setup.py', '__init__.py']))
+        self.assertEqual(set(files), {'setup.py', '__init__.py'})
         files = check.checks.sources.get_filelist()
         self.assertEqual(len(files), 10)
 
@@ -454,7 +452,7 @@ class TestMisc(FR_TestCase):
                              '--no-build'])
         wdir = Mock.get_builddir('BUILD')
         len1 = len(glob.glob(os.path.join(wdir, "*")))
-        s = "cd {0}; ln -sf foo bar || :".format(wdir)
+        s = "cd {}; ln -sf foo bar || :".format(wdir)
         check_output(s, shell=True)
         Mock.builddir_cleanup()
         len2 = len(glob.glob(os.path.join(wdir, "*")))
@@ -532,11 +530,11 @@ class TestMisc(FR_TestCase):
         self.assertEqual(spec.version, '1.0')
         dist = Mock.get_macro('%dist', None, {})
         self.assertEqual(spec.release, '1' + dist)
-        self.assertEqual(spec.expand_tag('Release'), '1' + dist)
-        self.assertEqual(spec.expand_tag('License'), 'GPLv2+')
-        self.assertEqual(spec.expand_tag('Group'), 'Development/Languages')
+        self.assertEqual(spec.expand_tag('Release').decode('utf-8'), '1' + dist)
+        self.assertEqual(spec.expand_tag('License').decode('utf-8'), 'GPLv2+')
+        self.assertEqual(spec.expand_tag('Group').decode('utf-8'), 'Development/Languages')
         # Test rpm value not there
-        self.assertEqual(spec.expand_tag('PreReq'), None)
+        self.assertEqual(spec.expand_tag('PreReq').decode('utf-8'), None)
         # Test get sections
         expected = ['rm -rf $RPM_BUILD_ROOT']
         self.assertEqual(spec.get_section('%clean'), expected)
@@ -545,10 +543,10 @@ class TestMisc(FR_TestCase):
                    '/usr/bin/python setup.py build']
 
         build = spec.get_section('%build')
-        build = map(fix_usr_link, build)
+        build = [fix_usr_link(b) for b in build]
         self.assertIn(''.join(build), ''.join(expected))
         install = spec.get_section('%install')
-        install = map(fix_usr_link, install)
+        install = [fix_usr_link(x) for x in install]
         expected = ['LANG=C', 'export LANG', 'unset DISPLAY',
                     'rm -rf $RPM_BUILD_ROOT',
                     '/usr/bin/python setup.py install -O1 --skip-build'

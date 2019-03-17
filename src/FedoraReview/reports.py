@@ -26,9 +26,9 @@ import xml.dom.minidom
 
 from glob import glob
 
-from review_dirs import ReviewDirs
-from settings import Settings
-from version import __version__, BUILD_FULL
+from .review_dirs import ReviewDirs
+from .settings import Settings
+from .version import __version__, BUILD_FULL
 
 # pylint: disable=W0611
 try:
@@ -72,7 +72,7 @@ def _get_specfile():
     if len(spec) != 1:
         return '?', '?'
     path = spec[0].strip()
-    cs = check_output(['sha224sum', path]).split()[0]
+    cs = check_output(['sha224sum', path], universal_newlines=True).split()[0]
     path = path.rsplit('/', 1)[1]
     return path, cs
 
@@ -94,13 +94,13 @@ def _write_section(results, output):
             return '1' + str(result.check.sort_key)
         elif result.check.is_passed:
             return '2' + str(result.check.sort_key)
-        else:
-            return '3' + str(result.check.sort_key)
 
-    groups = list(set([hdr(test.group) for test in results]))
+        return '3' + str(result.check.sort_key)
+
+    groups = list({hdr(test.group) for test in results})
     res = None
     for group in sorted(groups):
-        res = filter(lambda t: hdr(t.group) == group, results)
+        res = [r for r in results if hdr(r.group) == group]
         if not res:
             continue
         res = sorted(res, key=result_key)
@@ -133,15 +133,15 @@ def write_template(output, results, issues, attachments):
         results = [r for r in results if r not in issues]
 
     output.write("\n\n===== MUST items =====\n")
-    musts = filter(lambda r: r.type == 'MUST', results)
+    musts = [r for r in results if r.type == 'MUST']
     _write_section(musts, output)
 
     output.write("\n===== SHOULD items =====\n")
-    shoulds = filter(lambda r: r.type == 'SHOULD', results)
+    shoulds = [r for r in results if r.type == 'SHOULD']
     _write_section(shoulds, output)
 
     output.write("\n===== EXTRA items =====\n")
-    extras = filter(lambda r: r.type == 'EXTRA', results)
+    extras = [r for r in results if r.type == 'EXTRA']
     _write_section(extras, output)
 
     for a in sorted(attachments):
@@ -182,7 +182,10 @@ def write_xml_report(spec, results):
 
         def txt2utf(txt):
             ''' Convert txt to utf-8. '''
-            return unicode(txt, encoding='utf-8', errors='replace')
+            if isinstance(txt, bytes):
+                return txt.decode('utf-8', errors='replace')
+
+            return txt
 
         path = root.find('metadata/file').attrib['given-path']
         results = root.find('results')
@@ -203,5 +206,5 @@ def write_xml_report(spec, results):
             root = add_xml_result(root, result)
     dom = xml.dom.minidom.parseString(ET.tostring(root))
     prettyxml = dom.toprettyxml(indent='    ', encoding='utf-8')
-    with open('report.xml', 'w') as f:
+    with open('report.xml', 'wb') as f:
         f.write(prettyxml)

@@ -7,52 +7,42 @@
 %bcond_with tests
 
 # See notes in make_release which patches this.
-## global     git_tag  .fa1afe1
+## global     git_tag  .f03e4e7
 
 # Support jenkins build number if available.
 %global     build_nr %(echo "${BUILD_NUMBER:+.}${BUILD_NUMBER:-%%{nil\\}}")
 
 Name:       fedora-review
-Version:    0.6.1
+Version:    0.7.0
 Release:    1%{?build_nr}%{?git_tag}%{?dist}
 Summary:    Review tool for fedora rpm packages
 
 License:    GPLv2+
-URL:        https://fedorahosted.org/FedoraReview/
-Source0:    https://fedorahosted.org/released/FedoraReview/%{name}-%{version}%{?git_tag}.tar.gz
+URL:        https://pagure.io/FedoraReview
+Source0:    https://releases.pagure.org/FedoraReview/%{name}-%{version}%{?git_tag}.tar.gz
 
 BuildArch:  noarch
 
-BuildRequires:  python-argparse
-BuildRequires:  python-BeautifulSoup
-BuildRequires:  python-bugzilla
-BuildRequires:  python-straight-plugin
-%if 0%{?rhel} < 7
-BuildRequires:  python-unittest2
-%endif
-BuildRequires:  python2-devel
-BuildRequires:  rpm-python
+BuildRequires:  python3-beautifulsoup4
+BuildRequires:  python3-bugzilla
+BuildRequires:  python3-packaging
+BuildRequires:  python3-straight-plugin
+BuildRequires:  python3-devel
+BuildRequires:  python3-rpm
 
-Requires:       packagedb-cli
 Requires:       fedora-packager
-Requires:       python-argparse
-Requires:       python-BeautifulSoup
-Requires:       python-bugzilla
-Requires:       python-kitchen
-Requires:       python-straight-plugin
-Requires:       packagedb-cli
-Requires:       rpm-python
+Requires:       python3-beautifulsoup4
+Requires:       python3-bugzilla
+Requires:       python3-packaging
+Requires:       python3-straight-plugin
+Requires:       python3-rpm
 # licensecheck used to be in rpmdevtools, moved to devscripts later
 # this is compatible with both situations without ifdefs
 Requires:       %{_bindir}/licensecheck
-%if 0%{?fedora} > 21
 Requires:       dnf-plugins-core
-%else
-Requires:       yum-utils
-%endif
 
-# Let's be consistent with the name used on fedorahosted
-provides:       FedoraReview = %{version}-%{release}
+# Let's be consistent with the name used on pagure.io
+Provides:       FedoraReview = %{version}-%{release}
 
 Provides:       %{name}-php-phpci = %{version}-%{release}
 Obsoletes:      %{name}-php-phpci < %{version}-%{release}
@@ -87,31 +77,35 @@ fedora-review ruby-specific tests, not installed by default.
 %package tests
 Summary: Test and test data files for fedora-review
 Requires: %{name} = %{version}-%{release}
-Requires: python-nose
+Requires: python3-nose
 
 %description tests
 Tests are packaged separately due to space concerns.
 
 
 %prep
-%setup -q
+%autosetup -p1
 
 
 %build
-%{__python} setup.py --quiet build
+%py3_build
 
 
 %install
-%{__python} setup.py --quiet install -O1 --skip-build --root $RPM_BUILD_ROOT
-pkg_dir="$RPM_BUILD_ROOT/%{python_sitelib}/FedoraReview"
+%py3_install
+pkg_dir="%{buildroot}/%{python3_sitelib}/FedoraReview"
 ln -s %{_datadir}/%{name}/scripts $pkg_dir/scripts
 ln -s %{_datadir}/%{name}/plugins $pkg_dir/plugins
 cd test
 bash < restore-links.sh
 rm restore-links.sh remember-links
 cd ..
-cp -ar test "$RPM_BUILD_ROOT%{_datadir}/%{name}"
-cp -a pep8.conf pylint.conf "$RPM_BUILD_ROOT%{_datadir}/%{name}"
+cp -ar test "%{buildroot}%{_datadir}/%{name}"
+cp -a pycodestyle.conf pylint.conf "%{buildroot}%{_datadir}/%{name}"
+
+# Fix shebangs in %%{_bindir}.
+chmod -c 0755 %{buildroot}%{_bindir}/*
+pathfix.py -pni "%{__python3} %{py3_shbang_opts}" %{buildroot}%{python3_sitelib} %{buildroot}%{_bindir}/*
 
 
 %check
@@ -119,16 +113,17 @@ cp -a pep8.conf pylint.conf "$RPM_BUILD_ROOT%{_datadir}/%{name}"
 cd test
 export REVIEW_LOGLEVEL=warning
 export MAKE_RELEASE=1
-mock --quiet -r fedora-21-i386 --init
-mock --quiet -r fedora-20-i386 --init
-mock --quiet -r fedora-21-i386 --uniqueext=hugo --init
-python -m unittest discover -f
+mock --quiet -r fedora-28-i386 --init
+mock --quiet -r fedora-28-i386 --uniqueext=hugo --init
+%{__python3} -m unittest discover -f
 %endif
 
 
 %files
-%doc COPYING AUTHORS README
-%{python_sitelib}/*
+%doc README
+%license COPYING AUTHORS
+%{python3_sitelib}/FedoraReview
+%{python3_sitelib}/fedora_review-%{version}-py%{python3_version}.egg-info
 %{_bindir}/fedora-review
 %{_bindir}/fedora-create-review
 %{_bindir}/koji-download-scratch
@@ -150,8 +145,46 @@ python -m unittest discover -f
 
 
 %changelog
-* Tue May 12 2015 Alec Leamas <leamas.alec@gmail.com> - 0.6.1-1.fa1afe1
-- Generic post-release entry.
+* Sun Mar 17 2019 Neal Gompa <ngompa13@gmail.com> - 0.7.0-1
+- New upstream release 0.7.0
+- Switch to Python 3
+
+* Thu Jan 31 2019 Fedora Release Engineering <releng@fedoraproject.org> - 0.6.1-11
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_30_Mass_Rebuild
+
+* Fri Jul 13 2018 Fedora Release Engineering <releng@fedoraproject.org> - 0.6.1-10
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_29_Mass_Rebuild
+
+* Thu Mar 01 2018 Iryna Shcherbina <ishcherb@redhat.com> - 0.6.1-9
+- Update Python 2 dependency declarations to new packaging standards
+  (See https://fedoraproject.org/wiki/FinalizingFedoraSwitchtoPython3)
+
+* Wed Feb 07 2018 Fedora Release Engineering <releng@fedoraproject.org> - 0.6.1-8
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_28_Mass_Rebuild
+
+* Wed Jul 26 2017 Fedora Release Engineering <releng@fedoraproject.org> - 0.6.1-7
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_27_Mass_Rebuild
+
+* Mon Jun 05 2017 Bjรถrn Esser <besser82@fedoraproject.org> - 0.6.1-6
+- Fix shebangs in %%{_bindir}
+
+* Fri Jun 02 2017 Björn Esser <besser82@fedoraproject.org> - 0.6.1-5
+- Add mock-option '--no-bootstrap-chroot' to defaults, if mock >= 1.4.1
+- Update spec file to recent guidelines
+- Change package url and source to Pagure
+
+* Fri Feb 10 2017 Fedora Release Engineering <releng@fedoraproject.org> - 0.6.1-4
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_26_Mass_Rebuild
+
+* Thu Oct 06 2016 Pierre-Yves Chibon <pingou@pingoured.fr> - 0.6.1-3
+- Drop requirement to python-argparse now that it has been in python's stdlib
+  for so long
+
+* Tue Jul 19 2016 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 0.6.1-2
+- https://fedoraproject.org/wiki/Changes/Automatic_Provides_for_Python_RPM_Packages
+
+* Mon May 02 2016 Alec Leamas <leamas.alec@gmail.com> - 0.6.1-1.f03e4e7
+- New upstream release 0.6.1
 
 * Tue Feb 16 2016 Orion Poplawski <orion@cora.nwra.com> - 0.6.0-4
 - Exclude test content from perl requires

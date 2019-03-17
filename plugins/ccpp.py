@@ -16,7 +16,7 @@ class Registry(RegistryBase):
         if self.is_user_enabled():
             return self.user_enabled_value()
         archs = self.checks.spec.expand_tag('BuildArchs')
-        if len(archs) == 1 and archs[0].lower() == 'noarch':
+        if len(archs) == 1 and archs[0].lower() == b'noarch':
             return False
         if self.checks.buildsrc.is_available:
             src = self.checks.buildsrc
@@ -45,8 +45,8 @@ class CheckLDConfig(CCppCheckBase):
     '''
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging' \
-                   '/Guidelines#Shared_Libraries'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_shared_libraries'
         self.text = 'ldconfig called in %post and %postun if required.'
         self.automatic = True
         self.type = 'MUST'
@@ -64,15 +64,35 @@ class CheckLDConfig(CCppCheckBase):
             rpm = RpmFile(pkg, nvr.version, nvr.release)
             if not self.rpms.find_re(self.sofiles_regex, pkg):
                 continue
-            if not rpm.post or '/sbin/ldconfig' not in rpm.post or \
-                not rpm.postun or '/sbin/ldconfig' not in rpm.postun:
-                    bad_pkgs.append(pkg)
-        if bad_pkgs:
-            self.set_passed(self.FAIL,
-                            '/sbin/ldconfig not called in '
-                            + ', '.join(bad_pkgs))
+            if self.flags['EPEL6'] \
+                or self.flags['EPEL7']:
+                if not rpm.post or '/sbin/ldconfig' not in rpm.post or \
+                    not rpm.postun or '/sbin/ldconfig' not in rpm.postun:
+                        bad_pkgs.append(pkg)
+            else:
+                if (rpm.post and '/sbin/ldconfig' in rpm.post) \
+                    or (rpm.postun and '/sbin/ldconfig' in rpm.postun):
+                        bad_pkgs.append(pkg)
+
+        if self.flags['EPEL6'] \
+            or self.flags['EPEL7']:
+            if bad_pkgs:
+                self.set_passed(self.FAIL,
+                                '/sbin/ldconfig not called in ' +
+                                ', '.join(bad_pkgs))
+            else:
+                self.set_passed(self.PASS)
         else:
-            self.set_passed(self.PASS)
+            self.url = 'https://fedoraproject.org/wiki/Changes/' \
+                'Removing_ldconfig_scriptlets'
+            self.text = 'ldconfig not called in %post and %postun ' \
+                'for Fedora 28 and later.'
+            if bad_pkgs:
+                self.set_passed(self.FAIL,
+                                '/sbin/ldconfig called in ' +
+                                ', '.join(bad_pkgs))
+            else:
+                self.set_passed(self.PASS)
 
 
 class CheckHeaderFiles(CCppCheckBase):
@@ -81,8 +101,8 @@ class CheckHeaderFiles(CCppCheckBase):
     '''
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#DevelPackages'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_devel_packages'
         self.text = 'Header files in -devel subpackage, if present.'
         self.automatic = True
         self.type = 'MUST'
@@ -99,12 +119,13 @@ class CheckHeaderFiles(CCppCheckBase):
             for path in self.rpms.find_all('*.h', pkg):
                 # header files (.h) under /usr/src/debug/* will be in
                 #  the -debuginfo package.
-                if path.startswith('/usr/src/debug/') and '-debuginfo' in pkg:
+                if path.startswith('/usr/src/debug/') and \
+                   ('-debuginfo' in pkg or '-debugsource' in pkg):
                     continue
                 # All other .h files should be in a -devel package.
                 if '-devel' not in pkg:
                     passed = False
-                    extra += "%s : %s\n" % (pkg, path)
+                    extra += "{} : {}\n".format(pkg, path)
         self.set_passed(passed, extra)
 
 
@@ -113,8 +134,8 @@ class CheckNoStaticExecutables(CCppCheckBase):
 
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#Staticly_Linking_Executables'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_statically_linking_executables'
         self.text = 'Package contains no static executables.'
         self.automatic = False
         self.type = 'MUST'
@@ -128,8 +149,8 @@ class CheckSoFiles(CCppCheckBase):
     '''
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#DevelPackages'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_devel_packages'
         self.text = 'Development (unversioned) .so files ' \
                     'in -devel subpackage, if present.'
         self.automatic = True
@@ -152,7 +173,7 @@ class CheckSoFiles(CCppCheckBase):
             if pkg.endswith('-devel'):
                 continue
             for path in self.rpms.find_all('*.so', pkg):
-                bad_list.append("%s: %s" % (pkg, path))
+                bad_list.append("{}: {}".format(pkg, path))
                 if self.bad_re.search(path):
                     in_libdir = True
                 else:
@@ -182,8 +203,8 @@ class CheckLibToolArchives(CCppCheckBase):
     '''
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#StaticLibraries'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#packaging-static-libraries'
         self.text = 'Package does not contain any libtool archives (.la)'
         self.automatic = True
         self.type = 'MUST'
@@ -196,7 +217,7 @@ class CheckLibToolArchives(CCppCheckBase):
             extra = ""
             for pkg in self.spec.packages:
                 for path in self.rpms.find_all('*.la', pkg):
-                    extra += "%s : %s\n" % (pkg, path)
+                    extra += "{} : {}\n".format(pkg, path)
             self.set_passed(self.FAIL, extra)
 
 
@@ -205,8 +226,8 @@ class CheckRPATH(CCppCheckBase):
 
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#Beware_of_Rpath'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/#_beware_of_rpath'
         self.text = 'Rpath absent or only used for internal libs.'
         self.automatic = True
         self.type = 'MUST'
@@ -229,8 +250,8 @@ class CheckBundledGnulib(CCppCheckBase):
 
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:' \
-                   'No_Bundled_Libraries#Requirement_if_you_bundle'
+        self.url = 'https://fedoraproject.org/wiki' \
+                   '/Bundled_Libraries#Requirement_if_you_bundle'
         self.text = 'Provides: bundled(gnulib) in place as required.'
         self.automatic = True
         self.type = 'MUST'
@@ -261,11 +282,33 @@ class CheckNoKernelModules(CCppCheckBase):
     '''
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging/Guidelines' \
-                   '#No_External_Kernel_Modules'
+        self.url = 'https://docs.fedoraproject.org/en-US' \
+                   '/packaging-guidelines/what-can-be-packaged' \
+                   '/#_no_external_kernel_modules'
         self.text = 'Package does not contain kernel modules.'
         self.automatic = False
         self.type = 'MUST'
+
+
+class CheckGccBuildRequires(CCppCheckBase):
+    """ Check that gcc/gcc-c++/clang is present """
+    def __init__(self, base):
+        CCppCheckBase.__init__(self, base)
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines' \
+                   '/C_and_C++/'
+        self.text = 'If your application is a C or C++ application you must ' \
+                    'list a BuildRequires against gcc, gcc-c++ or clang.'
+        self.automatic = True
+        self.type = 'MUST'
+
+    def run_on_applicable(self):
+        """ Run the check """
+        br = self.spec.build_requires
+        if not 'gcc' in br and not 'gcc-c++' in br and not 'clang' in br:
+            self.set_passed(self.FAIL, 'No gcc, gcc-c++ or clang found in ' \
+                                       'BuildRequires')
+            return
+        self.set_passed(self.PASS)
 
 
 # vim: set expandtab ts=4 sw=4:

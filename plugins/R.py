@@ -7,7 +7,7 @@
 
 import re
 import os
-import urllib
+from six.moves.urllib.request import urlopen
 
 import rpm
 
@@ -33,14 +33,14 @@ class RCheckBase(CheckBase):
     DIR = ['%{packname}']
     DOCS = ['doc', 'DESCRIPTION', 'NEWS', 'CITATION']
     URLS = [
-        'http://www.bioconductor.org/packages/release/data/'
+        'https://www.bioconductor.org/packages/release/data/'
         'experiment/src/contrib/PACKAGES',
-        'http://www.bioconductor.org/packages/release/data/'
+        'https://www.bioconductor.org/packages/release/data/'
         'annotation/src/contrib/PACKAGES',
-        'http://www.bioconductor.org/packages/release/bioc/'
+        'https://www.bioconductor.org/packages/release/bioc/'
         'src/contrib/PACKAGES',
-        'http://cran.at.r-project.org/src/contrib/PACKAGES',
-        'http://r-forge.r-project.org/src/contrib/PACKAGES',
+        'https://cran.r-project.org/src/contrib/PACKAGES',
+        'https://r-forge.r-project.org/src/contrib/PACKAGES',
     ]
 
     def __init__(self, base):
@@ -56,24 +56,25 @@ class RCheckBase(CheckBase):
         version = None
         for url in self.URLS:
             try:
-                stream = urllib.urlopen(url)
+                stream = urlopen(url)
                 content = stream.read()
                 stream.close()
-            except IOError, err:
-                self.log.warning('Could not retrieve info from ' + url)
-                self.log.debug('Error: %s' % err, exc_info=True)
+            except IOError as err:
+                self.log.warning('Could not retrieve info from %s', url)
+                self.log.debug('Error: %s', err, exc_info=True)
                 continue
-            res = re.search('Package: %s\nVersion:.*' % name, content)
+            res = re.search(('Package: %s\nVersion:.*' % name).encode(),
+                            content)
             if res is not None:
-                self.log.debug("Found in: %s" % url)
+                self.log.debug("Found in: %s", url)
                 versionok.append(url)
                 if version is None:
-                    ver = res.group().split('\n')[1]
-                    version = ver.replace('Version:', '').strip()
+                    ver = res.group().split(b'\n')[1]
+                    version = ver.replace(b'Version:', b'').strip()
                 else:
                     self.log.warning(
-                        " * Found two version of the package in %s"
-                        % (" ".join(versionok)))
+                        " * Found two version of the package in %s",
+                        " ".join(versionok))
         return version
 
 
@@ -83,7 +84,7 @@ class RCheckBuildRequires(RCheckBase):
     def __init__(self, base):
         """ Instanciate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:R'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/R/'
         self.text = 'Package contains the mandatory BuildRequires.'
         self.automatic = True
 
@@ -105,7 +106,7 @@ class RCheckRequires(RCheckBase):
     def __init__(self, base):
         """ Instanciate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:R'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/R/'
         self.text = 'Package requires R-core.'
         self.automatic = True
 
@@ -125,7 +126,7 @@ class RCheckDoc(RCheckBase):
     def __init__(self, base):
         """ Instanciate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:R'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/R/'
         self.automatic = True
         self.text = 'Package have the default element marked as %%doc :'
 
@@ -152,21 +153,21 @@ class RCheckLatestVersionIsPackaged(RCheckBase):
     def __init__(self, base):
         """ Instanciate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Guidelines'
+        self.url = 'ihttps://docs.fedoraproject.org/en-US/packaging-guidelines/'
         self.text = 'Latest version is packaged.'
         self.automatic = True
         self.type = 'SHOULD'
 
     def run_on_applicable(self):
         """ Run the check """
-        cur_version = self.spec.expand_tag('Version')
+        cur_version = self.spec.expand_tag('Version').decode('utf-8')
         up_version = self.get_upstream_r_package_version()
         if up_version is None:
             self.set_passed(
                 self.PENDING,
                 'The package does not come from one of the standard sources')
             return
-        up_version = up_version.replace('-', '.')
+        up_version = up_version.replace(b'-', b'.').decode('utf-8')
 
         self.set_passed(
             up_version == cur_version,
@@ -180,7 +181,7 @@ class RCheckCheckMacro(RCheckBase):
     def __init__(self, base):
         """ Instantiate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Guidelines'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/'
         self.text = 'The %check macro is present'
         self.automatic = True
         self.type = 'SHOULD'
@@ -197,7 +198,7 @@ class RCheckInstallSection(RCheckBase):
     def __init__(self, base):
         """ Instanciate check variable """
         RCheckBase.__init__(self, base)
-        self.url = 'http://fedoraproject.org/wiki/Packaging:R'
+        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/R/'
         self.text = 'The package has the standard %install section.'
         self.automatic = True
         self.type = 'MUST'

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Used to handle different messages defs in pre-1.0 and 1.0 pylint.
 
-pylint $@
+pylint-3 $@
 
 

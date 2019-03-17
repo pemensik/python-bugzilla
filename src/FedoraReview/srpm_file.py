@@ -26,9 +26,9 @@ import shutil
 from glob import glob
 from subprocess import call
 
-from helpers_mixin import HelpersMixin
-from review_dirs import ReviewDirs
-from settings import Settings
+from .helpers_mixin import HelpersMixin
+from .review_dirs import ReviewDirs
+from .settings import Settings
 
 
 class SRPMFile(HelpersMixin):
@@ -56,7 +56,7 @@ class SRPMFile(HelpersMixin):
         rc = call(cmd, shell=True)
         if rc != 0:
             self.log.warn(
-                "Cannot unpack %s into %s" % (self.filename, wdir))
+                "Cannot unpack %s into %s", self.filename, wdir)
         else:
             self._unpacked_src = wdir
         os.chdir(oldpwd)
@@ -68,7 +68,7 @@ class SRPMFile(HelpersMixin):
         files = glob(os.path.join(self._unpacked_src, '*'))
         if self.filename not in [os.path.basename(f) for f in files]:
             self.log.error(
-                'Trying to unpack non-existing source: ' + path)
+                'Trying to unpack non-existing source: %s', path)
             return None
         extract_dir = os.path.join(self._unpacked_src,
                                    self.filename + '-extract')
@@ -81,7 +81,7 @@ class SRPMFile(HelpersMixin):
                                  extract_dir)
         if not rv:
             self.log.debug("Cannot unpack %s, so probably not an "
-                           "archive. Copying instead" % self.filename)
+                           "archive. Copying instead", self.filename)
             shutil.copy(os.path.join(self._unpacked_src, self.filename),
                         extract_dir)
         return extract_dir
@@ -98,10 +98,10 @@ class SRPMFile(HelpersMixin):
             self.log.warn('No unpacked sources found (!)')
             return "ERROR"
         if filename not in [os.path.basename(f) for f in src_files]:
-            self.log.warn('Cannot find source: ' + filename)
+            self.log.warn('Cannot find source: %s', filename)
             return "ERROR"
         path = os.path.join(self._unpacked_src, filename)
-        self.log.debug("Checking {0} for {1}".format(Settings.checksum, path))
+        self.log.debug("Checking %s for %s", Settings.checksum, path)
         return self._checksum(path)
 
 

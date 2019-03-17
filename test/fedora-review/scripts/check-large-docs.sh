@@ -2,7 +2,7 @@
 # @deprecates: CheckLargeDocs
 # @group: Generic
 # @name: unittest-test2
-# @url: http://fedoraproject.org/wiki/Packaging/Guidelines#PackageDocumentation
+# @url: https://docs.fedoraproject.org/en-US/packaging-guidelines/#_documentation
 # @text: Large documentation must go in a -doc subpackage.
 
 

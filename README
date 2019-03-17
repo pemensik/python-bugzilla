@@ -13,41 +13,38 @@ Like:
 - Generate review template with both manual & automated checks serving
   as a starting point for the review work.
 
-fedora-review is still under heavy development.
-
-
 Contacts
 --------
 
 * IRC: #fedora-review @ freenode
-* Mailing list: fedorareview@lists.fedorahosted.org
-* wiki: https://fedorahosted.org/FedoraReview/wiki/WikiStart
+* Mailing list: https://lists.fedoraproject.org/admin/lists/fedorareview.lists.fedorahosted.org/
+* Wiki: https://pagure.io/FedoraReview
 
 
-License
--------
-fedora-review is licensed under GPLv2+, for more details check COPYING.
+Installation
+------------
 
+Install the package out of the Fedora repositories:
+
+    $ sudo dnf -y install fedora-review
+
+See man fedora-review for further details about the setup.
 
 
 Download
 --------
+
 Clone the source using:
 
-    $ git clone -b devel http://git.fedorahosted.org/git/FedoraReview.git
-
-Alternative repository for users wishing to use github:
-git://github.com/timlau/FedoraReview.git. You might consider cloning
-another branch e. g., a release branch. However, 'master' branch is
-probably not what you want.
+    $ git clone -b devel https://pagure.io/FedoraReview.git
 
 Dependencies
 ------------
 
 Install dependencies:
 
-    # yum install mock
-    # yum-builddep fedora-review.spec
+    $ sudo dnf -y install mock
+    $ sudo dnf -y builddep fedora-review.spec
 
 The mock requirement is not hard, it's possible to use fedora-review
 without mock when always using the --prebuilt/-p option. This means
@@ -61,8 +58,8 @@ Running from git
 After downloading (above) use try-fedora-review:
 
     $ cd FedoraReview
-    $ ./update-version
-    $ ./try-fedora-review --help
+    $ python3 update-version
+    $ python3 try-fedora-review --help
 
 To run from any directory, install try-fedora-review according to
 instructions in that script. update-version only needs to run once.
@@ -73,8 +70,6 @@ Usage
 
     $ nroff -man fedora-review.1 | more
     $ fedora-review --help
-
-There's more in the wiki (above).
 
 
 Extending
@@ -90,14 +85,21 @@ As of 0.4, fedora-review has two plugin interfaces:
 
  * The script interface used by scripts in the scripts/ directory.
    This is a small interface designed to make it possible to write
-   simple tests in plain bash. This is covered in the wiki, at
+   simple tests in plain bash. This is covered in the Wiki, at
    https://fedorahosted.org/FedoraReview/wiki/ScriptsApi
 
-The json-based interface which existed in earlier versions has been
+The JSON-based interface which existed in earlier versions has been
 retired.
-
 
 
 Bugs and issues
 ---------------
-Follow link in the wiki.
+
+Please report bug and issues at https://pagure.io/FedoraReview/new_issue
+
+
+License
+-------
+
+fedora-review is licensed under GPLv2+, for more details check COPYING.
+

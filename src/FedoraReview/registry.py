@@ -21,13 +21,13 @@ Test module registration support
 import inspect
 
 
-from review_error import ReviewError
-from settings import Settings
-from version import __version__, BUILD_ID
+from .review_error import ReviewError
+from .settings import Settings
+from .version import __version__, BUILD_ID
 
 
 class _Flag(object):
-    ''' A flag such as EPEL5, set byuser, handled by checks. '''
+    ''' A flag such as EPEL7, set byuser, handled by checks. '''
 
     def __init__(self, name, doc, defined_in):
         '''
@@ -43,8 +43,10 @@ class _Flag(object):
         self.defined_in = defined_in
         self.value = False
 
-    def __nonzero__(self):
+    def __bool__(self):
         return bool(self.value)
+
+    __nonzero__ = __bool__
 
     def __str__(self):
         return self.value if self.value else ''
@@ -76,7 +78,7 @@ class AbstractRegistry(object):
     build_id = BUILD_ID
 
     class Flag(_Flag):
-        ''' A value defined in a check, set by user e. g., EPEL5. '''
+        ''' A value defined in a check, set by user e. g., EPEL7. '''
         pass
 
     def register(self, plugin):

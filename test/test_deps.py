@@ -29,7 +29,7 @@ import FedoraReview.deps as deps
 
 from fr_testcase import FEDORA
 
-DEPLIST_OK = set(["bash",
+DEPLIST_OK = {"bash",
                   "python",
                   "fedora-packager",
                   "python",
@@ -40,16 +40,16 @@ DEPLIST_OK = set(["bash",
                   "python-straight-plugin",
                   "packagedb-cli",
                   "rpm-python",
-                  "devscripts-minimal"])
+                  "devscripts-minimal"}
 
 
-DIRLIST_OK = set(["/usr/share/doc/ruby-racc-1.4.5",
+DIRLIST_OK = {"/usr/share/doc/ruby-racc-1.4.5",
                   "/usr/share/doc/ruby-racc-1.4.5/doc.en",
                   "/usr/share/doc/ruby-racc-1.4.5/doc.ja",
-                  "/usr/share/ruby/vendor_ruby/racc"])
+                  "/usr/share/ruby/vendor_ruby/racc"}
 DIRLIST_PKG = 'ruby-racc/ruby-racc/results/ruby-racc-1.4.5-9.fc17.noarch.rpm'
 
-OWNERS_OK = set(['rpm', 'yum', 'fedora-repos'])
+OWNERS_OK = {'rpm', 'yum', 'fedora-repos'}
 
 
 class TestDeps(unittest.TestCase):
@@ -67,7 +67,7 @@ class TestDeps(unittest.TestCase):
     def test_resolve(self):
         ''' Test resolving symbols -> packages. '''
         pkgs = deps.resolve(['config(rpm)', 'perl'])
-        self.assertEqual(set(['rpm', 'perl']), set(pkgs))
+        self.assertEqual({'rpm', 'perl'}, set(pkgs))
 
     @unittest.skipIf(not FEDORA, 'Fedora-only test')
     def test_list_dirs(self):

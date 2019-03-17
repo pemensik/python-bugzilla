@@ -30,20 +30,22 @@ The idea is:
     - warn user
 """
 
+from __future__ import print_function
 import argparse
-import ConfigParser
-import fedora_cert
 import getpass
 import logging
 import os
 import rpm
 import stat
 import subprocess
+from subprocess import Popen, check_output
 import sys
-from xmlrpclib import Fault
-from bugzilla.rhbugzilla import RHBugzilla
-from subprocess import Popen
 
+import six.moves.configparser
+from six.moves import input
+from six.moves.xmlrpc_client import Fault
+
+from bugzilla.rhbugzilla import RHBugzilla
 
 SETTINGS_FILE = os.path.join(os.environ['HOME'],
                              '.config',
@@ -62,6 +64,22 @@ logging.basicConfig()
 LOG = logging.getLogger("fedora-create-review")
 if '--debug' in sys.argv:
     LOG.setLevel(logging.DEBUG)
+
+
+def read_fas_user():
+    """ Try to read FAS username """
+    if os.path.exists(os.path.expanduser('~/.fedora.upn')):
+        with open(os.path.expanduser('~/.fedora.upn'), 'r') as f:
+            return f.read().replace('\n', '')
+
+    klist_line = 'Default principal: '
+    koutput = check_output('klist', universal_newlines=True).split('\n')
+    line = [l for l in koutput if l.startswith(klist_line)][0]
+    line = line[len(klist_line):]
+    if line.endswith('@FEDORAPROJECT.ORG'):
+        return line[:line.index('@')]
+
+    raise Exception('Could not determine FAS username')
 
 
 def create_conf(configfile):
@@ -95,7 +113,7 @@ def add_comment_build(output_build, bug):
     koji command and add a comment with this link on the review
     request.
     """
-    print 'Adding comment about the koji build'
+    print('Adding comment about the koji build')
     url = None
     for line in output_build.split('\n'):
         if 'Task info' in line:
@@ -129,7 +147,7 @@ class Settings(object):
         :arg configfile, name of the configuration file loaded.
         :arg sec, section of the configuration retrieved.
         """
-        parser = ConfigParser.ConfigParser()
+        parser = six.moves.configparser.ConfigParser()
         configfile = os.path.join(os.environ['HOME'], configfile)
         is_new = create_conf(configfile)
         parser.read(configfile)
@@ -156,7 +174,7 @@ class Settings(object):
         else:
             opts = set()
 
-        for name in self._dict.iterkeys():
+        for name in self._dict.keys():
             value = None
             if name in opts:
                 value = parser.get(section, name)
@@ -184,7 +202,7 @@ class ReviewRequest(object):
 
     def create_review_request(self, rename_request):
         """ Create the review request on the bugzilla. """
-        print 'Creating review'
+        print('Creating review')
         review_type = 'Review Request'
         if rename_request:
             review_type = 'Rename Request'
@@ -192,7 +210,7 @@ class ReviewRequest(object):
             'product': 'Fedora',
             'component': 'Package Review',
             'version': 'rawhide',
-            'short_desc': '%s: %s - %s' % (review_type,
+            'short_desc': '{}: {} - {}'.format(review_type,
                                            self.info['name'],
                                            self.info['summary']),
             'comment': BUG_COMMENT % (self.info['specurl'],
@@ -211,22 +229,22 @@ class ReviewRequest(object):
         try:
             bug = self.bzclient.createbug(**data)
             bug.refresh()
-        except Fault, ex:
-            print ex
+        except Fault as ex:
+            print(ex)
             self.login_bz()
             return self.create_review_request(rename_request)
         return bug
 
     def do_scratch_build(self, target='rawhide'):
         """ Starts a scratch build on koji. """
-        print 'Starting scratch build'
+        print('Starting scratch build')
         cmd = ['koji', 'build', '--scratch', target, self.srpmfile]
         self.log.debug(cmd)
         try:
-            proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
             output = proc.communicate()[0]
-        except OSError, err:
-            print "OSError : %s" % str(err)
+        except OSError as err:
+            print("OSError : %s" % str(err))
         return (output, proc.returncode)
 
     def fill_urls(self):
@@ -234,7 +252,7 @@ class ReviewRequest(object):
         info in the settings.
         """
         complement_url = self.settings.upload_target.split('public_html/')[1]
-        url = 'http://%s.fedorapeople.org/%s/' % (
+        url = 'https://{}.fedorapeople.org/{}/'.format(
             self.username, complement_url)
         self.info['specurl'] = url + os.path.basename(self.specfile)
         self.info['srpmurl'] = url + os.path.basename(self.srpmfile)
@@ -252,25 +270,25 @@ class ReviewRequest(object):
         """
         bugbz = self.bzclient.query(
             #  'bug_status': ['CLOSED'],
-            {'short_desc': "Request: {0} -".format(self.info['name']),
+            {'short_desc': "Request: {} -".format(self.info['name']),
              'short_desc_type': 'allwordssubstr',
              'query_format': 'advanced',
              'component': 'Package Review'})
 
         if bugbz:
-            print 'Reviews for a package of the same name have been found:'
+            print('Reviews for a package of the same name have been found:')
         for bug in bugbz:
-            print ' ', bug, '-', bug.resolution
-            print "\t", bug.url
+            print(' ', bug, '-', bug.resolution)
+            print("\t", bug.url)
 
         if bugbz:
-            usr_inp = raw_input('Do you want to proceed anyway? [Y/N]')
+            usr_inp = input('Do you want to proceed anyway? [Y/N]')
             if usr_inp.lower() == ''  or usr_inp.lower().startswith('n'):
                 raise FedoraCreateReviewError()
 
     def login_bz(self):
         """ Login into the bugzilla. """
-        username = raw_input('Bugzilla username: ')
+        username = input('Bugzilla username: ')
         self.bzclient.login(user=username,
                             password=getpass.getpass())
 
@@ -282,16 +300,16 @@ class ReviewRequest(object):
             bzurl = 'https://bugzilla.redhat.com'
         else:
             bzurl = 'https://partner-bugzilla.redhat.com'
-            print "Using test bugzilla at: " + bzurl
+            print("Using test bugzilla at: " + bzurl)
 
         self.username = args.username
         if not self.username:
             # pylint: disable=bare-except
             try:
-                self.username = fedora_cert.read_user_cert()
+                self.username = read_fas_user()
             except:
-                self.log.debug('Could not read Fedora cert, using login name')
-                self.username = raw_input('FAS username: ')
+                self.log.debug('Could not determine FAS username')
+                self.username = input('FAS username: ')
 
         self.bzclient = RHBugzilla(url="%s/xmlrpc.cgi" % bzurl)
         self.srpmfile = os.path.expanduser(args.srpmfile)
@@ -315,32 +333,32 @@ class ReviewRequest(object):
         bug = self.create_review_request(args.rename_request)
         if not args.no_build:
             add_comment_build(output_build, bug)
-        print 'Review created at: %s/show_bug.cgi?id=%s' % (bzurl,
-                                                            bug.id)
-        print bug
+        print('Review created at: {}/show_bug.cgi?id={}'.format(bzurl,
+                                                            bug.id))
+        print(bug)
 
     def retrieve_description(self):
         """ Retrieve the description tag from a spec file. """
-        description = self.spec.packages[0].header[1005]
+        description = self.spec.packages[0].header[1005].decode('utf-8')
         self.log.debug('Description: %s', description)
         return description
 
     def retrieve_name(self):
         """ Retrieve the name tag from a spec file. """
-        name = self.spec.packages[0].header[1000]
+        name = self.spec.packages[0].header[1000].decode('utf-8')
         self.log.debug('Name: %s', name)
         return name
 
     def retrieve_summary(self):
         """ Retrieve the summary tag from a spec file. """
-        summary = self.spec.packages[0].header[1004]
+        summary = self.spec.packages[0].header[1004].decode('utf-8')
         self.log.debug('Summary: %s', summary)
         return summary
 
     def upload_files(self):
         """ Upload the spec file and the src.rpm files into
         fedorapeople.org, ensuring readable mode."""
-        print 'Uploading files into fedorapeople'
+        print('Uploading files into fedorapeople')
         self.log.debug('Target: %s', self.settings.upload_target)
         for path in [self.specfile, self.srpmfile]:
             mode = os.stat(path)[0]
@@ -350,10 +368,10 @@ class ReviewRequest(object):
                self.username + "@" + self.settings.upload_target]
         self.log.debug(cmd)
         try:
-            proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
             output = proc.communicate()[0]
-        except OSError, err:
-            print "OSError : %s" % str(err)
+        except OSError as err:
+            print("OSError : %s" % str(err))
         return (output, proc.returncode)
 
 
@@ -389,7 +407,7 @@ if __name__ == '__main__':
     try:
         ReviewRequest().main()
     except Exception as err:                 # pylint: disable=broad-except
-        print err
+        print(err)
 
 
 # vim: set expandtab ts=4 sw=4:

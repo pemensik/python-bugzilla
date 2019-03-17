@@ -20,6 +20,7 @@
 Base class for FedoraReview tests
 '''
 
+from __future__ import print_function
 import os
 import os.path
 import shutil
@@ -27,7 +28,7 @@ import subprocess
 import sys
 import unittest2 as unittest
 
-from urllib import urlopen
+from six.moves.urllib.request import urlopen
 
 import srcpath                                   # pylint: disable=W0611
 from FedoraReview import Mock, ReviewDirs, Settings
@@ -36,9 +37,9 @@ from FedoraReview.review_helper import ReviewHelper
 
 STARTDIR = os.getcwd()
 
-VERSION = '0.6.1'
+VERSION = '0.7.0'
 
-RELEASE = '20'
+RELEASE = '28'
 
 try:
     urlopen('http://bugzilla.redhat.com')
@@ -68,7 +69,7 @@ class FR_TestCase(unittest.TestCase):
 
     def tearDown(self):
         if 'REVIEW_TEST_GIT_STATUS' in os.environ:
-            print
+            print()
             subprocess.call('git status -uno | grep  "modified:"',
                             shell=True)
         os.chdir(self.startdir)
@@ -144,7 +145,7 @@ class FR_TestCase(unittest.TestCase):
         self.assertEqual(rc, 0)
         sys.stdout = stdout
         checkdict = helper.checks.get_checks()
-        for check in checkdict.itervalues():
+        for check in checkdict.values():
             self.assertTrue(check.is_run)
             if check.is_passed or check.is_pending or check.is_failed:
                 self.assertIn(check.group, spec.groups_ok,

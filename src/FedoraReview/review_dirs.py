@@ -28,8 +28,8 @@ import os.path
 import shutil
 import tempfile
 
-from review_error import ReviewError
-from settings     import Settings
+from .review_error import ReviewError
+from .settings     import Settings
 
 SRPM              = 'srpm'
 SRPM_UNPACKED     = 'srpm-unpacked'
@@ -90,7 +90,7 @@ class _ReviewDirs(object):
                     buildlink = os.readlink(os.path.join(wd, 'BUILD'))
                 except OSError:
                     buildlink = None
-            logging.info("Clearing old review directory: " + wd)
+            logging.info("Clearing old review directory: %s", wd)
             shutil.rmtree(wd)
             os.mkdir(wd)
             if Settings.cache:
@@ -118,7 +118,7 @@ class _ReviewDirs(object):
                                                 ' new dir: ' + wd)
         self._create_and_copy_wd(wd, reuse_old)
         os.chdir(wd)
-        logging.info("Using review directory: " + wd)
+        logging.info("Using review directory: %s", wd)
         self.wdir = wd
         for d in self.WD_DIRS:
             if not os.path.exists(d):

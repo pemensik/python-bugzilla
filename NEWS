@@ -1,6 +1,15 @@
+0.7.0
+=====
+- FedoraReview has been ported to Python 3.
+- Support for generating reviews from COPR builds has been added.
+- The mechanics of processing packages has been updated for F28+
+- Remove remnants of code for using SSL certs for interacting with Koji
+- Drop PackageDB integration, as it is no longer part of Fedora infrastructure
+- Allow usage of custom mock configs
+- Drop EL5 support
+
 0.6.1
 =====
-
 - spec: Make plugin-ruby a separate package.
 - Fix handling of license files w blanks (bz #1229412).
 - Handle licensecheck crash gracefully (bz #1241481).

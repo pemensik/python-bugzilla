@@ -21,12 +21,12 @@
 ''' Basic definitions: AbstractCheck + descendants, TestResult.  '''
 
 import re
-import StringIO
+from six.moves import StringIO
 
 from abc import ABCMeta, abstractmethod
 from textwrap import TextWrapper
 
-from helpers_mixin import HelpersMixin
+from .helpers_mixin import HelpersMixin
 
 
 class _Attachment(object):
@@ -52,6 +52,24 @@ class _Attachment(object):
         s += '-' * len(self.header) + '\n'
         s += self.text
         return s
+
+    def __eq__(self, other):
+        return self.__cmp__(other) == 0
+
+    def __ne__(self, other):
+        return self.__cmp__(other) != 0
+
+    def __lt__(self, other):
+        return self.__cmp__(other) < 0
+
+    def __le__(self, other):
+        return self.__cmp__(other) <= 0
+
+    def __gt__(self, other):
+        return self.__cmp__(other) > 0
+
+    def __ge__(self, other):
+        return self.__cmp__(other) >= 0
 
     def __cmp__(self, other):
         if not hasattr(other, 'order_hint'):
@@ -288,7 +306,7 @@ class TestResult(object):
 
     def get_text(self):
         ''' Return printable representation of test. '''
-        strbuf = StringIO.StringIO()
+        strbuf = StringIO()
         main_lines = self.wrapper.wrap(self._leader + self.text)
         strbuf.write('\n'.join(main_lines))
         if self.output_extra and self.output_extra != "":

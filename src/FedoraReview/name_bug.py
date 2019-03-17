@@ -19,13 +19,13 @@ Handles -n, srpm and spec file already downloaded
 
 import os
 import os.path
-
 from glob import glob
-from review_dirs import ReviewDirs
-from settings import Settings
-from urlparse import urlparse
 
-from abstract_bug import AbstractBug
+from six.moves.urllib.parse import urlparse
+
+from .review_dirs import ReviewDirs
+from .settings import Settings
+from .abstract_bug import AbstractBug
 
 
 class NameBug(AbstractBug):
@@ -53,7 +53,7 @@ class NameBug(AbstractBug):
         pattern = os.path.join(ReviewDirs.startdir,
                                self.name + '*.src.rpm')
         srpms = glob(pattern)
-        if len(srpms) == 0:
+        if not srpms:
             raise self.BugError("Cannot find srpm: " + pattern)
         elif len(srpms) > 1:
             raise self.BugError("More than one srpm found for: "
@@ -65,7 +65,7 @@ class NameBug(AbstractBug):
         pattern = os.path.join(ReviewDirs.startdir,
                                self.name + '*.spec')
         specs = glob(pattern)
-        if len(specs) == 0:
+        if not specs:
             raise self.BugError("Cannot find spec: " + pattern)
         elif len(specs) > 1:
             raise self.BugError("More than one spec found for: "

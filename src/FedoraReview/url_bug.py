@@ -18,11 +18,11 @@ Tools handling resources identified with an url (download only).
 No xmlrpc involved, for better or worse.
 '''
 import os.path
-import urllib
+from six.moves.urllib.request import urlretrieve
 
-from BeautifulSoup import BeautifulSoup
+from bs4 import BeautifulSoup
 
-from abstract_bug import AbstractBug
+from .abstract_bug import AbstractBug
 
 
 class UrlBug(AbstractBug):
@@ -45,28 +45,31 @@ class UrlBug(AbstractBug):
         if self.bug_url.startswith('file://'):
             tmpfile = self.bug_url.replace('file://', '')
         else:
-            tmpfile = urllib.urlretrieve(self.bug_url)[0]
-        soup = BeautifulSoup(open(tmpfile))
+            tmpfile = urlretrieve(self.bug_url)[0]
+        soup = BeautifulSoup(open(tmpfile), features="lxml")
         links = soup.findAll('a')
         hrefs = [l.get('href') for l in links if l.get('href')]
         found = []
         for href in reversed(hrefs):
-            href = href.encode('ascii', 'ignore')
+            href = href.encode('ascii', 'ignore').decode('ascii')
             if '?' in href:
                 href = href[0: href.find('?')]
+            if not href.startswith('http://') and \
+                    not href.startswith('https://'):
+                href = self.bug_url + '/' + href
             if href.endswith(pattern):
                 found.append(href)
         return found
 
     def find_srpm_url(self):
         urls = self._find_urls_by_ending('.src.rpm')
-        if len(urls) == 0:
+        if not urls:
             raise self.BugError('Cannot find source rpm URL')
         self.srpm_url = urls[0]
 
     def find_spec_url(self):
         urls = self._find_urls_by_ending('.spec')
-        if len(urls) == 0:
+        if not urls:
             raise self.BugError('Cannot find spec file URL')
         self.spec_url = urls[0]
 

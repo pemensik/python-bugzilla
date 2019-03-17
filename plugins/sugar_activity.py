@@ -20,7 +20,7 @@
 from FedoraReview import CheckBase, RegistryBase
 
 _SUGAR_URL = \
-    'https://fedoraproject.org/wiki/Packaging:SugarActivityGuidelines#'
+    'https://docs.fedoraproject.org/en-US/packaging-guidelines/SugarActivityGuidelines/#'
 
 
 class Registry(RegistryBase):
@@ -46,7 +46,7 @@ class SugarActivityCheckNaming(SugarActivityCheckBase):
     ''' All activities MUST be named sugar-<activity name>  '''
     def __init__(self, base):
         SugarActivityCheckBase.__init__(self, base)
-        self.url = _SUGAR_URL + 'Naming'
+        self.url = _SUGAR_URL + '_naming'
         self.text = 'Sugar activities must be named sugar-<activity name>'
         self.type = 'MUST'
         self.automatic = True
@@ -62,7 +62,7 @@ class SugarActivityCheckBuildRequires(SugarActivityCheckBase):
     ''' All activities requires sugar-toolkit to build '''
     def __init__(self, base):
         SugarActivityCheckBase.__init__(self, base)
-        self.url = _SUGAR_URL + 'Necessary_BuildRequires'
+        self.url = _SUGAR_URL + '_necessary_buildrequires'
         self.text = 'Sugar activities depend on sugar-toolkit'
         self.type = 'MUST'
         self.automatic = True
@@ -76,7 +76,7 @@ class SugarActivityCheckRuntimeDeps(SugarActivityCheckBase):
     ''' All runtime dependency information MUST be manually added. '''
     def __init__(self, base):
         SugarActivityCheckBase.__init__(self, base)
-        self.url = _SUGAR_URL + 'Runtime_Dependencies'
+        self.url = _SUGAR_URL + '_runtime_dependencies'
         self.text = 'All runtime dependency information need to be' \
                     ' manually added.'
         self.type = 'MUST'

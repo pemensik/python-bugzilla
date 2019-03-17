@@ -44,9 +44,6 @@ x = Check
 [s]  Sources used to build the package matches the upstream source, as provided in the spec URL.
 	Semi-automatic - if the source is a valid url, md5 is checked. otherwise, a warning is shown to check the source package against CVS
 
-[m]  All build dependencies are listed in BuildRequires, except for any that are listed in the exceptions section of Packaging Guidelines[5].
-	Manual
-
 [m]  Package must own all directories that it creates or must require other packages for directories it uses.
 	Manual - insanely costly
 
@@ -162,9 +159,8 @@ or
 *** REJECTED ***
 ================
 
-[1] https://fedoraproject.org/wiki/Packaging:NamingGuidelines
-[2] https://fedoraproject.org/wiki/Packaging:Guidelines
-[3] https://fedoraproject.org/wiki/Packaging:LicensingGuidelines
+[1] https://docs.fedoraproject.org/en-US/packaging-guidelines/Naming/
+[2] https://docs.fedoraproject.org/en-US/packaging-guidelines/
+[3] https://docs.fedoraproject.org/en-US/packaging-guidelines/LicensingGuidelines/
 [4] https://fedoraproject.org/wiki/Licensing:Main
-[5] https://fedoraproject.org/wiki/Packaging/Guidelines#Exceptions_2 
-[6] https://fedoraproject.org/wiki/Packaging:Java#Filenames
+[6] https://docs.fedoraproject.org/en-US/packaging-guidelines/Java/#_filenames

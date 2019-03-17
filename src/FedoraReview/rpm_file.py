@@ -22,8 +22,8 @@ Binary rpm file management.
 import os
 import rpm
 
-from mock import Mock
-from settings import Settings
+from .mock import Mock
+from .settings import Settings
 
 
 class RpmFile(object):
@@ -33,7 +33,9 @@ class RpmFile(object):
     # pylint: disable=W0212
 
     def __init__(self, pkg_name, version, release):
-        ''' Create a RPM wrapper given a package name. '''
+        '''
+        Create a RPM wrapper given a package name.
+        '''
         self.log = Settings.get_logger()
         self._inited = False
         self.name = pkg_name
@@ -50,9 +52,9 @@ class RpmFile(object):
         eq = rpm.RPMSENSE_EQUAL
         for ix in range(0, len(names) - 1):
             if not versions[ix]:
-                dp.append(names[ix])
+                dp.append(names[ix].decode('utf-8'))
                 continue
-            s = names[ix] + ' '
+            s = names[ix].decode('utf-8') + ' '
             if sense[ix] and eq:
                 s += '= '
             elif sense[ix] and lt:
@@ -61,8 +63,8 @@ class RpmFile(object):
                 s += '> '
             else:
                 s += 'What? : ' + bin(sense[ix])
-                self.log.warning("Bad RPMSENSE: " + bin(sense[ix]))
-            s += versions[ix]
+                self.log.warning("Bad RPMSENSE: %s", bin(sense[ix]))
+            s += versions[ix].decode('utf-8')
             dp.append(s)
         return dp
 
@@ -70,20 +72,25 @@ class RpmFile(object):
         ''' Lazy init, we have no rpms until they are built. '''
         if self._inited:
             return
+
+        ts = rpm.TransactionSet()
+        ts.setVSFlags(rpm._RPMVSF_NOSIGNATURES)
+
         self.filename = Mock.get_package_rpm_path(self)
         fd = os.open(self.filename, os.O_RDONLY)
-        self.header = rpm.TransactionSet().hdrFromFdno(fd)
+        self.header = ts.hdrFromFdno(fd)
         os.close(fd)
         self._inited = True
 
     # RPMTAG_POSTTRANSPROG are given as list on F18, but not before
     def header_to_str(self, tag):
         ''' Convert header in a string, to cope with API changes in F18'''
-        if isinstance(self.header[tag], dict) or isinstance(self.header[tag],
-                                                            list):
-            return ' '.join(self.header[tag])
+        if isinstance(self.header[tag], (dict, list)):
+            return b' '.join(self.header[tag]).decode('utf-8')
+        elif self.header[tag]:
+            return self.header[tag].decode('utf-8')
         else:
-            return self.header[tag]
+            return None
 
     def _scriptlet(self, prog_tag, script_tag):
         ''' Return inline -p script, script or None. '''
@@ -136,19 +143,19 @@ class RpmFile(object):
     def filelist(self):
         ''' List of files in this rpm (expanded). '''
         self.init()
-        return self.header[rpm.RPMTAG_FILENAMES]
+        return [x.decode('utf-8') for x in self.header[rpm.RPMTAG_FILENAMES]]
 
     @property
     def requires(self):
         ''' List of requires, also auto-generated for rpm. '''
         self.init()
-        return self.header[rpm.RPMTAG_REQUIRES]
+        return [x.decode('utf-8') for x in self.header[rpm.RPMTAG_REQUIRES]]
 
     @property
     def provides(self):
         ''' List of provides, also auto-generated for rpm. '''
         self.init()
-        return self.header[rpm.RPMTAG_PROVIDES]
+        return [x.decode('utf-8') for x in self.header[rpm.RPMTAG_PROVIDES]]
 
     @property
     def format_requires(self):

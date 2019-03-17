@@ -23,7 +23,7 @@ try:
 except ImportError:
     from FedoraReview.el_compat import check_output
 
-from settings import Settings
+from .settings import Settings
 
 
 def init():
@@ -32,7 +32,14 @@ def init():
     # Might be solvable, see
     # https://bugs.launchpad.net/ubuntu/+source/packagekit/+bug/1008106
     try:
-        check_output(['dnf', 'makecache'])
+        check_output(['mock', '-r', Settings.mock_config, '-qn', 'install',
+                      'dnf'])
+    except subprocess.CalledProcessError:
+        Settings.get_logger().warning(
+            "Cannot install dnf, trouble ahead")
+    try:
+        check_output(['mock', '-r', Settings.mock_config, '-qn',
+                      '--enable-network', 'shell', 'dnf makecache'])
     except subprocess.CalledProcessError:
         Settings.get_logger().warning(
             "Cannot run dnf makecache, trouble ahead")
@@ -46,22 +53,49 @@ def list_deps(pkgs):
     if not pkgs:
         return []
 
-    cmd = ['dnf', 'repoquery', '-q', '-C', '--requires', '--resolve']
-    cmd.extend(list(set(pkgs)))
-    Settings.get_logger().debug("Running: " + ' '.join(cmd))
+    cmd = ['mock', '-r', Settings.mock_config, '-qn', '--enable-network',
+           'shell', 'dnf repoquery -q -C --requires --resolve ' +
+           ' '.join(list(set(pkgs)))]
+    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
     try:
-        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
-        Settings.get_logger().warning("Cannot run " + " ".join(cmd))
+        Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
     deps = []
     while True:
         try:
-            line = dnf.stdout.next().strip()
+            line = next(dnf.stdout).strip()
         except StopIteration:
             return list(set(deps))
         name = line.rsplit('.', 2)[0]
         deps.append(name.rsplit('-', 2)[0])
+
+
+def list_provides(pkgs):
+    ''' Return list of all provides for named pkgs (scalar or list). '''
+
+    if not isinstance(pkgs, list):
+        pkgs = [pkgs]
+    if not pkgs:
+        return []
+
+    cmd = ['mock', '-r', Settings.mock_config, '-qn', '--enable-network',
+           'shell', 'dnf repoquery -q -C --provides '
+           + ' '.join(list(set(pkgs)))]
+    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
+    try:
+        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
+    except OSError:
+        Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
+        return []
+    provides = []
+    while True:
+        try:
+            line = next(dnf.stdout).strip()
+        except StopIteration:
+            return list(set(provides))
+        provides.append(line)
 
 
 def resolve(reqs):
@@ -82,19 +116,20 @@ def resolve(reqs):
 
 def resolve_one(req):
     ''' Return the packages providing the req symbol. '''
-    cmd = ['dnf', 'repoquery', '-C', '--whatprovides', req]
-    Settings.get_logger().debug("Running: " + ' '.join(cmd))
+    cmd = ['mock', '-r', Settings.mock_config, '-qn', '--enable-network',
+           'shell', 'dnf repoquery -C --whatprovides "' + req + '"']
+    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
 
     try:
-        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+        dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
-        Settings.get_logger().warning("Cannot run " + " ".join(cmd))
+        Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
 
     pkgs = []
     while True:
         try:
-            line = dnf.stdout.next().strip()
+            line = next(dnf.stdout).strip()
         except StopIteration:
             return list(set(pkgs))
 
@@ -111,14 +146,14 @@ def list_dirs(pkg_filename):
 
     cmd = ['rpm', '-ql', '--dump', '-p', pkg_filename]
     try:
-        rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+        rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
-        Settings.get_logger().warning("Cannot run " + " ".join(cmd))
+        Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
     dirs = []
     while True:
         try:
-            line = rpm.stdout.next().strip()
+            line = next(rpm.stdout).strip()
         except StopIteration:
             return dirs
         try:
@@ -127,7 +162,7 @@ def list_dirs(pkg_filename):
             # E. g., when given '(contains no files)'
             continue
         mode = int(mode, 8)
-        if mode & 040000:
+        if mode & 0o40000:
             dirs.append(path)
 
 
@@ -140,10 +175,13 @@ def list_owners(paths):
 
     owners = []
     paths_to_exam = list(paths)
-    for i in range(len(paths)):
-        p = subprocess.Popen(['rpm', '--qf', '%{NAME}\n', '-qf', paths[i]],
+    for path in paths:
+        p = subprocess.Popen(['mock', '-r', Settings.mock_config, '-qn',
+                              '--enable-network', 'shell',
+                              'rpm --qf %{NAME}\n -qf ' + path],
                              stdout=subprocess.PIPE,
-                             stderr=subprocess.PIPE)
+                             stderr=subprocess.PIPE,
+                             universal_newlines=True)
         path_owners = p.communicate()[0].split()
         if p.returncode != 0:
             continue
@@ -153,13 +191,14 @@ def list_owners(paths):
                 [p for p in path_owners if not p.startswith('error:')]
         if not path_owners or not path_owners[0]:
             continue
-        paths_to_exam.remove(paths[i])
+        paths_to_exam.remove(path)
         owners.extend(path_owners)
     for path in paths_to_exam:
-        cmd = ['dnf', 'repoquery', '-C', '--quiet', '--file', path]
-        Settings.get_logger().debug("Running: " + ' '.join(cmd))
+        cmd = ['mock', '-r', Settings.mock_config, '-qn', '--enable-network',
+               'shell', 'dnf repoquery -C --quiet --file ' + path]
+        Settings.get_logger().debug("Running: %s", ' '.join(cmd))
         try:
-            lines = check_output(cmd).split()
+            lines = check_output(cmd, universal_newlines=True).split()
             lines = [l.strip() for l in lines]
             if not lines or not lines[0]:
                 continue
@@ -167,7 +206,7 @@ def list_owners(paths):
             lines = [l.rsplit('-', 2)[0] for l in lines]
             owners.extend(list(set(lines)))
         except subprocess.CalledProcessError:
-            Settings.get_logger().error("Cannot run " + " ".join(cmd))
+            Settings.get_logger().error("Cannot run %s", " ".join(cmd))
             return owners
     return owners
 
@@ -179,12 +218,12 @@ def list_paths(pkgs):
     if not isinstance(pkgs, list):
         pkgs = [pkgs]
 
-    cmd = ['dnf', 'repoquery', '-C', '-l']
-    cmd.extend(list(set(pkgs)))
+    cmd = ['mock', '-r', Settings.mock_config, '-qn', '--enable-network',
+           'shell', 'dnf repoquery -C -l ' + ' '.join(list(set(pkgs)))]
 
-    Settings.get_logger().debug("Running: " + ' '.join(cmd))
+    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
     try:
-        paths = check_output(cmd)
+        paths = check_output(cmd, universal_newlines=True)
     except OSError:
         Settings.get_logger().warning("Cannot run dnf repoquery")
         return []
@@ -194,18 +233,18 @@ def list_paths(pkgs):
 def listpaths(pkg_filename):
     ''' Return lists of files and dirs in local pkg. '''
 
-    cmd = ['rpm', '-ql', '--dump', '-p', pkg_filename]
-    Settings.get_logger().debug("Running: " + ' '.join(cmd))
+    cmd = ['rpm', '-ql', '--dump', '--nosignature', '-p', pkg_filename]
+    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
     try:
-        rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+        rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
-        Settings.get_logger().warning("Cannot run " + " ".join(cmd))
+        Settings.get_logger().warning("Cannot run %s", " ".join(cmd))
         return []
     files = []
     dirs = []
     while True:
         try:
-            line = rpm.stdout.next().strip()
+            line = next(rpm.stdout).strip()
         except StopIteration:
             return dirs, files
         try:
@@ -214,7 +253,7 @@ def listpaths(pkg_filename):
             # E. g., when given '(contains no files)'
             continue
         mode = int(mode, 8)
-        if mode & 040000:
+        if mode & 0o40000:
             dirs.append(path)
         else:
             files.append(path)

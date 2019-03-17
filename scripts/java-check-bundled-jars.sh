@@ -2,7 +2,7 @@
 # @deprecates: CheckBundledJars
 # @group: Java
 # @type: MUST
-# @url:http://fedoraproject.org/wiki/Packaging:Java#Pre-built_JAR_files_.2F_Other_bundled_software'
+# @url:https://docs.fedoraproject.org/en-US/packaging-guidelines/Java/#_pre_built_dependencies
 # @text: Bundled jar/class files should be removed before build
 
 cd BUILD &>/dev/null || {

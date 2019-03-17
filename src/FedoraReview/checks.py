@@ -27,13 +27,13 @@ import time
 from operator import attrgetter
 from straight.plugin import load                  # pylint: disable=F0401
 
-from datasrc import RpmDataSource, BuildFilesSource, SourcesDataSource
-from settings import Settings
-from srpm_file import SRPMFile
-from spec_file import SpecFile
-from review_error import ReviewError
-from xdg_dirs import XdgDirs
-from reports import write_xml_report, write_template
+from .datasrc import RpmDataSource, BuildFilesSource, SourcesDataSource
+from .settings import Settings
+from .srpm_file import SRPMFile
+from .spec_file import SpecFile
+from .review_error import ReviewError
+from .xdg_dirs import XdgDirs
+from .reports import write_xml_report, write_template
 
 
 _BATCH_EXCLUDED = 'CheckBuild,CheckPackageInstalls,CheckRpmlintInstalled,' \
@@ -62,11 +62,11 @@ class _CheckDict(dict):
 
         def log_duplicate(first, second):
             ''' Log warning for duplicate test. '''
-            self.log.warning("Duplicate checks %s in %s, %s in %s" %
-                             (first.name, first.defined_in,
-                              second.name, second.defined_in))
+            self.log.warning("Duplicate checks %s in %s, %s in %s",
+                             first.name, first.defined_in, second.name,
+                             second.defined_in)
 
-        if key in self.iterkeys():
+        if key in self.keys():
             log_duplicate(value, self[key])
         dict.__setitem__(self, key, value)
         value.checkdict = self
@@ -76,7 +76,7 @@ class _CheckDict(dict):
             raise TypeError("update: at most 1 arguments, got %d" %
                             len(args))
         other = dict(*args, **kwargs)
-        for key in other.iterkeys():
+        for key in other.keys():
             self[key] = other[key]
 
     def add(self, check):
@@ -109,16 +109,16 @@ class _CheckDict(dict):
 
         def log_kill(victim, killer):
             ''' Log test skipped due to deprecation. '''
-            self.log.debug("Skipping %s in %s, deprecated by %s in %s" %
-                           (victim.name, victim.defined_in,
-                            killer.name, killer.defined_in))
+            self.log.debug("Skipping %s in %s, deprecated by %s in %s",
+                           victim.name, victim.defined_in, killer.name,
+                           killer.defined_in)
 
         value = self[key]
         for victim in value.deprecates:
-            if victim in self.iterkeys():
+            if victim in self.keys():
                 log_kill(self[victim], value)
                 del self[victim]
-        for killer in self.itervalues():
+        for killer in self.values():
             if key in killer.deprecates:
                 log_kill(value, killer)
                 return
@@ -221,7 +221,7 @@ class _ChecksLoader(object):
                 self.checkdict[c].result = None
                 self.checkdict[c].is_disabled = True
             else:
-                self.log.warn("I can't remove check: " + c)
+                self.log.warn("I can't remove check: %s", c)
 
     def set_single_check(self, check):
         ''' Remove all checks but arg and it's deps. '''
@@ -235,7 +235,7 @@ class _ChecksLoader(object):
     def get_plugins(self, state='true_or_false'):
         ''' Return list of groups (i. e., plugins) being active/passive. '''
         plugins = []
-        for p in self.groups.iterkeys():
+        for p in self.groups.keys():
             if state != 'true_or_false':
                 r = self.groups[p]
                 if r.is_user_enabled():
@@ -286,8 +286,8 @@ class Checks(_ChecksLoader):
         ''' Write hidden file usable when writing tests. '''
         with open('.testlog.txt', 'w') as f:
             for r in results:
-                f.write('\n' + 24 * ' '
-                        + "('%s', '%s')," % (r.state, r.name))
+                f.write('\n' + 24 * ' ' +
+                        "('{}', '{}'),".format(r.state, r.name))
 
     def _ready_to_run(self, name):
         """
@@ -305,9 +305,9 @@ class Checks(_ChecksLoader):
                 return False
         for dep in check.needs:
             if dep not in self.checkdict:
-                self.log.warning('%s depends on deprecated %s' %
-                                 (name, dep))
-                self.log.warning('Removing %s, cannot resolve deps' %
+                self.log.warning('%s depends on deprecated %s',
+                                 name, dep)
+                self.log.warning('Removing %s, cannot resolve deps',
                                  name)
                 del self.checkdict[name]
                 return True
@@ -317,7 +317,7 @@ class Checks(_ChecksLoader):
 
     def deprecate(self):
         ''' Mark all deprecated tests as run. '''
-        allkeys = list(self.checkdict.iterkeys())
+        allkeys = list(self.checkdict.keys())
         for c in allkeys:
             if c not in self.checkdict:
                 continue
@@ -326,15 +326,15 @@ class Checks(_ChecksLoader):
 
     def _get_ready_to_run(self):
         ''' Return checks ready to run, deprecating checks first. '''
-        names = list(self.checkdict.iterkeys())
-        tests_to_run = filter(self._ready_to_run, names)
+        names = self.checkdict.keys()
+        tests_to_run = (n for n in names if self._ready_to_run(n))
         return sorted(tests_to_run,
                       key=lambda t: len(self.checkdict[t].deprecates),
                       reverse=True)
 
     def is_external_plugin_installed(self, group_name):
         ''' Return True if external plugin install for given group. '''
-        for reg_group, registry in self.groups.iteritems():
+        for reg_group, registry in self.groups.items():
             basename = reg_group.split('.')[0]
             if basename == group_name and registry.external_plugin:
                 return True
@@ -348,11 +348,11 @@ class Checks(_ChecksLoader):
             check = self.checkdict[name]
             if check.is_run:
                 return
-            self.log.debug('Running check: ' + name)
+            self.log.debug('Running check: %s', name)
             check.run()
             now = time.time()
-            self.log.debug('    %s completed: %.3f seconds'
-                           % (name, (now - self._clock)))
+            self.log.debug('    %s completed: %.3f seconds', name,
+                           now - self._clock)
             self._clock = now
             attachments.extend(check.attachments)
             result = check.result
@@ -388,8 +388,8 @@ class Checks(_ChecksLoader):
         else:
             with open('.testlog.txt', 'w') as f:
                 for r in results:
-                    f.write('\n' + 24 * ' '
-                            + "('%s', '%s')," % (r.state, r.name))
+                    f.write('\n' + 24 * ' ' +
+                            "('{}', '{}'),".format(r.state, r.name))
 
 
 # vim: set expandtab ts=4 sw=4:

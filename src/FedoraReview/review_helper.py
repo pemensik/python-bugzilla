@@ -22,22 +22,24 @@
 Tools for helping Fedora package reviewers
 '''
 
-import ansi
+from __future__ import print_function
 import os.path
 import sys
 import time
 
-from bugzilla_bug import BugzillaBug
-from check_base import SimpleTestResult
-from checks import Checks, ChecksLister
-from mock import Mock
-from name_bug import NameBug
-from review_dirs import ReviewDirs
-from review_error import ReviewError, SpecParseReviewError
-from settings import Settings
-from url_bug import UrlBug
-from version import __version__, BUILD_FULL
-from reports import write_xml_report
+from . import ansi
+from .bugzilla_bug import BugzillaBug
+from .check_base import SimpleTestResult
+from .checks import Checks, ChecksLister
+from .mock import Mock
+from .name_bug import NameBug
+from .review_dirs import ReviewDirs
+from .review_error import ReviewError, SpecParseReviewError
+from .settings import Settings
+from .url_bug import UrlBug
+from .copr_bug import CoprBug
+from .version import __version__, BUILD_FULL
+from .reports import write_xml_report
 
 
 _EXIT_MESSAGE = """\
@@ -75,14 +77,12 @@ class ReviewHelper(object):
     def _do_report(self, outfile=None):
         ''' Create a review report'''
         clock = time.time()
-        self.log.info('Getting .spec and .srpm Urls from : '
-                      + self.bug.get_location())
 
         Settings.dump()
         if not self.bug.find_urls():
             raise self.HelperError('Cannot find .spec or .srpm URL(s)')
-        self.log.debug("find_urls completed: %.3f"
-                       % (time.time() - clock))
+        self.log.debug("find_urls completed: %.3f",
+                       time.time() - clock)
         clock = time.time()
 
         if not ReviewDirs.is_inited:
@@ -93,7 +93,7 @@ class ReviewHelper(object):
 
         if not self.bug.download_files():
             raise self.HelperError('Cannot download .spec and .srpm')
-        self.log.debug("Url download completed: %.3f" % (time.time() - clock))
+        self.log.debug("Url download completed: %.3f", time.time() - clock)
 
         Settings.name = self.bug.get_name()
         self._run_checks(self.bug.spec_file, self.bug.srpm_file, outfile)
@@ -117,23 +117,23 @@ class ReviewHelper(object):
             self.checks.run_checks(output=output,
                                    writedown=not Settings.no_report)
         if not Settings.no_report:
-            print apply_color("Review template in: " + self.outfile,
-                              ansi.green)
-            print apply_color(_EXIT_MESSAGE, ansi.red)
+            print(apply_color("Review template in: " + self.outfile,
+                              ansi.green))
+            print(apply_color(_EXIT_MESSAGE, ansi.red))
 
     @staticmethod
     def _list_flags():
         ''' List all flags in simple, user-friendly format. '''
         checks_lister = ChecksLister()
-        for flag in checks_lister.flags.itervalues():
-            print flag.name + ': ' + flag.doc
+        for flag in checks_lister.flags.values():
+            print(flag.name + ': ' + flag.doc)
 
     @staticmethod
     def _list_plugins():
         ''' --display-plugins implementation. '''
         checks_lister = ChecksLister()
         plugins = checks_lister.get_plugins()
-        print ', '.join(plugins)
+        print(', '.join(plugins))
 
     @staticmethod
     def _list_checks():
@@ -142,58 +142,57 @@ class ReviewHelper(object):
         def list_data_by_file(files, checks_list):
             ''' print filename + flags and checks defined in it. '''
             for f in sorted(files):
-                print 'File:  ' + f
-                flags_by_src = filter(lambda c: c.defined_in == f,
-                                      checks_lister.flags.itervalues())
+                print('File:  ' + f)
+                flags_by_src = [c for c in checks_lister.flags.values()
+                                if c.defined_in == f]
                 for flag in flags_by_src:
-                    print 'Flag: ' + flag.name
-                files_per_src = filter(lambda c: c.defined_in == f,
-                                       checks_list)
-                groups = list(set([c.group for c in files_per_src]))
+                    print('Flag: ' + flag.name)
+                files_per_src = [c for c in checks_list
+                                 if c.defined_in == f]
+                groups = list({c.group for c in files_per_src})
                 for group in sorted(groups):
 
                     def check_match(c):
                         ''' check in correct group and file? '''
                         return c.group == group and c.defined_in == f
 
-                    checks = filter(check_match, checks_list)
+                    checks = [c for c in checks_list if check_match(c)]
                     if checks == []:
                         continue
-                    print 'Group: ' + group
+                    print('Group: ' + group)
                     for c in sorted(checks):
-                        print '    %s: %s' % (c.name, c.text)
-                print
+                        print('    {}: {}'.format(c.name, c.text))
+                print()
 
         checks_lister = ChecksLister()
-        checks_list = list(checks_lister.get_checks().itervalues())
-        files = list(set([c.defined_in for c in checks_list]))
+        checks_list = list(checks_lister.get_checks().values())
+        files = list({c.defined_in for c in checks_list})
         list_data_by_file(files, checks_list)
-        deps_list = filter(lambda c: c.needs != [] and
-                           c.needs != ['CheckBuildCompleted'],
-                           checks_list)
+        deps_list = [c for c in checks_list
+                     if c.needs != [] and c.needs != ['CheckBuildCompleted']]
         for dep in deps_list:
-            print'Dependencies: ' + dep.name + ': ' + \
-                os.path.basename(dep.defined_in)
+            print('Dependencies: ' + dep.name + ': ' +
+                  os.path.basename(dep.defined_in))
             for needed in dep.needs:
-                print '     ' + needed
-        deprecators = filter(lambda c: c.deprecates != [], checks_list)
+                print('     ' + needed)
+        deprecators = [c for c in checks_list if c.deprecates != []]
         for dep in deprecators:
-            print 'Deprecations: ' + dep.name + ': ' + \
-                os.path.basename(dep.defined_in)
+            print('Deprecations: ' + dep.name + ': ' +
+                  os.path.basename(dep.defined_in))
             for victim in dep.deprecates:
-                print '    ' + victim
+                print('    ' + victim)
 
     @staticmethod
     def _print_version():
         ''' Handle --version option. '''
         # pylint: disable=superfluous-parens
-        print('fedora-review version ' + __version__ + ' ' + BUILD_FULL)
+        print(('fedora-review version ' + __version__ + ' ' + BUILD_FULL))
         print('external plugins:')
         checks_lister = ChecksLister()
-        for registry in checks_lister.groups.itervalues():
+        for registry in checks_lister.groups.values():
             if registry.external_plugin:
-                print "{r.group} version {r.version} {r.build_id}".format(
-                    r=registry)
+                print("{r.group} version {r.version} {r.build_id}".format(
+                    r=registry))
 
     def _do_run(self, outfile=None):
         ''' Initiate, download url:s, run checks a write report. '''
@@ -212,13 +211,17 @@ class ReviewHelper(object):
             self._list_plugins()
             make_report = False
         elif Settings.url:
-            self.log.info("Processing bug on url: " + Settings.url)
+            self.log.info("Processing bug on url: %s", Settings.url)
             self.bug = UrlBug(Settings.url)
+        elif Settings.copr_build_descriptor:
+            self.log.info("Processing COPR build: %s",
+                          Settings.copr_build_descriptor)
+            self.bug = CoprBug(Settings.copr_build_descriptor)
         elif Settings.bug:
-            self.log.info("Processing bugzilla bug: " + Settings.bug)
+            self.log.info("Processing bugzilla bug: %s", Settings.bug)
             self.bug = BugzillaBug(Settings.bug)
         elif Settings.name:
-            self.log.info("Processing local files: " + Settings.name)
+            self.log.info("Processing local files: %s", Settings.name)
             self.bug = NameBug(Settings.name)
         if make_report:
             if not Mock.is_available() and not Settings.prebuilt:
@@ -229,9 +232,8 @@ class ReviewHelper(object):
         ''' Load urls, run checks and make report, '''
         # pylint: disable=bare-except
         started_at = time.time()
-        self.log.debug('fedora-review ' + __version__ + ' ' +
-                       BUILD_FULL + ' started')
-        self.log.debug("Command  line: " + ' '.join(sys.argv))
+        self.log.debug('fedora-review %s %s started', __version__, BUILD_FULL)
+        self.log.debug("Command  line: %s", ' '.join(sys.argv))
         try:
             rcode = 0
             self._do_run(outfile)
@@ -242,7 +244,7 @@ class ReviewHelper(object):
                                           "Can't parse the spec file: ",
                                           str(err))
                 write_xml_report(nvr, [result])
-            self.log.debug("ReviewError: " + str(err), exc_info=True)
+            self.log.debug("ReviewError: %s", str(err), exc_info=True)
             if not err.silent:
                 msg = 'ERROR: ' + str(err)
                 if err.show_logs:
@@ -252,10 +254,10 @@ class ReviewHelper(object):
         except:
             self.log.debug("Exception down the road...", exc_info=True)
             self.log.error('Exception down the road...'
-                           '(logs in ' + Settings.session_log + ')')
+                           '(logs in %s)', Settings.session_log)
             rcode = 1
-        self.log.debug("Report completed:  %.3f seconds"
-                       % (time.time() - started_at))
+        self.log.debug("Report completed:  %.3f seconds",
+                       time.time() - started_at)
         return rcode
 
 
