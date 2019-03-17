@@ -20,7 +20,6 @@ Plugin module acting as an interface between, simple, shell-based plugins
 and the regular python plugins.
 """
 
-import logging  # pylint: disable=W0611
 import os
 import os.path
 import re

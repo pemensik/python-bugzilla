@@ -38,7 +38,7 @@ except ImportError:
     from FedoraReview.el_compat import check_output
 
 import srcpath  # pylint: disable=W0611
-from FedoraReview import AbstractCheck, Mock, ReviewDirs
+from FedoraReview import Mock, ReviewDirs
 from FedoraReview import ReviewError, Settings
 
 from FedoraReview.checks import Checks
@@ -79,8 +79,12 @@ class TestMisc(FR_TestCase):
         if os.path.exists(vers_path):
             os.unlink(vers_path)
         import FedoraReview.version
+        try:
+            reload(FedoraReview.version)
+        except NameError:
+            from importlib import reload
+            reload(FedoraReview.version)
 
-        reload(FedoraReview.version)
         self.assertTrue(os.path.exists(vers_path))
         self.assertEqual(FedoraReview.__version__, VERSION)
 
@@ -113,7 +117,7 @@ class TestMisc(FR_TestCase):
         bug = NameBug("perl-RPM-Specfile")
         bug.find_urls()
         bug.download_files()
-        checks = Checks(bug.spec_file, bug.srpm_file)  # pylint: disable=W0612
+        Checks(bug.spec_file, bug.srpm_file)
         src = BuildFilesSource()
         files = src.get_filelist()
         self.assertEqual(len(files), 8)
@@ -238,7 +242,7 @@ class TestMisc(FR_TestCase):
         self.init_test("test_misc", argv=["-n", "python-test", "--cache", "--no-build"])
         checks = ChecksMockup()
         checks.log = self.log
-        checks.flags = flags
+        # checks.flags = flags
         check = CheckCleanBuildroot(checks)
         check.checks.spec = SpecFile(os.path.join(os.getcwd(), "rm_buildroot.spec"))
         check.run()
@@ -320,8 +324,7 @@ class TestMisc(FR_TestCase):
         bug.find_urls()
         bug.download_files()
         with self.assertRaises(ReviewError):
-            # pylint: disable=W0612
-            checks = Checks(bug.spec_file, bug.srpm_file)
+            Checks(bug.spec_file, bug.srpm_file)
 
     def test_flags_4(self):
         """ Flag defined in shell script , set by user to value """
@@ -812,7 +815,7 @@ class TestMisc(FR_TestCase):
 
         c = TestCheck("a-sourcefile")
         checkdict = _CheckDict()
-        l.add(c)
+        checkdict.add(c)
         self.assertEqual(len(checkdict), 1)
         self.assertEqual(c.checkdict, checkdict)
         c1 = TestCheck("sourcefile-1")

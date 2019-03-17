@@ -16,17 +16,11 @@ from __future__ import print_function
 import os
 import os.path
 import sys
-import subprocess
 
 main_dir = os.path.dirname(os.path.realpath(__file__))
 
 pkg_dir = os.path.join(main_dir, "src")
 sys.path.insert(0, pkg_dir)
-
-try:
-    from subprocess import check_output
-except ImportError:
-    from FedoraReview.el_compat import check_output
 
 from FedoraReview.review_helper import ReviewHelper  # noqa
 
