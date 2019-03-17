@@ -133,7 +133,7 @@ mock --quiet -r fedora-28-i386 --uniqueext=hugo --init
 %{_datadir}/%{name}/plugins
 %exclude %{_datadir}/%{name}/plugins/ruby.py
 %{_datadir}/%{name}/scripts
-%{_datadir}/%{name}/pep8.conf
+%{_datadir}/%{name}/pycodestyle.conf
 %{_datadir}/%{name}/pylint.conf
 
 %files plugin-ruby
