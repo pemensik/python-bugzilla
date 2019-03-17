@@ -108,9 +108,7 @@ class CheckBundledLibs(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = (
-            "https://docs.fedoraproject.org/en-US/packaging-guidelines/#bundling"
-        )
+        self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/#bundling"
         self.text = "Package contains no bundled libraries without FPC exception."
         self.automatic = True
         self.type = "MUST"
@@ -430,9 +428,7 @@ class CheckDistTag(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = (
-            "https://docs.fedoraproject.org/en-US/packaging-guidelines/DistTag/"
-        )
+        self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/DistTag/"
         self.text = "Dist tag is present."
         self.automatic = True
         self.type = "MUST"
@@ -619,9 +615,7 @@ class CheckLargeDocs(GenericCheckBase):
             "https://docs.fedoraproject.org/en-US"
             "/packaging-guidelines/#_documentation"
         )
-        self.text = (
-            "Large documentation files are in a -doc subpackage, if required."
-        )
+        self.text = "Large documentation files are in a -doc subpackage, if required."
         self.automatic = False
         self.type = "MUST"
 
@@ -642,9 +636,7 @@ class CheckLicenseField(GenericCheckBase):
             "/packaging-guidelines/LicensingGuidelines/"
             "#_valid_license_short_names"
         )
-        self.text = (
-            "License field in the package spec file matches the actual license."
-        )
+        self.text = "License field in the package spec file matches the actual license."
         self.automatic = True
         self.type = "MUST"
 
@@ -872,9 +864,7 @@ class CheckMacros(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = (
-            "https://docs.fedoraproject.org/en-US/packaging-guidelines/#_macros"
-        )
+        self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/#_macros"
         self.text = (
             "Package consistently uses macros"
             " (instead of hard-coded directory names)."
@@ -888,9 +878,7 @@ class CheckBuildrootMacros(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = (
-            "https://docs.fedoraproject.org/en-US/packaging-guidelines/#_macros"
-        )
+        self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/#_macros"
         self.text = "Package uses either  %{buildroot} or $RPM_BUILD_ROOT"
         self.automatic = True
         self.type = "MUST"
@@ -961,9 +949,7 @@ class CheckNameCharset(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = (
-            "https://docs.fedoraproject.org/en-US/packaging-guidelines/Naming/"
-        )
+        self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/Naming/"
         self.text = "Package is named using only allowed ASCII characters."
         self.automatic = True
         self.type = "MUST"
@@ -994,9 +980,7 @@ class CheckNaming(GenericCheckBase):
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
-        self.url = (
-            "https://docs.fedoraproject.org/en-US/packaging-guidelines/Naming/"
-        )
+        self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/Naming/"
         self.text = "Package is named according to the Package Naming Guidelines."
         self.automatic = False
         self.type = "MUST"
@@ -1195,9 +1179,7 @@ class CheckOwnOther(GenericCheckBase):
             "https://docs.fedoraproject.org/en-US"
             "/packaging-guidelines/#_file_and_directory_ownership"
         )
-        self.text = (
-            "Package does not own files or directories owned by other packages."
-        )
+        self.text = "Package does not own files or directories owned by other packages."
         self.automatic = True
         self.type = "MUST"
 

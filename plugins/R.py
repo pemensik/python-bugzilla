@@ -244,9 +244,7 @@ class RCheckInstallSection(RCheckBase):
             if not b_test:
                 cmt += "Package doesn't have the standard removal of *.o and *.so.\n"
             if not b_rm:
-                cmt += (
-                    "Package doesn't have the standard removal of the R.css file\n"
-                )
+                cmt += "Package doesn't have the standard removal of the R.css file\n"
             if not b_install:
                 cmt += "Package doesn't have the standard R CMD INSTALL function\n"
             self.set_passed(self.FAIL, cmt)
