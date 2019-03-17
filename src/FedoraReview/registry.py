@@ -70,6 +70,7 @@ class AbstractRegistry(object):
     is_applicable method returns if a given test is valid for current
     srpm.
     """
+
     # pylint: disable=R0201,W0613
 
     group = 'Undefined'
@@ -79,6 +80,7 @@ class AbstractRegistry(object):
 
     class Flag(_Flag):
         ''' A value defined in a check, set by user e. g., EPEL7. '''
+
         pass
 
     def register(self, plugin):
@@ -101,8 +103,7 @@ class AbstractRegistry(object):
         """
         Return True if these tests are applicable for current srpm.
         """
-        raise ReviewError(
-            'abstract Registry.is_applicable() called')
+        raise ReviewError('abstract Registry.is_applicable() called')
 
 
 class RegistryBase(AbstractRegistry):
@@ -110,7 +111,7 @@ class RegistryBase(AbstractRegistry):
     Register all classes containing 'Check' and not ending with 'Base'
     """
 
-    def __init__(self, checks, path=None):      # pylint: disable=W0613
+    def __init__(self, checks, path=None):  # pylint: disable=W0613
         AbstractRegistry.__init__(self, checks)
 
     def is_applicable(self):

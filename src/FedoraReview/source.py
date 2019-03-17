@@ -46,13 +46,13 @@ class Source(HelpersMixin):
     '''
 
     def __init__(self, tag, url):
-
         def my_logger(cache):
             ''' Default logger logs info messages. '''
             if cache:
                 path = urlparse(url).path
-                self.log.info("Using cached data for (%s): %s",
-                              tag, os.path.basename(path))
+                self.log.info(
+                    "Using cached data for (%s): %s", tag, os.path.basename(path)
+                )
             else:
                 self.log.info("Downloading (%s): %s", tag, url)
 
@@ -66,22 +66,18 @@ class Source(HelpersMixin):
         if self.is_url:  # This is a URL, Download it
             self.url = url
             if Settings.cache:
-                cached = os.path.join(ReviewDirs.upstream,
-                                      url.rsplit('/', 1)[1])
+                cached = os.path.join(ReviewDirs.upstream, url.rsplit('/', 1)[1])
                 if os.path.exists(cached):
                     self.log.info("Using cached upstream: %s", cached)
                     self.filename = cached
                     return
-                self.log.warning(
-                    "No cache found for %s, downloading anyway.",
-                    cached)
+                self.log.warning("No cache found for %s, downloading anyway.", cached)
             try:
-                self.filename = self._get_file(url,
-                                               ReviewDirs.upstream,
-                                               my_logger)
+                self.filename = self._get_file(url, ReviewDirs.upstream, my_logger)
             except DownloadError as ex:
-                self.log.debug('Download error on %s, : %s', url, str(ex),
-                               exc_info=True)
+                self.log.debug(
+                    'Download error on %s, : %s', url, str(ex), exc_info=True
+                )
                 self.log.warning('Cannot download url: %s', url)
                 self.downloaded = False
                 # get the filename
@@ -90,8 +86,7 @@ class Source(HelpersMixin):
         if not self.is_url or not self.downloaded:  # A local file in the SRPM
             local_src = os.path.join(ReviewDirs.startdir, url)
             if os.path.isfile(local_src):
-                self.log.info(
-                    "Using local file %s as %s", url, tag)
+                self.log.info("Using local file %s as %s", url, tag)
                 srcdir = ReviewDirs.startdir
                 self.local_src = local_src
             else:
@@ -102,16 +97,16 @@ class Source(HelpersMixin):
 
     # True if the source is a local file in srpm, false if a downloaded
     # url or tarball provided by user.
-    local = property(lambda self: (not self.is_url or not self.downloaded) and
-                     not self.local_src)
+    local = property(
+        lambda self: (not self.is_url or not self.downloaded) and not self.local_src
+    )
 
     # True if downloadable, but the uri couldn't be accessed.
     is_failed = property(lambda self: self.is_url and not self.downloaded)
 
     def check_source_checksum(self):
         ''' Check source with upstream source using checksumming. '''
-        self.log.debug("Checking source %s : %s", Settings.checksum,
-                       self.filename)
+        self.log.debug("Checking source %s : %s", Settings.checksum, self.filename)
         if self.downloaded:
             return self._checksum(self.filename)
         else:
@@ -120,8 +115,7 @@ class Source(HelpersMixin):
     def is_archive(self):
         ''' Return true if source can be assumed to be an archive file. '''
         filename = self.filename.split('/')[-1]
-        for i in ('.tar.gz',
-                  '.tar.bz2', '.tar.lzma', '.tar.xz', '.zip', '.7z'):
+        for i in ('.tar.gz', '.tar.bz2', '.tar.lzma', '.tar.xz', '.zip', '.7z'):
             if filename.endswith(i):
                 return True
         return False
@@ -133,12 +127,12 @@ class Source(HelpersMixin):
             extract-dir.
         '''
         if not os.path.isfile(self.filename):
-            raise ReviewError("%s file %s is missing in src.rpm."
-                              " Conditional source inclusion?" %
-                              (self.tag, self.filename))
+            raise ReviewError(
+                "%s file %s is missing in src.rpm."
+                " Conditional source inclusion?" % (self.tag, self.filename)
+            )
 
-        self.extract_dir = os.path.join(ReviewDirs.upstream_unpacked,
-                                        self.tag)
+        self.extract_dir = os.path.join(ReviewDirs.upstream_unpacked, self.tag)
         if os.path.exists(self.extract_dir):
             return
         os.mkdir(self.extract_dir)
@@ -153,5 +147,6 @@ class Source(HelpersMixin):
         if not self.extract_dir:
             self.extract()
         return self.extract_dir
+
 
 # vim: set expandtab ts=4 sw=4:

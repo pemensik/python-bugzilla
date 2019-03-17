@@ -30,6 +30,7 @@ class Registry(RegistryBase):
 
 class RCheckBase(CheckBase):
     """ Base class for all R specific checks. """
+
     DIR = ['%{packname}']
     DOCS = ['doc', 'DESCRIPTION', 'NEWS', 'CITATION']
     URLS = [
@@ -37,8 +38,7 @@ class RCheckBase(CheckBase):
         'experiment/src/contrib/PACKAGES',
         'https://www.bioconductor.org/packages/release/data/'
         'annotation/src/contrib/PACKAGES',
-        'https://www.bioconductor.org/packages/release/bioc/'
-        'src/contrib/PACKAGES',
+        'https://www.bioconductor.org/packages/release/bioc/' 'src/contrib/PACKAGES',
         'https://cran.r-project.org/src/contrib/PACKAGES',
         'https://r-forge.r-project.org/src/contrib/PACKAGES',
     ]
@@ -63,8 +63,7 @@ class RCheckBase(CheckBase):
                 self.log.warning('Could not retrieve info from %s', url)
                 self.log.debug('Error: %s', err, exc_info=True)
                 continue
-            res = re.search(('Package: %s\nVersion:.*' % name).encode(),
-                            content)
+            res = re.search(('Package: %s\nVersion:.*' % name).encode(), content)
             if res is not None:
                 self.log.debug("Found in: %s", url)
                 versionok.append(url)
@@ -73,8 +72,8 @@ class RCheckBase(CheckBase):
                     version = ver.replace(b'Version:', b'').strip()
                 else:
                     self.log.warning(
-                        " * Found two version of the package in %s",
-                        " ".join(versionok))
+                        " * Found two version of the package in %s", " ".join(versionok)
+                    )
         return version
 
 
@@ -95,9 +94,11 @@ class RCheckBuildRequires(RCheckBase):
         if set(tocheck).intersection(set(brs)):
             self.set_passed(self.PASS)
         else:
-            self.set_passed(self.FAIL,
-                            'Missing BuildRequires on %s'
-                            % ', '.join(set(tocheck).difference(set(brs))))
+            self.set_passed(
+                self.FAIL,
+                'Missing BuildRequires on %s'
+                % ', '.join(set(tocheck).difference(set(brs))),
+            )
 
 
 class RCheckRequires(RCheckBase):
@@ -114,8 +115,7 @@ class RCheckRequires(RCheckBase):
         """ Run the check """
         brs = self.spec.get_requires()
         if 'R' in brs and 'R-core' not in brs:
-            self.set_passed(self.FAIL,
-                            "Package should requires R-core rather than R")
+            self.set_passed(self.FAIL, "Package should requires R-core rather than R")
         else:
             self.set_passed('R-core' in brs)
 
@@ -165,14 +165,16 @@ class RCheckLatestVersionIsPackaged(RCheckBase):
         if up_version is None:
             self.set_passed(
                 self.PENDING,
-                'The package does not come from one of the standard sources')
+                'The package does not come from one of the standard sources',
+            )
             return
         up_version = up_version.replace(b'-', b'.').decode('utf-8')
 
         self.set_passed(
             up_version == cur_version,
             "Latest upstream version is %s, packaged version is %s"
-            % (up_version, cur_version))
+            % (up_version, cur_version),
+        )
 
 
 class RCheckCheckMacro(RCheckBase):
@@ -215,35 +217,39 @@ class RCheckInstallSection(RCheckBase):
             return
 
         for line in section:
-            if 'mkdir -p' in line and \
-                ('/R/library' in line or 'rlibdir' in line):
+            if 'mkdir -p' in line and ('/R/library' in line or 'rlibdir' in line):
                 b_dir = True
-            if rpm.expandMacro("test -d %{packname}/src && "
-                               "(cd %{packname}/src; rm -f *.o *.so)") in line:
+            if (
+                rpm.expandMacro(
+                    "test -d %{packname}/src && " "(cd %{packname}/src; rm -f *.o *.so)"
+                )
+                in line
+            ):
                 b_test = True
             if 'rm' in line and 'R.css' in line:
                 b_rm = True
-            if 'R CMD INSTALL' in line \
-                and '-l ' in line \
-                and rpm.expandMacro('%{packname}') in line \
-                and ('/R/library' in line or 'rlibdir' in line):
-                    b_install = True
+            if (
+                'R CMD INSTALL' in line
+                and '-l ' in line
+                and rpm.expandMacro('%{packname}') in line
+                and ('/R/library' in line or 'rlibdir' in line)
+            ):
+                b_install = True
         if b_dir and b_test and b_rm and b_install:
             self.set_passed(self.PASS)
         else:
             cmt = ''
             if not b_dir:
-                cmt += "Package doesn't have the standard " \
-                    "directory creation.\n"
+                cmt += "Package doesn't have the standard " "directory creation.\n"
             if not b_test:
-                cmt += "Package doesn't have the standard " \
-                    "removal of *.o and *.so.\n"
+                cmt += "Package doesn't have the standard " "removal of *.o and *.so.\n"
             if not b_rm:
-                cmt += "Package doesn't have the standard " \
-                    "removal of the R.css file\n"
+                cmt += (
+                    "Package doesn't have the standard " "removal of the R.css file\n"
+                )
             if not b_install:
-                cmt += "Package doesn't have the standard " \
-                    "R CMD INSTALL function\n"
+                cmt += "Package doesn't have the standard " "R CMD INSTALL function\n"
             self.set_passed(self.FAIL, cmt)
+
 
 # vim: set expandtab ts=4 sw=4:

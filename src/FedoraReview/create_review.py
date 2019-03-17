@@ -47,9 +47,7 @@ from six.moves.xmlrpc_client import Fault
 
 from bugzilla.rhbugzilla import RHBugzilla
 
-SETTINGS_FILE = os.path.join(os.environ['HOME'],
-                             '.config',
-                             'fedora-create-review')
+SETTINGS_FILE = os.path.join(os.environ['HOME'], '.config', 'fedora-create-review')
 
 BUG_COMMENT = """
 Spec URL: %s
@@ -75,9 +73,9 @@ def read_fas_user():
     klist_line = 'Default principal: '
     koutput = check_output('klist', universal_newlines=True).split('\n')
     line = [l for l in koutput if l.startswith(klist_line)][0]
-    line = line[len(klist_line):]
+    line = line[len(klist_line) :]
     if line.endswith('@FEDORAPROJECT.ORG'):
-        return line[:line.index('@')]
+        return line[: line.index('@')]
 
     raise Exception('Could not determine FAS username')
 
@@ -125,11 +123,13 @@ def add_comment_build(output_build, bug):
 class FedoraCreateReviewError(Exception):
     """ Generic Exception class used for the exception thrown in this
     project. """
+
     pass
 
 
 class Settings(object):
     """ gitsync Settings """
+
     # upload target
     upload_target = 'fedorapeople.org:public_html/'
 
@@ -138,7 +138,7 @@ class Settings(object):
         This instanciate the Settings object and load into the _dict
         attributes the default configuration which each available option.
         """
-        self._dict = {'upload_target': self.upload_target, }
+        self._dict = {'upload_target': self.upload_target}
         self.load_config(SETTINGS_FILE, 'fedora-create-review')
 
     def load_config(self, configfile, sec):
@@ -210,21 +210,23 @@ class ReviewRequest(object):
             'product': 'Fedora',
             'component': 'Package Review',
             'version': 'rawhide',
-            'short_desc': '{}: {} - {}'.format(review_type,
-                                           self.info['name'],
-                                           self.info['summary']),
-            'comment': BUG_COMMENT % (self.info['specurl'],
-                                      self.info['srpmurl'],
-                                      self.info['description']),
+            'short_desc': '{}: {} - {}'.format(
+                review_type, self.info['name'], self.info['summary']
+            ),
+            'comment': BUG_COMMENT
+            % (self.info['specurl'], self.info['srpmurl'], self.info['description']),
             'rep_platform': 'Unspecified',
             'bug_severity': 'unspecified',
             'op_sys': 'Unspecified',
             'bug_file_loc': '',
-            'priority': 'unspecified', }
+            'priority': 'unspecified',
+        }
         if rename_request:
-            data['comment'] = data['comment'] + \
-            '\n\n This is a Rename request for the former package \'%s\'' \
-            % rename_request
+            data['comment'] = (
+                data['comment']
+                + '\n\n This is a Rename request for the former package \'%s\''
+                % rename_request
+            )
         self.log.debug("bz.createbug(%s)", data)
         try:
             bug = self.bzclient.createbug(**data)
@@ -241,7 +243,12 @@ class ReviewRequest(object):
         cmd = ['koji', 'build', '--scratch', target, self.srpmfile]
         self.log.debug(cmd)
         try:
-            proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+            proc = Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                universal_newlines=True,
+            )
             output = proc.communicate()[0]
         except OSError as err:
             print("OSError : %s" % str(err))
@@ -252,8 +259,7 @@ class ReviewRequest(object):
         info in the settings.
         """
         complement_url = self.settings.upload_target.split('public_html/')[1]
-        url = 'https://{}.fedorapeople.org/{}/'.format(
-            self.username, complement_url)
+        url = 'https://{}.fedorapeople.org/{}/'.format(self.username, complement_url)
         self.info['specurl'] = url + os.path.basename(self.specfile)
         self.info['srpmurl'] = url + os.path.basename(self.srpmfile)
 
@@ -270,10 +276,13 @@ class ReviewRequest(object):
         """
         bugbz = self.bzclient.query(
             #  'bug_status': ['CLOSED'],
-            {'short_desc': "Request: {} -".format(self.info['name']),
-             'short_desc_type': 'allwordssubstr',
-             'query_format': 'advanced',
-             'component': 'Package Review'})
+            {
+                'short_desc': "Request: {} -".format(self.info['name']),
+                'short_desc_type': 'allwordssubstr',
+                'query_format': 'advanced',
+                'component': 'Package Review',
+            }
+        )
 
         if bugbz:
             print('Reviews for a package of the same name have been found:')
@@ -283,14 +292,13 @@ class ReviewRequest(object):
 
         if bugbz:
             usr_inp = input('Do you want to proceed anyway? [Y/N]')
-            if usr_inp.lower() == ''  or usr_inp.lower().startswith('n'):
+            if usr_inp.lower() == '' or usr_inp.lower().startswith('n'):
                 raise FedoraCreateReviewError()
 
     def login_bz(self):
         """ Login into the bugzilla. """
         username = input('Bugzilla username: ')
-        self.bzclient.login(user=username,
-                            password=getpass.getpass())
+        self.bzclient.login(user=username, password=getpass.getpass())
 
     def main(self):
         """ The main function."""
@@ -316,25 +324,21 @@ class ReviewRequest(object):
         self.specfile = os.path.expanduser(args.specfile)
         self.spec = rpm.spec(self.specfile)
         if not args.no_build:
-            (output_build, returncode) = self.do_scratch_build(
-                target=args.koji_target)
+            (output_build, returncode) = self.do_scratch_build(target=args.koji_target)
             if returncode != 0:
-                raise FedoraCreateReviewError(
-                    'Koji build error: \n ' + output_build)
+                raise FedoraCreateReviewError('Koji build error: \n ' + output_build)
         self.info['summary'] = self.retrieve_summary()
         self.info['description'] = self.retrieve_description()
         self.info['name'] = self.retrieve_name()
         self.find_existing_reviews()
         (output_upload, returncode) = self.upload_files()
         if returncode != 0:
-            raise FedoraCreateReviewError(
-                'Uploading error(s):\n ' + output_upload)
+            raise FedoraCreateReviewError('Uploading error(s):\n ' + output_upload)
         self.fill_urls()
         bug = self.create_review_request(args.rename_request)
         if not args.no_build:
             add_comment_build(output_build, bug)
-        print('Review created at: {}/show_bug.cgi?id={}'.format(bzurl,
-                                                            bug.id))
+        print('Review created at: {}/show_bug.cgi?id={}'.format(bzurl, bug.id))
         print(bug)
 
     def retrieve_description(self):
@@ -364,11 +368,20 @@ class ReviewRequest(object):
             mode = os.stat(path)[0]
             mode |= stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH
             os.chmod(path, mode)
-        cmd = ['scp', self.specfile, self.srpmfile,
-               self.username + "@" + self.settings.upload_target]
+        cmd = [
+            'scp',
+            self.specfile,
+            self.srpmfile,
+            self.username + "@" + self.settings.upload_target,
+        ]
         self.log.debug(cmd)
         try:
-            proc = Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+            proc = Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                universal_newlines=True,
+            )
             output = proc.communicate()[0]
         except OSError as err:
             print("OSError : %s" % str(err))
@@ -379,34 +392,41 @@ def setup_parser():
     """
     Set the command line arguments.
     """
-    parser = argparse.ArgumentParser(
-        prog="fedora-create-review")
+    parser = argparse.ArgumentParser(prog="fedora-create-review")
     # General connection options
     parser.add_argument('specfile', help='Path to the spec file')
     parser.add_argument('srpmfile', help='Path to the src.rpm file')
     parser.add_argument('--user', dest='username', help='FAS username')
-    parser.add_argument('--rename-request', default=False,
-                        help='Former name of the package.')
     parser.add_argument(
-        '--koji-target', default='rawhide',
-        help='Target for the koji scratch build (default: rawhide)')
+        '--rename-request', default=False, help='Former name of the package.'
+    )
     parser.add_argument(
-        '--test', default=False, action='store_true',
-        help='Run on a test bugzilla instance')
+        '--koji-target',
+        default='rawhide',
+        help='Target for the koji scratch build (default: rawhide)',
+    )
     parser.add_argument(
-        '--no-scratch-build', dest='no_build',
+        '--test',
+        default=False,
         action='store_true',
-        help='Do not run the koji scratch build')
+        help='Run on a test bugzilla instance',
+    )
     parser.add_argument(
-        '--debug', action='store_true',
-        help='Outputs bunches of debugging info')
+        '--no-scratch-build',
+        dest='no_build',
+        action='store_true',
+        help='Do not run the koji scratch build',
+    )
+    parser.add_argument(
+        '--debug', action='store_true', help='Outputs bunches of debugging info'
+    )
     return parser
 
 
 if __name__ == '__main__':
     try:
         ReviewRequest().main()
-    except Exception as err:                 # pylint: disable=broad-except
+    except Exception as err:  # pylint: disable=broad-except
         print(err)
 
 

@@ -30,6 +30,7 @@ class RpmFile(object):
     '''
     Wrapper class for getting information from a binary RPM file
     '''
+
     # pylint: disable=W0212
 
     def __init__(self, pkg_name, version, release):
@@ -106,38 +107,32 @@ class RpmFile(object):
     @property
     def posttrans(self):
         ''' Return postTrans scriptlet. '''
-        return self._scriptlet(rpm.RPMTAG_POSTTRANSPROG,
-                               rpm.RPMTAG_POSTTRANS)
+        return self._scriptlet(rpm.RPMTAG_POSTTRANSPROG, rpm.RPMTAG_POSTTRANS)
 
     @property
     def pretrans(self):
         ''' Return preTrans scriptlet. '''
-        return self._scriptlet(rpm.RPMTAG_PRETRANSPROG,
-                               rpm.RPMTAG_PRETRANS)
+        return self._scriptlet(rpm.RPMTAG_PRETRANSPROG, rpm.RPMTAG_PRETRANS)
 
     @property
     def postun(self):
         ''' Return postUn scriptlet. '''
-        return self._scriptlet(rpm.RPMTAG_POSTUNPROG,
-                               rpm.RPMTAG_POSTUN)
+        return self._scriptlet(rpm.RPMTAG_POSTUNPROG, rpm.RPMTAG_POSTUN)
 
     @property
     def preun(self):
         ''' Return preUn scriptlet. '''
-        return self._scriptlet(rpm.RPMTAG_PREUNPROG,
-                               rpm.RPMTAG_PREUN)
+        return self._scriptlet(rpm.RPMTAG_PREUNPROG, rpm.RPMTAG_PREUN)
 
     @property
     def post(self):
         ''' Return post scriptlet. '''
-        return self._scriptlet(rpm.RPMTAG_POSTINPROG,
-                               rpm.RPMTAG_POSTIN)
+        return self._scriptlet(rpm.RPMTAG_POSTINPROG, rpm.RPMTAG_POSTIN)
 
     @property
     def pre(self):
         ''' Return pre scriptlet. '''
-        return self._scriptlet(rpm.RPMTAG_PREINPROG,
-                               rpm.RPMTAG_PREIN)
+        return self._scriptlet(rpm.RPMTAG_PREINPROG, rpm.RPMTAG_PREIN)
 
     @property
     def filelist(self):
@@ -160,16 +155,20 @@ class RpmFile(object):
     @property
     def format_requires(self):
         ''' List of formatted provides. '''
-        return self._format_deps(self.header[rpm.RPMTAG_REQUIRENAME],
-                                 self.header[rpm.RPMTAG_REQUIREVERSION],
-                                 self.header[rpm.RPMTAG_REQUIREFLAGS])
+        return self._format_deps(
+            self.header[rpm.RPMTAG_REQUIRENAME],
+            self.header[rpm.RPMTAG_REQUIREVERSION],
+            self.header[rpm.RPMTAG_REQUIREFLAGS],
+        )
 
     @property
     def format_provides(self):
         ''' List of formatted provides. '''
-        return self._format_deps(self.header[rpm.RPMTAG_PROVIDENAME],
-                                 self.header[rpm.RPMTAG_PROVIDEVERSION],
-                                 self.header[rpm.RPMTAG_PROVIDEFLAGS])
+        return self._format_deps(
+            self.header[rpm.RPMTAG_PROVIDENAME],
+            self.header[rpm.RPMTAG_PROVIDEVERSION],
+            self.header[rpm.RPMTAG_PROVIDEFLAGS],
+        )
 
 
 # vim: set expandtab ts=4 sw=4:

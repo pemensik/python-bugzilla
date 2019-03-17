@@ -19,11 +19,12 @@ def _do_download(task, session, opts):
     ''' Perform download of a single task. '''
 
     if opts.arches:
-        print('Downloading %s rpms from task %i: %s'
-              % (', '.join(opts.arches), task['id'], koji.taskLabel(task)))
+        print(
+            'Downloading %s rpms from task %i: %s'
+            % (', '.join(opts.arches), task['id'], koji.taskLabel(task))
+        )
     else:
-        print('Downloading rpms from task %i: %s'
-              % (task['id'], koji.taskLabel(task)))
+        print('Downloading rpms from task %i: %s' % (task['id'], koji.taskLabel(task)))
     base_path = koji.pathinfo.taskrelpath(task['id'])
     output = session.listTaskOutput(task['id'])
     prog_meter = urlgrabber.progress.TextMeter()
@@ -49,32 +50,35 @@ def _download_scratch_rpms(parser, task_ids, opts):
     to current dir. '''
 
     if not os.access(os.getcwd(), os.R_OK | os.W_OK | os.X_OK):
-        raise IOError("Insufficient permissons for current directory."
-                      " Aborting download")
+        raise IOError(
+            "Insufficient permissons for current directory." " Aborting download"
+        )
     session = koji.ClientSession(opts.huburl)
     for task_id in task_ids:
         task = session.getTaskInfo(task_id, request=True)
         if not task:
             parser.error('Invalid task ID: %i' % task_id)
-        elif task['state'] in (koji.TASK_STATES['FREE'],
-                               koji.TASK_STATES['OPEN']):
+        elif task['state'] in (koji.TASK_STATES['FREE'], koji.TASK_STATES['OPEN']):
             parser.error('Task %i has not completed' % task['id'])
         elif task['state'] != koji.TASK_STATES['CLOSED']:
             parser.error('Task %i did not complete successfully' % task['id'])
 
         if task['method'] == 'build':
-            print('Getting rpms from children of task %i: %s'
-                  % (task['id'], koji.taskLabel(task)))
-            task_opts = {'parent': task_id,
-                         'method': 'buildArch',
-                         'state': [koji.TASK_STATES['CLOSED']],
-                         'decode': True}
+            print(
+                'Getting rpms from children of task %i: %s'
+                % (task['id'], koji.taskLabel(task))
+            )
+            task_opts = {
+                'parent': task_id,
+                'method': 'buildArch',
+                'state': [koji.TASK_STATES['CLOSED']],
+                'decode': True,
+            }
             tasks = session.listTasks(opts=task_opts)
         elif task['method'] == 'buildArch':
             tasks = [task]
         else:
-            parser.error('Task %i is not a build or buildArch task'
-                         % task['id'])
+            parser.error('Task %i is not a build or buildArch task' % task['id'])
         for task in tasks:
             _do_download(task, session, opts)
 
@@ -85,19 +89,32 @@ def main():
     usage = 'usage: %prog [options] task-ID [task-ID...]'
     parser = optparse.OptionParser(usage=usage)
     parser.add_option(
-        '--arch', action='append', dest='arches', metavar='ARCH', default=[],
+        '--arch',
+        action='append',
+        dest='arches',
+        metavar='ARCH',
+        default=[],
         help='Only download packages of the given arch '
-        '(may be specified multiple times)')
+        '(may be specified multiple times)',
+    )
     parser.add_option(
-        '--huburl', '-u', default=HUBURL,
-        help='URL of Koji hub (default: %default)')
+        '--huburl', '-u', default=HUBURL, help='URL of Koji hub (default: %default)'
+    )
     parser.add_option(
-        '--baseurl', '-b', default=BASEURL,
-        help='Base URL for downloading RPMs  (default: %default)')
-    parser.add_option('--nologs', '-l', action='store_true',
-                      help='Do not download build logs')
-    parser.add_option('--nodebug', '-d', action='store_true',
-                      help='Do not download debuginfo packages')
+        '--baseurl',
+        '-b',
+        default=BASEURL,
+        help='Base URL for downloading RPMs  (default: %default)',
+    )
+    parser.add_option(
+        '--nologs', '-l', action='store_true', help='Do not download build logs'
+    )
+    parser.add_option(
+        '--nodebug',
+        '-d',
+        action='store_true',
+        help='Do not download debuginfo packages',
+    )
 
     opts, args = parser.parse_args()
     if not args:

@@ -44,11 +44,12 @@ SESSION_LOG = os.path.join(XdgDirs.cachedir, 'fedora-review.log')
 def _check_mock_grp():
     ''' Raise ReviewError unless mock installation is OK. '''
 
-    mock_msg = \
-        'No mock group - mock not installed or mock not in effective' \
-        'groups. Try running  "newgrp" or logging out from all your local ' \
-        'sessions and logging back in. Or disable test using ' \
+    mock_msg = (
+        'No mock group - mock not installed or mock not in effective'
+        'groups. Try running  "newgrp" or logging out from all your local '
+        'sessions and logging back in. Or disable test using '
         'REVIEW_NO_MOCKGROUP_CHECK, see manpage'
+    )
 
     if 'REVIEW_NO_MOCKGROUP_CHECK' in os.environ:
         return
@@ -60,8 +61,9 @@ def _check_mock_grp():
 def _check_mock_ver():
     """ Returns mock version """
     try:
-        mock_ver = subprocess.check_output(['mock', '--version'],
-                                           universal_newlines=True)
+        mock_ver = subprocess.check_output(
+            ['mock', '--version'], universal_newlines=True
+        )
     except subprocess.CalledProcessError:
         mock_ver = '0'
     return mock_ver
@@ -77,102 +79,196 @@ def _mock_options_default():
 
 def _add_modes(modes):
     ''' Add all mode arguments to the option parser group modes. '''
-    modes.add_argument('-b', '--bug', metavar='<bug>',
-                       help='Operate on fedora bugzilla using its bug number.')
-    modes.add_argument('-n', '--name', metavar='<name>',
-                       help='Use local files <name>.spec and <name>*.src.rpm'
-                       ' in current dir or, when using --rpm-spec, use'
-                       ' <name> as path to srpm.')
-    modes.add_argument('-u', '--url', default=None, dest='url',
-                       metavar='<url>',
-                       help='Use another bugzilla, using complete'
-                       ' url to bug page.')
-    modes.add_argument('--copr-build', default=None,
-                       dest='copr_build_descriptor',
-                       metavar='<build_descriptor>',
-                       help='Use COPR build identified by its ID,'
-                       ' frontend URI, or backend URI. \
-                       Implies --prebuilt.')
-    modes.add_argument('-d', '--display-checks', default=False,
-                       action='store_true', dest='list_checks',
-                       help='List all available checks.')
-    modes.add_argument('-f', '--display-flags', default=False,
-                       action='store_true', dest='list_flags',
-                       help='List all available flags.')
-    modes.add_argument('-g', '--display-plugins', default=False,
-                       action='store_true', dest='list_plugins',
-                       help='List all available plugins.')
-    modes.add_argument('-V', '--version', default=False,
-                       action='store_true',
-                       help='Display version information and exit.')
-    modes.add_argument('-h', '--help', action='help',
-                       help='Display this help message')
+    modes.add_argument(
+        '-b',
+        '--bug',
+        metavar='<bug>',
+        help='Operate on fedora bugzilla using its bug number.',
+    )
+    modes.add_argument(
+        '-n',
+        '--name',
+        metavar='<name>',
+        help='Use local files <name>.spec and <name>*.src.rpm'
+        ' in current dir or, when using --rpm-spec, use'
+        ' <name> as path to srpm.',
+    )
+    modes.add_argument(
+        '-u',
+        '--url',
+        default=None,
+        dest='url',
+        metavar='<url>',
+        help='Use another bugzilla, using complete' ' url to bug page.',
+    )
+    modes.add_argument(
+        '--copr-build',
+        default=None,
+        dest='copr_build_descriptor',
+        metavar='<build_descriptor>',
+        help='Use COPR build identified by its ID,'
+        ' frontend URI, or backend URI. \
+                       Implies --prebuilt.',
+    )
+    modes.add_argument(
+        '-d',
+        '--display-checks',
+        default=False,
+        action='store_true',
+        dest='list_checks',
+        help='List all available checks.',
+    )
+    modes.add_argument(
+        '-f',
+        '--display-flags',
+        default=False,
+        action='store_true',
+        dest='list_flags',
+        help='List all available flags.',
+    )
+    modes.add_argument(
+        '-g',
+        '--display-plugins',
+        default=False,
+        action='store_true',
+        dest='list_plugins',
+        help='List all available plugins.',
+    )
+    modes.add_argument(
+        '-V',
+        '--version',
+        default=False,
+        action='store_true',
+        help='Display version information and exit.',
+    )
+    modes.add_argument('-h', '--help', action='help', help='Display this help message')
 
 
 def _add_optionals(optional):
     ''' Add all optional arguments to option parser group optionals. '''
 
-    optional.add_argument('-B', '--no-colors', action='store_false',
-                          help='No colors in output',
-                          default=True, dest='use_colors')
-    optional.add_argument('-c', '--cache', action='store_true',
-                          dest='cache',
-                          help='Do not redownload files from bugzilla,'
-                          ' use the ones in the cache.')
-    optional.add_argument('-D', '--define', metavar='<flag>',
-                          action='append', dest='flags', default=[],
-                          help='Define a flag like --define EPEL7 or '
-                          ' -D EPEL7=1')
-    optional.add_argument('-L', '--local-repo', metavar='<rpm directory>',
-                          dest='repo',
-                          help='directory with rpms to install together with'
-                          ' reviewed package during build and install phases.')
-    optional.add_argument('-m', '--mock-config', metavar='<config>',
-                          dest='mock_config',
-                          help='Configuration to use for the mock build,'
-                          " defaults to 'default' i. e.,"
-                          ' /etc/mock/default.cfg')
-    optional.add_argument('--no-report', action='store_true',
-                          help='Do not print review report.')
-    optional.add_argument('--no-build', action='store_true',
-                          dest='nobuild',
-                          help='Do not rebuild or install the srpm, use last'
-                          ' built one in mock. Implies --cache')
-    optional.add_argument('-o', '--mock-options', metavar='<mock options>',
-                          default=_mock_options_default(),
-                          dest='mock_options',
-                          help=('Options to specify to mock for the build,'
-                                ' defaults to %s' % _mock_options_default()))
-    optional.add_argument('--other-bz', default=None,
-                          metavar='<bugzilla url>', dest='other_bz',
-                          help='Alternative bugzilla URL')
-    optional.add_argument('-P', '--plugins',
-                          metavar='<plugin>',
-                          dest='plugins_arg', default=None,
-                          help='List of plugins to enable or disable hard'
-                               ' e. g., "Java:off,C/C++"')
-    optional.add_argument('-p', '--prebuilt', action='store_true',
-                          dest='prebuilt', default=False,
-                          help='When using -n <name>, use'
-                          ' prebuilt rpms in current directory.')
-    optional.add_argument('-s', '--single', metavar='<test>',
-                          help='Single test to run, as named by '
-                          '--display-checks.')
-    optional.add_argument('-r', '--rpm-spec', action='store_true',
-                          dest='rpm_spec', default=False,
-                          help='Take spec file from srpm instead of separate'
-                          'url.')
-    optional.add_argument('-v', '--verbose', action='store_true',
-                          help='Show more output.', default=False,
-                          dest='verbose')
-    optional.add_argument('-x', '--exclude',
-                          dest='exclude', metavar='"test,..."',
-                          help='Comma-separated list of tests to exclude.')
-    optional.add_argument('-k', '--checksum', dest='checksum',
-                          default='sha256',
-                          choices=['md5', 'sha1', 'sha224', 'sha256',
-                                   'sha384', 'sha512'],
-                          help='Algorithm used for checksum')
+    optional.add_argument(
+        '-B',
+        '--no-colors',
+        action='store_false',
+        help='No colors in output',
+        default=True,
+        dest='use_colors',
+    )
+    optional.add_argument(
+        '-c',
+        '--cache',
+        action='store_true',
+        dest='cache',
+        help='Do not redownload files from bugzilla,' ' use the ones in the cache.',
+    )
+    optional.add_argument(
+        '-D',
+        '--define',
+        metavar='<flag>',
+        action='append',
+        dest='flags',
+        default=[],
+        help='Define a flag like --define EPEL7 or ' ' -D EPEL7=1',
+    )
+    optional.add_argument(
+        '-L',
+        '--local-repo',
+        metavar='<rpm directory>',
+        dest='repo',
+        help='directory with rpms to install together with'
+        ' reviewed package during build and install phases.',
+    )
+    optional.add_argument(
+        '-m',
+        '--mock-config',
+        metavar='<config>',
+        dest='mock_config',
+        help='Configuration to use for the mock build,'
+        " defaults to 'default' i. e.,"
+        ' /etc/mock/default.cfg',
+    )
+    optional.add_argument(
+        '--no-report', action='store_true', help='Do not print review report.'
+    )
+    optional.add_argument(
+        '--no-build',
+        action='store_true',
+        dest='nobuild',
+        help='Do not rebuild or install the srpm, use last'
+        ' built one in mock. Implies --cache',
+    )
+    optional.add_argument(
+        '-o',
+        '--mock-options',
+        metavar='<mock options>',
+        default=_mock_options_default(),
+        dest='mock_options',
+        help=(
+            'Options to specify to mock for the build,'
+            ' defaults to %s' % _mock_options_default()
+        ),
+    )
+    optional.add_argument(
+        '--other-bz',
+        default=None,
+        metavar='<bugzilla url>',
+        dest='other_bz',
+        help='Alternative bugzilla URL',
+    )
+    optional.add_argument(
+        '-P',
+        '--plugins',
+        metavar='<plugin>',
+        dest='plugins_arg',
+        default=None,
+        help='List of plugins to enable or disable hard' ' e. g., "Java:off,C/C++"',
+    )
+    optional.add_argument(
+        '-p',
+        '--prebuilt',
+        action='store_true',
+        dest='prebuilt',
+        default=False,
+        help='When using -n <name>, use' ' prebuilt rpms in current directory.',
+    )
+    optional.add_argument(
+        '-s',
+        '--single',
+        metavar='<test>',
+        help='Single test to run, as named by ' '--display-checks.',
+    )
+    optional.add_argument(
+        '-r',
+        '--rpm-spec',
+        action='store_true',
+        dest='rpm_spec',
+        default=False,
+        help='Take spec file from srpm instead of separate' 'url.',
+    )
+    optional.add_argument(
+        '-v',
+        '--verbose',
+        action='store_true',
+        help='Show more output.',
+        default=False,
+        dest='verbose',
+    )
+    optional.add_argument(
+        '-x',
+        '--exclude',
+        dest='exclude',
+        metavar='"test,..."',
+        help='Comma-separated list of tests to exclude.',
+    )
+    optional.add_argument(
+        '-k',
+        '--checksum',
+        dest='checksum',
+        default='sha256',
+        choices=['md5', 'sha1', 'sha224', 'sha256', 'sha384', 'sha512'],
+        help='Algorithm used for checksum',
+    )
 
 
 def _make_log_dir():
@@ -183,8 +279,7 @@ def _make_log_dir():
         if exc.errno == errno.EEXIST:
             pass
         else:
-            raise ReviewError('Cannot create log directory: ' +
-                              SESSION_LOG)
+            raise ReviewError('Cannot create log directory: ' + SESSION_LOG)
 
 
 def _parse_plugins(args):
@@ -207,11 +302,7 @@ class ColoredFormatter(logging.Formatter):
     ''' Formatter usable for colorizing terminal output acccording to presets
     '''
 
-    COLORS = {
-        'WARNING': ansi.blue,
-        'CRITICAL': ansi.red,
-        'ERROR': ansi.red
-    }
+    COLORS = {'WARNING': ansi.blue, 'CRITICAL': ansi.red, 'ERROR': ansi.red}
 
     def __init__(self, fmt=None, datefmt=None, use_color=True):
         logging.Formatter.__init__(self, fmt, datefmt)
@@ -227,7 +318,7 @@ class ColoredFormatter(logging.Formatter):
         return ret
 
 
-class _Settings(object):                         # pylint: disable=R0902
+class _Settings(object):  # pylint: disable=R0902
     """
     FedoraReview singleton Config Setting based on command line options.
     All config values are accessed as attributes.
@@ -241,12 +332,11 @@ class _Settings(object):                         # pylint: disable=R0902
 
     class SettingsError(ReviewError):
         ''' Illegal options from user. '''
+
         def __init__(self):
             ReviewError.__init__(self, 'Bad options!!', 2, True)
 
-    defaults = {
-        'bz_url': 'https://bugzilla.redhat.com',
-    }
+    defaults = {'bz_url': 'https://bugzilla.redhat.com'}
 
     def __init__(self):
         '''Constructor of the Settings object.
@@ -312,8 +402,8 @@ class _Settings(object):                         # pylint: disable=R0902
                 self.init_done = True
                 raise self.SettingsError()
         parser = argparse.ArgumentParser(
-            description='Review a package using Fedora Guidelines',
-            add_help=False)
+            description='Review a package using Fedora Guidelines', add_help=False
+        )
 
         mode = parser.add_argument_group('Operation mode - one is required')
         modes = mode.add_mutually_exclusive_group(required=True)
@@ -370,8 +460,7 @@ class _Settings(object):                         # pylint: disable=R0902
             if 'REVIEW_LOGLEVEL' in os.environ:
                 try:
                     # pylint: disable=eval-used
-                    lvl = eval('logging.' +
-                               os.environ['REVIEW_LOGLEVEL'].upper())
+                    lvl = eval('logging.' + os.environ['REVIEW_LOGLEVEL'].upper())
                 except (ValueError, SyntaxError):
                     msg = "Cannot set loglevel from REVIEW_LOGLEVEL"
                     lvl = logging.INFO
@@ -380,12 +469,13 @@ class _Settings(object):                         # pylint: disable=R0902
 
         if not self._log_config_done:
             _make_log_dir()
-            logging.basicConfig(level=logging.DEBUG,
-                                format='%(asctime)s %(name)-12s'
-                                       ' %(levelname)-8s %(message)s',
-                                datefmt='%m-%d %H:%M',
-                                filename=SESSION_LOG,
-                                filemode='w')
+            logging.basicConfig(
+                level=logging.DEBUG,
+                format='%(asctime)s %(name)-12s' ' %(levelname)-8s %(message)s',
+                datefmt='%m-%d %H:%M',
+                filename=SESSION_LOG,
+                filemode='w',
+            )
         self._log_config_done = True
 
         self.log_level = lvl
@@ -395,8 +485,7 @@ class _Settings(object):                         # pylint: disable=R0902
         # define a Handler which writes INFO  or higher to sys.stderr
         console = logging.StreamHandler()
         console.setLevel(lvl)
-        formatter = ColoredFormatter('%(message)s',
-                                     "%H:%M:%S", self.use_colors)
+        formatter = ColoredFormatter('%(message)s', "%H:%M:%S", self.use_colors)
         console.setFormatter(formatter)
         if self._con_handler:
             self.log.removeHandler(self._con_handler)

@@ -106,6 +106,7 @@ def _mock_root_setup(while_what, force=False):
 
     class DependencyInstallError(ReviewError):
         ''' Raised when a package in local repo can't be installed. '''
+
         pass
 
     Mock.init(force)
@@ -127,6 +128,7 @@ class CheckResultdir(BuildCheckBase):
 
     class NotEmptyError(ReviewError):
         ''' The resultdir is not empty. '''
+
         def __init__(self):
             ReviewError.__init__(self, "The result dir is not empty")
             self.show_logs = False
@@ -143,7 +145,7 @@ class CheckResultdir(BuildCheckBase):
             return
         for f in glob.glob(os.path.join(Mock.resultdir, '*.*')):
             if not f.endswith('.log'):
-                raise self.NotEmptyError()       # pylint: disable=W0311
+                raise self.NotEmptyError()  # pylint: disable=W0311
             os.unlink(f)
         self.set_passed(self.NA)
 
@@ -156,11 +158,15 @@ class CheckBuild(BuildCheckBase):
 
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'https://docs.fedoraproject.org/en-US' \
-                   '/packaging-guidelines/#_architecture_support'
-        self.text = 'Package successfully compiles and builds into' \
-                    ' binary rpms on at least one supported primary' \
-                    ' architecture.'
+        self.url = (
+            'https://docs.fedoraproject.org/en-US'
+            '/packaging-guidelines/#_architecture_support'
+        )
+        self.text = (
+            'Package successfully compiles and builds into'
+            ' binary rpms on at least one supported primary'
+            ' architecture.'
+        )
         self.automatic = True
         self.needs = ['CheckResultdir']
 
@@ -189,12 +195,10 @@ class CheckBuild(BuildCheckBase):
             return
         if Settings.nobuild:
             if Mock.have_cache_for(self.spec):
-                self.set_passed(self.PENDING,
-                                'Re-using old build in mock')
+                self.set_passed(self.PENDING, 'Re-using old build in mock')
                 return
             else:
-                self.log.info(
-                    'No valid cache, building despite --no-build.')
+                self.log.info('No valid cache, building despite --no-build.')
         _mock_root_setup("While building")
         Mock.build(self.srpm.filename)
         listfiles()
@@ -206,9 +210,12 @@ class CheckRpmlint(BuildCheckBase):
     MUST: rpmlint must be run on the source rpm and all binary rpms
     the build produces.  The output should be posted in the review.
     '''
+
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/#_use_rpmlint'
+        self.url = (
+            'https://docs.fedoraproject.org/en-US/packaging-guidelines/#_use_rpmlint'
+        )
         self.text = 'Rpmlint is run on all rpms the build produces.'
         self.automatic = True
         self.type = 'MUST'
@@ -217,8 +224,11 @@ class CheckRpmlint(BuildCheckBase):
     def run(self):
         if not self.checks.checkdict['CheckBuild'].is_failed:
             no_errors, retval = self.rpmlint_rpms()
-            text = 'No rpmlint messages.' if no_errors else \
-                        'There are rpmlint messages (see attachment).'
+            text = (
+                'No rpmlint messages.'
+                if no_errors
+                else 'There are rpmlint messages (see attachment).'
+            )
             attachments = [self.Attachment('Rpmlint', retval, 5)]
             self.set_passed(self.PASS, text, attachments)
         else:
@@ -249,8 +259,9 @@ class CheckPackageInstalls(BuildCheckBase):
 
     def run(self):
         if not Mock.is_available():
-            self.set_passed(self.PENDING,
-                            "No installation test done (mock unavailable)")
+            self.set_passed(
+                self.PENDING, "No installation test done (mock unavailable)"
+            )
             return
         if Settings.nobuild:
             bad_ones = self.check_build_installed()
@@ -258,25 +269,24 @@ class CheckPackageInstalls(BuildCheckBase):
                 self.set_passed(self.PASS)
             else:
                 bad_ones = list(set(bad_ones))
-                self.set_passed(self.FAIL,
-                                '--no-build: package(s) not installed')
-                self.log.info('Packages required by --no-build are'
-                              ' not installed: %s', ', '.join(bad_ones))
+                self.set_passed(self.FAIL, '--no-build: package(s) not installed')
+                self.log.info(
+                    'Packages required by --no-build are' ' not installed: %s',
+                    ', '.join(bad_ones),
+                )
             return
         _mock_root_setup('While installing built packages', force=True)
         rpms = Mock.get_package_rpm_paths(self.spec)
-        rpms.extend(
-            Mock.get_package_debuginfo_paths(self.spec.get_package_nvr()))
+        rpms.extend(Mock.get_package_debuginfo_paths(self.spec.get_package_nvr()))
         self.log.info('Installing built package(s)')
         output = Mock.install(rpms)
         if not output:
             self.set_passed(self.PASS)
         else:
-            attachments = [
-                self.Attachment('Installation errors', output, 3)]
-            self.set_passed(self.FAIL,
-                            "Installation errors (see attachment)",
-                            attachments)
+            attachments = [self.Attachment('Installation errors', output, 3)]
+            self.set_passed(
+                self.FAIL, "Installation errors (see attachment)", attachments
+            )
 
 
 class CheckRpmlintInstalled(BuildCheckBase):
@@ -284,10 +294,12 @@ class CheckRpmlintInstalled(BuildCheckBase):
     EXTRA: Not in guidelines, but running rpmlint on the installed
     package occasionally reveals things otherwise not found.
     '''
+
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'https://docs.fedoraproject.org/en-US' \
-                   '/packaging-guidelines/#_use_rpmlint'
+        self.url = (
+            'https://docs.fedoraproject.org/en-US' '/packaging-guidelines/#_use_rpmlint'
+        )
         self.text = 'Rpmlint is run on all installed packages.'
         self.automatic = True
         self.type = 'EXTRA'
@@ -299,14 +311,16 @@ class CheckRpmlintInstalled(BuildCheckBase):
             return
         if self.checks.checkdict['CheckPackageInstalls'].is_passed:
             rpms = Mock.get_package_rpm_paths(self.spec)
-            rpms.extend(
-                Mock.get_package_debuginfo_paths(self.spec.get_package_nvr()))
+            rpms.extend(Mock.get_package_debuginfo_paths(self.spec.get_package_nvr()))
             no_errors, retcode = Mock.rpmlint_rpms(rpms)
-            text = 'No rpmlint messages.' if no_errors else \
-                             'There are rpmlint messages (see attachment).'
-            attachments = \
-                [self.Attachment('Rpmlint (installed packages)',
-                                 retcode + '\n', 7)]
+            text = (
+                'No rpmlint messages.'
+                if no_errors
+                else 'There are rpmlint messages (see attachment).'
+            )
+            attachments = [
+                self.Attachment('Rpmlint (installed packages)', retcode + '\n', 7)
+            ]
             self.set_passed(self.PASS, text, attachments)
         else:
             self.set_passed(self.FAIL, 'Mock build failed')
@@ -317,10 +331,12 @@ class CheckRpmlintDebuginfo(BuildCheckBase):
     EXTRA: Not in guidelines, but running rpmlint on the debuginfo
     package occasionally reveals things otherwise not found.
     '''
+
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
-        self.url = 'https://docs.fedoraproject.org/en-US' \
-                   '/packaging-guidelines/#_use_rpmlint'
+        self.url = (
+            'https://docs.fedoraproject.org/en-US' '/packaging-guidelines/#_use_rpmlint'
+        )
         self.text = 'Rpmlint is run on debuginfo package(s).'
         self.automatic = True
         self.type = 'EXTRA'
@@ -335,10 +351,12 @@ class CheckRpmlintDebuginfo(BuildCheckBase):
             self.set_passed(self.NA)
             return self.NA
         no_errors, retcode = self.rpmlint_rpms(rpms)
-        text = 'No rpmlint messages.' if no_errors else \
-                         'There are rpmlint messages (see attachment).'
-        attachments = \
-            [self.Attachment('Rpmlint (debuginfo)', retcode + '\n', 6)]
+        text = (
+            'No rpmlint messages.'
+            if no_errors
+            else 'There are rpmlint messages (see attachment).'
+        )
+        attachments = [self.Attachment('Rpmlint (debuginfo)', retcode + '\n', 6)]
         self.set_passed(self.PASS, text, attachments)
 
 
@@ -365,6 +383,7 @@ class CheckBuildCompleted(BuildCheckBase):
     requiring the build, rpmlint and restored source using rpmbuild -bp
     under BUILD. The test runs rpmbuild -bp, but leaves no trace in report.
     '''
+
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
         self.url = ''
@@ -375,31 +394,31 @@ class CheckBuildCompleted(BuildCheckBase):
 
     def setup_attachment(self):
         ''' Return a setup info attachment. '''
-        text = 'Generated by fedora-review %s (%s) last change: %s\n' % \
-            (__version__, BUILD_ID, BUILD_DATE)
+        text = 'Generated by fedora-review %s (%s) last change: %s\n' % (
+            __version__,
+            BUILD_ID,
+            BUILD_DATE,
+        )
         text += 'Command line :' + ' '.join(sys.argv) + '\n'
         text += 'Buildroot used: %s\n' % Mock.buildroot
         plugins = self.checks.get_plugins(True)
         text += 'Active plugins: ' + ', '.join(plugins) + '\n'
         plugins = self.checks.get_plugins(False)
         text += 'Disabled plugins: ' + ', '.join(plugins) + '\n'
-        flags = [f for f in self.checks.flags.keys()
-                 if not self.checks.flags[f]]
+        flags = [f for f in self.checks.flags.keys() if not self.checks.flags[f]]
         flags = ', '.join(flags) if flags else 'None'
         text += 'Disabled flags: ' + flags + '\n'
         return self.Attachment('', text, 10)
 
     def run(self):
         if not Mock.is_available():
-            self.log.info(
-                "Mock unavailable, build and installation not checked.")
+            self.log.info("Mock unavailable, build and installation not checked.")
             self.set_passed(self.NA)
             return
         Mock.clear_builddir()
         errmsg = Mock.rpmbuild_bp(self.srpm)
         if errmsg:
-            self.log.debug(
-                "Cannot do rpmbuild -bp, trying with builddeps")
+            self.log.debug("Cannot do rpmbuild -bp, trying with builddeps")
             Mock.install(self.spec.build_requires)
             Mock.rpmbuild_bp(self.srpm)
         if os.path.lexists('BUILD'):
@@ -408,8 +427,7 @@ class CheckBuildCompleted(BuildCheckBase):
             else:
                 shutil.rmtree('BUILD')
         os.symlink(Mock.get_builddir('BUILD'), 'BUILD')
-        self.log.info('Active plugins: %s',
-                      ', '.join(self.checks.get_plugins(True)))
+        self.log.info('Active plugins: %s', ', '.join(self.checks.get_plugins(True)))
         self.set_passed(self.NA, None, [self.setup_attachment()])
 
 

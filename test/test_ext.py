@@ -1,4 +1,4 @@
-#-*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 
 #    This program is free software; you can redistribute it and/or modify
 #    it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@ import unittest2 as unittest
 
 from subprocess import check_call
 
-import srcpath                                   # pylint: disable=W0611
+import srcpath  # pylint: disable=W0611
 from FedoraReview.checks import Checks
 from FedoraReview.name_bug import NameBug
 
@@ -51,34 +51,39 @@ class TestExt(FR_TestCase):
     def test_display():
         ''' Test  -d cli option. '''
         os.chdir('test_ext')
-        check_call(srcpath.REVIEW_PATH + ' -d | grep test1 >/dev/null',
-                   shell=True)
+        check_call(srcpath.REVIEW_PATH + ' -d | grep test1 >/dev/null', shell=True)
 
     @staticmethod
     def test_single():
         ''' Test  -s test cli option. '''
         os.chdir('test_ext')
-        check_call(srcpath.REVIEW_PATH + ' -n python-test'
-                   ' -s unittest-test1'
-                   ' --cache --no-build >/dev/null',
-                   shell=True)
+        check_call(
+            srcpath.REVIEW_PATH + ' -n python-test'
+            ' -s unittest-test1'
+            ' --cache --no-build >/dev/null',
+            shell=True,
+        )
 
     def test_exclude(self):
         ''' Test  -x test cli option. '''
         self.init_test('test_ext', argv=['-b', '1'], wd='review-python-test')
         os.chdir('..')
-        check_call(srcpath.REVIEW_PATH + ' -pn python-test'
-                   '  -x unittest-test1' +
-                   ' -m ' + self.BUILDROOT +
-                   ' --cache --no-build >/dev/null',
-                   shell=True)
+        check_call(
+            srcpath.REVIEW_PATH + ' -pn python-test'
+            '  -x unittest-test1'
+            + ' -m '
+            + self.BUILDROOT
+            + ' --cache --no-build >/dev/null',
+            shell=True,
+        )
 
     def test_sh_api(self):
         ''' Basic shell API test. '''
-        self.init_test('test_ext',
-                       argv=['-pn', 'python-test', '--cache',
-                              '--no-build'],
-                       wd='review-python-test')
+        self.init_test(
+            'test_ext',
+            argv=['-pn', 'python-test', '--cache', '--no-build'],
+            wd='review-python-test',
+        )
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -90,8 +95,7 @@ class TestExt(FR_TestCase):
     def test_sh_attach(self):
         ''' Test shell attachments. '''
 
-        self.init_test('test_ext',
-                       argv=['-rn', 'python-test', '--no-build'])
+        self.init_test('test_ext', argv=['-rn', 'python-test', '--no-build'])
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -100,10 +104,8 @@ class TestExt(FR_TestCase):
         check = checks['test-attachments']
         check.run()
         self.assertEqual(len(check.result.attachments), 2)
-        a1 = filter(lambda a: 'attachment 1' in a.text,
-                    check.result.attachments)[0]
-        a2 = filter(lambda a: 'attachment 2' in a.text,
-                    check.result.attachments)[0]
+        a1 = filter(lambda a: 'attachment 1' in a.text, check.result.attachments)[0]
+        a2 = filter(lambda a: 'attachment 2' in a.text, check.result.attachments)[0]
         self.assertEqual('Heading 1', a1.header)
         self.assertEqual(8, a1.order_hint)
         self.assertEqual('Heading 2', a2.header)
@@ -111,9 +113,7 @@ class TestExt(FR_TestCase):
 
     def test_srv_opt(self):
         ''' Test check of no files in /srv, /opt and /usr/local. '''
-        self.init_test('srv-opt',
-                       argv=['-rn', 'dummy', '--cache',
-                              '--no-build'])
+        self.init_test('srv-opt', argv=['-rn', 'dummy', '--cache', '--no-build'])
         os.chdir('..')
         bug = NameBug('dummy')
         bug.find_urls()
@@ -126,6 +126,7 @@ class TestExt(FR_TestCase):
         self.assertTrue('/srv' in check.result.output_extra)
         self.assertTrue('/opt' in check.result.output_extra)
         self.assertTrue('/usr/local' in check.result.output_extra)
+
 
 if __name__ == '__main__':
     if len(sys.argv) > 1:

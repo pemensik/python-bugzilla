@@ -18,18 +18,21 @@ class Registry(RegistryBase):
         """
         if self.is_user_enabled():
             return self.user_enabled_value()
-        return self.checks.spec.name.startswith("ghc-") or \
-            bool(self.checks.spec.find_re('%cabal'))
+        return self.checks.spec.name.startswith("ghc-") or bool(
+            self.checks.spec.find_re('%cabal')
+        )
 
 
 class HaskellCheckBase(CheckBase):
     """ Base class for all Haskell specific checks. """
+
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
 
 
 class HaskellCheckStaticLibs(HaskellCheckBase):
     ''' Disable static lib checking, haskell has an exception. '''
+
     # TBD: checks that libraries provides themselves as -devel.
 
     def __init__(self, checks):

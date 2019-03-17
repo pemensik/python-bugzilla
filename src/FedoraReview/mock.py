@@ -30,7 +30,7 @@ from glob import glob
 from subprocess import call, Popen, PIPE, STDOUT, CalledProcessError
 
 try:
-    from subprocess import check_output          # pylint: disable=E0611
+    from subprocess import check_output  # pylint: disable=E0611
 except ImportError:
     from FedoraReview.el_compat import check_output
 
@@ -40,14 +40,18 @@ from .settings import Settings
 from .review_error import ReviewError
 
 
-_RPMLINT_SCRIPT = " mock  @config@ --chroot " \
+_RPMLINT_SCRIPT = (
+    " mock  @config@ --chroot "
     """ "echo 'rpmlint:'; rpmlint @rpm_names@; echo 'rpmlint-done:'" """
+)
 
 
 def _run_script(script):
     """ Run a script,  return (ok, output). """
     try:
-        p = Popen(script, stdout=PIPE, stderr=STDOUT, shell=True, universal_newlines=True)
+        p = Popen(
+            script, stdout=PIPE, stderr=STDOUT, shell=True, universal_newlines=True
+        )
         output, error = p.communicate()
     except OSError as e:
         return False, e.strerror + ' stderr: ' + error
@@ -72,11 +76,14 @@ def _get_tag_from_flags(self, flags):
         self.log.info("Using disttag from DISTTAG flag.")
         return flags['DISTTAG'].value
     self.log.warning('No disttag found in prebuilt packages')
-    self.log.info('Use --define DISTTAG to set proper dist.'
-                  ' e. g. --define DISTTAG fc21.')
-    raise ReviewError('No disttag in package and no DISTTAG flag.'
-                      ' Use --define DISTTAG to set proper dist'
-                      ' e. g., --define DISTTAG=fc21.')
+    self.log.info(
+        'Use --define DISTTAG to set proper dist.' ' e. g. --define DISTTAG fc21.'
+    )
+    raise ReviewError(
+        'No disttag in package and no DISTTAG flag.'
+        ' Use --define DISTTAG to set proper dist'
+        ' e. g., --define DISTTAG=fc21.'
+    )
 
 
 def _add_disttag_macros(macros, tag):
@@ -112,6 +119,7 @@ def _add_buildarch_macros(macros, paths):
 
 class _Mock(HelpersMixin):
     """ Some basic operations on the mock chroot env, a singleton. """
+
     # pylint: disable=R0904
 
     def __init__(self):
@@ -143,7 +151,9 @@ class _Mock(HelpersMixin):
         macros = _add_disttag_macros({}, tag)
         buildarch, macros = _add_buildarch_macros(macros, paths)
         try:
-            _arch = check_output('rpm --eval %_arch'.split(), universal_newlines=True).strip()
+            _arch = check_output(
+                'rpm --eval %_arch'.split(), universal_newlines=True
+            ).strip()
         except CalledProcessError:
             raise ReviewError("Can't evaluate 'rpm --eval %_arch")
         if buildarch == 'x86_64' and _arch != 'x86_64':
@@ -155,20 +165,24 @@ class _Mock(HelpersMixin):
         config = 'default'
         if Settings.mock_config:
             config = Settings.mock_config
-        mockdir = Settings.configdir if Settings.configdir \
-            else '/etc/mock'
-        path = os.path.join(mockdir, config + '.cfg') \
-            if not config.endswith('.cfg') \
+        mockdir = Settings.configdir if Settings.configdir else '/etc/mock'
+        path = (
+            os.path.join(mockdir, config + '.cfg')
+            if not config.endswith('.cfg')
             else os.path.join(mockdir, config)
+        )
 
         config_opts = {}
         with open(path) as f:
             content = f.read()
-            content = re.sub(r'include\((.*)\)',
-                             r'exec(open(\g<1>).read(), {}, locals())',
-                             content)
-            content = [line for line in content.splitlines() if
-                      line.find("config_opts['root']") >= 0]
+            content = re.sub(
+                r'include\((.*)\)', r'exec(open(\g<1>).read(), {}, locals())', content
+            )
+            content = [
+                line
+                for line in content.splitlines()
+                if line.find("config_opts['root']") >= 0
+            ]
             config = compile(content[0], path, 'exec')
         exec(config)
         self.mock_root = config_opts['root']
@@ -176,8 +190,10 @@ class _Mock(HelpersMixin):
             self.mock_root += Settings.uniqueext
 
         if 'rawhide' not in self.mock_root:
-            self.log.info('WARNING: Probably non-rawhide buildroot used. ' +
-                          'Rawhide should be used for most package reviews')
+            self.log.info(
+                'WARNING: Probably non-rawhide buildroot used. '
+                + 'Rawhide should be used for most package reviews'
+            )
 
     def _get_dir(self, subdir=None):
         ''' Return a directory under root, try to create if non-existing. '''
@@ -209,7 +225,6 @@ class _Mock(HelpersMixin):
         return cmd
 
     def _run_cmd(self, cmd, header='Mock'):
-
         def log_text(out, err):
             ''' Format stdout + stderr. '''
             return header + " output: " + str(out) + ' ' + str(err)
@@ -224,8 +239,7 @@ class _Mock(HelpersMixin):
             logging.error("Command failed", exc_info=True)
             return "Command utterly failed. See logs for details"
         if p.returncode != 0 and header:
-            logging.info("%s command returned error code %i",
-                         header, p.returncode)
+            logging.info("%s command returned error code %i", header, p.returncode)
         return None if p.returncode == 0 else str(output)
 
     def _get_topdir(self):
@@ -238,8 +252,9 @@ class _Mock(HelpersMixin):
             self._topdir = check_output(cmd, universal_newlines=True).strip()
             self.log.debug("_topdir: %s", str(self._topdir))
         except (CalledProcessError, OSError):
-            self.log.info("Cannot evaluate %topdir in mock, using"
-                          " hardcoded /builddir/build")
+            self.log.info(
+                "Cannot evaluate %topdir in mock, using" " hardcoded /builddir/build"
+            )
             self._topdir = '/builddir/build'
 
     def _clear_rpm_db(self):
@@ -262,7 +277,7 @@ class _Mock(HelpersMixin):
         cmd.extend(['--quiet', '--chroot', '--', 'rpm --eval "' + arg + '"'])
         return check_output(cmd, universal_newlines=True).strip()
 
-# Last (cached?) output from rpmlint, list of lines.
+    # Last (cached?) output from rpmlint, list of lines.
     rpmlint_output = property(_get_rpmlint_output)
 
     # The directory where mock leaves built rpms and logs
@@ -283,7 +298,7 @@ class _Mock(HelpersMixin):
         if self.mock_root:
             self.mock_root = None
 
-    def get_resultdir(self):                     # pylint: disable=R0201
+    def get_resultdir(self):  # pylint: disable=R0201
         ''' Return resultdir used by mock. '''
         if Settings.resultdir:
             return Settings.resultdir
@@ -298,8 +313,7 @@ class _Mock(HelpersMixin):
         '''
         pattern = '{}-{}*'.format(nvr.name, nvr.version)
         paths = self._get_rpm_paths(pattern)
-        paths = [p for p in paths if p.endswith('.rpm') and
-                 not p.endswith('.src.rpm')]
+        paths = [p for p in paths if p.endswith('.rpm') and not p.endswith('.src.rpm')]
         if not paths:
             raise ReviewError('No built package found for ' + nvr.name)
         elif len(paths) > 1:
@@ -395,8 +409,7 @@ class _Mock(HelpersMixin):
         cmd.append('"rpm -q ' + package + '" &>/dev/null')
         cmd = ' '.join(cmd)
         rc = call(cmd, shell=True)
-        self.log.debug('is_installed: Tested ' + package +
-                       ', result: ' + str(rc))
+        self.log.debug('is_installed: Tested ' + package + ', result: ' + str(rc))
         return rc == 0
 
     def rpmbuild_bp(self, srpm):
@@ -413,14 +426,14 @@ class _Mock(HelpersMixin):
         cmd = self._mock_cmd()
         cmd += ['--chroot', '--']
         script = 'rpm -i ' + os.path.basename(srpm.filename) + '; '
-        script += 'rpmbuild --nodeps -bp $(rpm --eval %_specdir)/' \
-                  + srpm.name + '.spec;'
+        script += (
+            'rpmbuild --nodeps -bp $(rpm --eval %_specdir)/' + srpm.name + '.spec;'
+        )
         script += 'chmod -R  go+r  $(rpm --eval %_builddir)/* || :'
         cmd.append(script)
         errmsg = self._run_cmd(cmd)
         if errmsg:
-            self.log.warning("Cannot run mock --chroot rpmbuild -bp: %s",
-                             errmsg)
+            self.log.warning("Cannot run mock --chroot rpmbuild -bp: %s", errmsg)
             return errmsg
         return None
 
@@ -455,8 +468,7 @@ class _Mock(HelpersMixin):
             return None
         else:
             self.log.debug('Build failed rc = %s', rc)
-            error = ReviewError('mock build failed, see %s/build.log' %
-                                self.resultdir)
+            error = ReviewError('mock build failed, see %s/build.log' % self.resultdir)
             error.show_logs = False
             raise error
 
@@ -466,7 +478,7 @@ class _Mock(HelpersMixin):
         return None if OK, else the stdout+stderr
         """
 
-        def log_text(out, err):                  # pylint: disable=W0612
+        def log_text(out, err):  # pylint: disable=W0612
             ''' Log message + default prefix. '''
             return "Install output: " + str(out) + ' ' + str(err)
 
@@ -529,7 +541,7 @@ class _Mock(HelpersMixin):
             text = ''
             for l in lines:
                 if l.startswith('<mock-'):
-                    l = l[l.find('#'):]
+                    l = l[l.find('#') :]
                 if l.startswith('rpmlint-done:'):
                     break
                 text += l + '\n'

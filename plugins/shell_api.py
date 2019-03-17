@@ -20,7 +20,7 @@ Plugin module acting as an interface between, simple, shell-based plugins
 and the regular python plugins.
 '''
 
-import logging                                   # pylint: disable=W0611
+import logging  # pylint: disable=W0611
 import os
 import os.path
 import re
@@ -264,18 +264,13 @@ def _create_env(checks):
     env = env.replace('@review_dir@', ReviewDirs.root)
     for tag in _TAGS:
         env = _write_tag(checks.spec, env, tag)
-    env = env.replace('FR_SOURCE_generator',
-                      _source_generator(checks.spec))
-    env = env.replace('FR_PATCH_generator',
-                      _patch_generator(checks.spec))
+    env = env.replace('FR_SOURCE_generator', _source_generator(checks.spec))
+    env = env.replace('FR_PATCH_generator', _patch_generator(checks.spec))
     for s in _SECTIONS:
         env = _write_section(checks.spec, env, s)
-    env = env.replace('FR_FILES_generator',
-                      _files_generator(checks.spec))
-    env = env.replace('FR_FLAGS_generator',
-                      _flags_generator(checks.flags))
-    env = env.replace('FR_DESCRIPTION_generator',
-                      _description_generator(checks.spec))
+    env = env.replace('FR_FILES_generator', _files_generator(checks.spec))
+    env = env.replace('FR_FLAGS_generator', _flags_generator(checks.flags))
+    env = env.replace('FR_DESCRIPTION_generator', _description_generator(checks.spec))
     with open(ENV_PATH, 'w') as f:
         f.write(env)
     attach_path = os.path.join(ReviewDirs.root, '.attachments')
@@ -286,6 +281,7 @@ def _create_env(checks):
 
 class Registry(AbstractRegistry):
     ''' Registers all script plugins. '''
+
     # pylint: disable=R0201
 
     group = 'Shell-api'
@@ -338,8 +334,7 @@ class Registry(AbstractRegistry):
             plugindir = os.path.join(plugindir, '../scripts')
             plugindir = os.path.normpath(plugindir)
             dir_list.append(plugindir)
-            dir_list.append(os.path.join(XdgDirs.app_datadir,
-                                         'scripts'))
+            dir_list.append(os.path.join(XdgDirs.app_datadir, 'scripts'))
             return dir_list
 
         dirs = _get_plugin_dirs()
@@ -352,6 +347,7 @@ class Registry(AbstractRegistry):
 
 class ShellCheck(GenericCheck):
     """ A single test  defined by a shell plugin. """
+
     DEFAULT_GROUP = 'Generic'
     DEFAULT_TYPE = 'MUST'
     implementation = 'script'
@@ -385,8 +381,7 @@ class ShellCheck(GenericCheck):
             text = _find_value(line, 'register-flag')
             if text:
                 (name, doc) = text.split(None, 1)
-                self.checks.flags.add(
-                    self.registry.Flag(name, doc, self.defined_in))
+                self.checks.flags.add(self.registry.Flag(name, doc, self.defined_in))
             text = _find_value(line, 'set-flag')
             if text:
                 (flag, value) = text.split(None, 2)
@@ -444,23 +439,25 @@ class ShellCheck(GenericCheck):
         return p.returncode, stdout, stderr
 
     @property
-    def name(self):                             # pylint: disable=E0202
+    def name(self):  # pylint: disable=E0202
         ''' Check's name. '''
         return self._name
 
     def _get_attachments(self):
         ''' Pick up shell-script attachments from .attachments. '''
         attachments = []
-        for path in glob(os.path.join(ReviewDirs.root,
-                                      '.attachments', '*;*;*')):
+        for path in glob(os.path.join(ReviewDirs.root, '.attachments', '*;*;*')):
             with open(path) as f:
                 body = f.read(8192)
             sort_hint, header = os.path.basename(path).split(';')[:2]
             try:
                 sort_hint = int(sort_hint)
             except ValueError:
-                self.log.warning('Cannot decode attachment sorting hint: '
-                                 + sort_hint + ', defaulting to 7')
+                self.log.warning(
+                    'Cannot decode attachment sorting hint: '
+                    + sort_hint
+                    + ', defaulting to 7'
+                )
                 sort_hint = 7
             a = self.Attachment(header, body, sort_hint)
             attachments.append(a)
@@ -492,22 +489,18 @@ class ShellCheck(GenericCheck):
         if self.is_run:
             return
         if self.group not in self.groups:
-            self.set_passed(self.PENDING,
-                            "Test run failed: illegal group")
-            self.log.warning('Illegal group %s in %s' %
-                             (self.group, self.defined_in))
+            self.set_passed(self.PENDING, "Test run failed: illegal group")
+            self.log.warning('Illegal group %s in %s' % (self.group, self.defined_in))
             return
         if not self.groups[self.group].is_applicable():
             self.set_passed(self.NA)
             return
-        cmd = 'env -i bash -c "source ./review-env.sh; source %s"' % \
-            self.defined_in
+        cmd = 'env -i bash -c "source ./review-env.sh; source %s"' % self.defined_in
         retval, stdout, stderr = self._do_run(cmd)
         self._handle_log_messages()
         attachments = self._get_attachments()
         if retval == -1:
-            self.set_passed(self.PENDING,
-                            "Cannot execute shell command" + cmd)
+            self.set_passed(self.PENDING, "Cannot execute shell command" + cmd)
         elif retval == _PASS and not stderr:
             self.set_passed(self.PASS, stdout, attachments)
         elif retval == _FAIL and not stderr:
@@ -518,9 +511,14 @@ class ShellCheck(GenericCheck):
             self.set_passed(self.NA, stdout)
         else:
             self.log.warning(
-                'Illegal return from %s, code %d, output: %s' %
-                (self.defined_in, retval,
-                 'stdout:' + str(stdout) + ' stderr:' + str(stderr)))
+                'Illegal return from %s, code %d, output: %s'
+                % (
+                    self.defined_in,
+                    retval,
+                    'stdout:' + str(stdout) + ' stderr:' + str(stderr),
+                )
+            )
             self.set_passed(self.PENDING, 'Test run failed')
+
 
 # vim: set expandtab ts=4 sw=4:

@@ -32,8 +32,7 @@ class BugzillaBug(UrlBug):
         """
         self.check_options()
         self.bug_num = bug
-        url = os.path.join(Settings.current_bz_url,
-                           'show_bug.cgi?id=' + str(bug))
+        url = os.path.join(Settings.current_bz_url, 'show_bug.cgi?id=' + str(bug))
         UrlBug.__init__(self, url)
 
     def get_location(self):
@@ -46,7 +45,7 @@ class BugzillaBug(UrlBug):
 
         return self.bug_num
 
-    def check_options(self):                    # pylint: disable=R0201
+    def check_options(self):  # pylint: disable=R0201
         ''' Raise SettingsError if Settings combinations is invalid. '''
         AbstractBug.do_check_options('--bug', ['prebuilt'])
 

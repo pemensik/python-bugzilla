@@ -24,6 +24,7 @@ class Registry(RegistryBase):
 
 class OcamlCheckBase(CheckBase):
     """ Base class for all Ocaml specific checks. """
+
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
 

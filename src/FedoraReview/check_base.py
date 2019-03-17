@@ -111,18 +111,19 @@ class AbstractCheck(object):
     Equality:
       - Tests are considered equal if they have the same name.
     """
+
     # pylint: disable=R0201,C0103,W0223
 
     __metaclass__ = ABCMeta
 
-    PASS    = 'pass'
-    FAIL    = 'fail'
-    NA      = 'na'
+    PASS = 'pass'
+    FAIL = 'fail'
+    NA = 'na'
     PENDING = 'pending'
 
-    version        = '0.1'
+    version = '0.1'
     implementation = 'python'
-    sort_key       = 50
+    sort_key = 50
 
     def __init__(self, defined_in):
         self.defined_in = defined_in
@@ -159,11 +160,11 @@ class AbstractCheck(object):
             return self.result.result if self.result else None
         return None
 
-    is_run     = property(lambda self: hasattr(self, 'result'))
-    is_failed  = property(lambda self: self.state == self.FAIL)
-    is_passed  = property(lambda self: self.state == self.PASS)
+    is_run = property(lambda self: hasattr(self, 'result'))
+    is_failed = property(lambda self: self.state == self.FAIL)
+    is_passed = property(lambda self: self.state == self.PASS)
     is_pending = property(lambda self: self.state == self.PENDING)
-    is_na      = property(lambda self: self.is_run and not self.state)
+    is_na = property(lambda self: self.is_run and not self.state)
 
 
 class GenericCheck(AbstractCheck):
@@ -183,6 +184,7 @@ class GenericCheck(AbstractCheck):
 
     class Attachment(_Attachment):
         """ Text written after the test lines. """
+
         pass
 
     def __init__(self, checks, defined_in):
@@ -193,22 +195,22 @@ class GenericCheck(AbstractCheck):
         self.description = 'This test has no description'
         self.type = 'MUST'
         self.needs = ['CheckBuildCompleted']
-        self.attachments = []      # Keep attachments here to support NA
+        self.attachments = []  # Keep attachments here to support NA
 
-    spec       = property(lambda self: self.checks.spec)
-    flags      = property(lambda self: self.checks.flags)
-    srpm       = property(lambda self: self.checks.srpm)
-    sources    = property(lambda self: self.checks.sources)
-    buildsrc   = property(lambda self: self.checks.buildsrc)
-    log        = property(lambda self: self.checks.log)
-    rpms       = property(lambda self: self.checks.rpms)
+    spec = property(lambda self: self.checks.spec)
+    flags = property(lambda self: self.checks.flags)
+    srpm = property(lambda self: self.checks.srpm)
+    sources = property(lambda self: self.checks.sources)
+    buildsrc = property(lambda self: self.checks.buildsrc)
+    log = property(lambda self: self.checks.log)
+    rpms = property(lambda self: self.checks.rpms)
 
     def run(self):
         ''' GenericCheck is usually used indirectly through CheckBase '''
         raise NotImplementedError("Use CheckBase as parent for your Check")
 
     @property
-    def name(self):                              # pylint: disable=E0202
+    def name(self):  # pylint: disable=E0202
         ''' The check's name. '''
         return self.__class__.__name__
 
@@ -233,11 +235,12 @@ class GenericCheck(AbstractCheck):
             state = self.FAIL
             self.log.warning('Illegal return code: ' + str(result))
         r = TestResult(self, state, output_extra, attachments)
-        self.result = r                          # pylint: disable=W0201
+        self.result = r  # pylint: disable=W0201
 
 
 class CheckBase(GenericCheck, HelpersMixin):
     """ Base class for "regular" python checks. """
+
     # pylint: disable=R0201
 
     def __init__(self, checks, defined_in):
@@ -270,8 +273,7 @@ class CheckBase(GenericCheck, HelpersMixin):
 class TestResult(object):
     ''' The printable outcome of a test, stored in check.result. '''
 
-    TEST_STATES = {
-        'pending': '[ ]', 'pass': '[x]', 'fail': '[!]', 'na': '[-]'}
+    TEST_STATES = {'pending': '[ ]', 'pass': '[x]', 'fail': '[!]', 'na': '[-]'}
 
     def __init__(self, check, result, output_extra, attachments=None):
         self.check = check
@@ -296,9 +298,9 @@ class TestResult(object):
     def set_indent(self, indent):
         ''' Set indentation level for get_text (int, defaults to 5). '''
         # pylint: disable=W0201
-        self.wrapper = TextWrapper(width=75,
-                                   subsequent_indent=" " * indent,
-                                   break_long_words=False, )
+        self.wrapper = TextWrapper(
+            width=75, subsequent_indent=" " * indent, break_long_words=False
+        )
 
     def set_leader(self, leader):
         ''' Set the leading string, defaults to [!], [ ], [-], etc. '''
@@ -312,11 +314,13 @@ class TestResult(object):
         if self.output_extra and self.output_extra != "":
             strbuf.write("\n")
             extra_lines = self.wrapper.wrap(
-                self.wrapper.subsequent_indent + "Note: " + self.output_extra)
+                self.wrapper.subsequent_indent + "Note: " + self.output_extra
+            )
             strbuf.write('\n'.join(extra_lines))
             if self.is_failed:
                 see = self.wrapper.wrap(
-                    self.wrapper.subsequent_indent + "See: " + self.url)
+                    self.wrapper.subsequent_indent + "See: " + self.url
+                )
                 strbuf.write("\n" + "\n".join(see))
 
         return strbuf.getvalue()
@@ -327,6 +331,7 @@ class TestResult(object):
 
 class SimpleTestResult(TestResult):
     ''' Simple, failed result not based on a check. '''
+
     # pylint: disable=W0212,W0231
 
     def __set_name(self, n):

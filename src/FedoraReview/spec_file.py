@@ -55,10 +55,10 @@ class SpecFile(object):
        - lines: list of all lines in spec file
        - spec: rpm python spec object.
     '''
+
     # pylint: disable=W0212,W0201
 
     def __init__(self, filename, flags=None):
-
         def update_macros():
             ''' Update build macros from mock target configuration. '''
             macros = ['%dist', '%rhel', '%fedora', '%_build_arch', '%_arch']
@@ -73,8 +73,7 @@ class SpecFile(object):
             try:
                 self.spec = rpm.TransactionSet().parseSpec(self.filename)
             except Exception as ex:
-                raise SpecParseReviewError(
-                    "Can't parse specfile: " + ex.__str__())
+                raise SpecParseReviewError("Can't parse specfile: " + ex.__str__())
 
         self.log = Settings.get_logger()
         self.filename = filename
@@ -86,9 +85,11 @@ class SpecFile(object):
         parse_spec()
         sys.stdout = stdout
         self._packages = None
-        self.name_vers_rel = [self.expand_tag(rpm.RPMTAG_NAME).decode('utf-8'),
-                              self.expand_tag(rpm.RPMTAG_VERSION).decode('utf-8'),
-                              '*']
+        self.name_vers_rel = [
+            self.expand_tag(rpm.RPMTAG_NAME).decode('utf-8'),
+            self.expand_tag(rpm.RPMTAG_VERSION).decode('utf-8'),
+            '*',
+        ]
         update_macros()
         parse_spec()
         self.name_vers_rel[2] = self.expand_tag(rpm.RPMTAG_RELEASE).decode('utf-8')
@@ -106,8 +107,9 @@ class SpecFile(object):
             try:
                 return Mock.get_package_rpm_path(nvr)
             except ReviewError:
-                self.log.warning("Package %s-%s-%s not built",
-                                 nvr.name, nvr.version, nvr.release)
+                self.log.warning(
+                    "Package %s-%s-%s not built", nvr.name, nvr.version, nvr.release
+                )
                 return None
 
         pkgs = [p.header[rpm.RPMTAG_NAME].decode('utf-8') for p in self.spec.packages]
@@ -165,11 +167,9 @@ class SpecFile(object):
                 continue
             tag = srctype + str(num)
             try:
-                result[tag] = \
-                    self.spec.sourceHeader.format(unquote(url))
+                result[tag] = self.spec.sourceHeader.format(unquote(url))
             except Exception:
-                raise SpecParseReviewError("Cannot parse %s url %s"
-                                           % (tag, url))
+                raise SpecParseReviewError("Cannot parse %s url %s" % (tag, url))
         return result
 
     def _parse_files_pkg_name(self, line):
@@ -211,10 +211,19 @@ class SpecFile(object):
                 lines.append(line)
             elif line.startswith('%'):
                 token = re.split(r'\s|\(', line)[0]
-                if token not in ['%ghost', '%doc', '%docdir', '%license',
-                                 '%verify', '%attr', '%config', '%dir',
-                                 '%defattr', '%exclude']:
-                        break
+                if token not in [
+                    '%ghost',
+                    '%doc',
+                    '%docdir',
+                    '%license',
+                    '%verify',
+                    '%attr',
+                    '%config',
+                    '%dir',
+                    '%defattr',
+                    '%exclude',
+                ]:
+                    break
                 else:
                     lines.append(line)
             elif line:
@@ -265,14 +274,12 @@ class SpecFile(object):
     @property
     def build_requires(self):
         ''' Return the list of build requirements. '''
-        return [x.decode('utf-8')
-                for x in self.spec.sourceHeader[rpm.RPMTAG_REQUIRES]]
+        return [x.decode('utf-8') for x in self.spec.sourceHeader[rpm.RPMTAG_REQUIRES]]
 
     def get_requires(self, pkg_name=None):
         ''' Return list of requirements i. e., Requires: '''
         package = self._get_pkg_by_name(pkg_name)
-        return [x.decode('utf-8')
-                for x in package.header[rpm.RPMTAG_REQUIRES]]
+        return [x.decode('utf-8') for x in package.header[rpm.RPMTAG_REQUIRES]]
 
     def get_package_nvr(self, pkg_name=None):
         ''' Return object with name, version, release for a package. '''
@@ -280,6 +287,7 @@ class SpecFile(object):
 
         class NVR(object):
             ''' Simple name-version-release container. '''
+
             pass
 
         package = self._get_pkg_by_name(pkg_name)
@@ -301,8 +309,7 @@ class SpecFile(object):
             return self._parse_files(pkg_name)
         if files is None:
             return None
-        return [l for l in [f.decode('utf-8').strip()
-                            for f in files.split(b'\n')] if l]
+        return [l for l in [f.decode('utf-8').strip() for f in files.split(b'\n')] if l]
 
     def get_section(self, section, raw=False):
         '''
@@ -343,5 +350,6 @@ class SpecFile(object):
             if regex.search(line):
                 result.append(line.strip())
         return result
+
 
 # vim: set expandtab ts=4 sw=4:

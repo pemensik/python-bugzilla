@@ -45,6 +45,7 @@ class AbstractBug(HelpersMixin):
     Concrete implementations basically understands how to
     set the urls, this base class handles the rest.
     """
+
     # pylint:disable=R0201
 
     __metaclass__ = ABCMeta
@@ -100,8 +101,11 @@ class AbstractBug(HelpersMixin):
 
         def has_srpm():
             ''' Return true iff self.srpmfile is a valid path. '''
-            return hasattr(self, 'srpm_file') and self.srpm_file and \
-                os.path.exists(self.srpm_file)
+            return (
+                hasattr(self, 'srpm_file')
+                and self.srpm_file
+                and os.path.exists(self.srpm_file)
+            )
 
         if not self.dir:
             self.dir = ReviewDirs.srpm
@@ -127,19 +131,21 @@ class AbstractBug(HelpersMixin):
 
     def is_downloaded(self):
         ''' Return true iff self.{specfile, srpmfile} are valid. '''
-        ok = (self.spec_file and os.path.exists(self.spec_file) and
-              self.srpm_file and os.path.exists(self.srpm_file))
+        ok = (
+            self.spec_file
+            and os.path.exists(self.spec_file)
+            and self.srpm_file
+            and os.path.exists(self.srpm_file)
+        )
         return ok
 
     def _check_cache(self):
         ''' return True iff srpm and spec are in srpm dir . '''
         name = self.get_name()
         assert name != '?'
-        specs = glob(os.path.join(ReviewDirs.srpm,
-                                  name + '*.spec'))
+        specs = glob(os.path.join(ReviewDirs.srpm, name + '*.spec'))
         found = len(specs)
-        srpms = glob(os.path.join(ReviewDirs.srpm,
-                                  name + '*.src.rpm'))
+        srpms = glob(os.path.join(ReviewDirs.srpm, name + '*.src.rpm'))
         found += len(srpms)
         if found == 2:
             self.spec_file = specs[0]
@@ -174,8 +180,7 @@ class AbstractBug(HelpersMixin):
 
         SRPMFile(self.srpm_file).unpack()
         try:
-            path = glob(os.path.join(ReviewDirs.srpm_unpacked,
-                                     name + '*.spec'))[0]
+            path = glob(os.path.join(ReviewDirs.srpm_unpacked, name + '*.spec'))[0]
         except IndexError:
             raise ReviewError("Cannot find spec file in srpm")
         self.spec_file = path
@@ -184,8 +189,7 @@ class AbstractBug(HelpersMixin):
     def find_urls(self):
         """ Retrieve the page and parse for srpm and spec url. """
         # pylint: disable=bare-except
-        self.log.info('Getting .spec and .srpm Urls from : %s',
-                      self.get_location())
+        self.log.info('Getting .spec and .srpm Urls from : %s', self.get_location())
         try:
             self.find_srpm_url()
             self.log.info("  --> SRPM url: %s", self.srpm_url)
@@ -222,8 +226,7 @@ class AbstractBug(HelpersMixin):
         if self.get_name() != '?':
             return prefix + self.get_name()
 
-        return prefix + tempfile.mkdtemp(prefix=prefix,
-                                         dir=os.getcwd())
+        return prefix + tempfile.mkdtemp(prefix=prefix, dir=os.getcwd())
 
     @staticmethod
     def do_check_options(mode, bad_opts):
@@ -234,13 +237,13 @@ class AbstractBug(HelpersMixin):
 
         class SettingsError(ReviewError):
             ''' Thrown for invalid settings combinations. '''
+
             def __init__(self, what):
                 ReviewError.__init__(self, "Incompatible settings: " + what)
 
         for opt in bad_opts:
             if hasattr(Settings, opt) and getattr(Settings, opt):
-                raise SettingsError(
-                    '--' + opt + ' can not be used with ' + mode)
+                raise SettingsError('--' + opt + ' can not be used with ' + mode)
 
 
 # vim: set expandtab ts=4 sw=4:

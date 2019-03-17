@@ -53,7 +53,7 @@ class UrlBug(AbstractBug):
         for href in reversed(hrefs):
             href = href.encode('ascii', 'ignore').decode('ascii')
             if '?' in href:
-                href = href[0: href.find('?')]
+                href = href[0 : href.find('?')]
             if not href.startswith(('http://', 'https://')):
                 href = self.bug_url + '/' + href
             if href.endswith(pattern):
@@ -75,7 +75,7 @@ class UrlBug(AbstractBug):
     def get_location(self):
         return self.bug_url
 
-    def check_options(self):                     # pylint: disable=R0201
+    def check_options(self):  # pylint: disable=R0201
         ''' Raise error if Settings  combination is invalid. '''
         AbstractBug.do_check_options('--url', ['prebuilt', 'other_bz'])
 

@@ -55,8 +55,7 @@ class SRPMFile(HelpersMixin):
         cmd = 'rpm2cpio ' + src + ' | cpio -u -i -m --quiet'
         rc = call(cmd, shell=True)
         if rc != 0:
-            self.log.warn(
-                "Cannot unpack %s into %s", self.filename, wdir)
+            self.log.warn("Cannot unpack %s into %s", self.filename, wdir)
         else:
             self._unpacked_src = wdir
         os.chdir(oldpwd)
@@ -67,23 +66,22 @@ class SRPMFile(HelpersMixin):
         self.unpack(path)
         files = glob(os.path.join(self._unpacked_src, '*'))
         if self.filename not in [os.path.basename(f) for f in files]:
-            self.log.error(
-                'Trying to unpack non-existing source: %s', path)
+            self.log.error('Trying to unpack non-existing source: %s', path)
             return None
-        extract_dir = os.path.join(self._unpacked_src,
-                                   self.filename + '-extract')
+        extract_dir = os.path.join(self._unpacked_src, self.filename + '-extract')
         if os.path.exists(extract_dir):
             return extract_dir
         else:
             os.mkdir(extract_dir)
-        rv = self.rpmdev_extract(os.path.join(self._unpacked_src,
-                                              self.filename),
-                                 extract_dir)
+        rv = self.rpmdev_extract(
+            os.path.join(self._unpacked_src, self.filename), extract_dir
+        )
         if not rv:
-            self.log.debug("Cannot unpack %s, so probably not an "
-                           "archive. Copying instead", self.filename)
-            shutil.copy(os.path.join(self._unpacked_src, self.filename),
-                        extract_dir)
+            self.log.debug(
+                "Cannot unpack %s, so probably not an " "archive. Copying instead",
+                self.filename,
+            )
+            shutil.copy(os.path.join(self._unpacked_src, self.filename), extract_dir)
         return extract_dir
 
     def check_source_checksum(self, path):

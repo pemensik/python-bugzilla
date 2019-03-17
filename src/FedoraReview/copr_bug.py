@@ -37,8 +37,7 @@ COPR_API_URL_TEMPLATE = 'https://copr.fedoraproject.org/api/coprs/build/{}/'
 
 def get_build_data(build_id):
     """ Fetch build data from COPR and return them as json """
-    build_data_file = urlopen(
-        COPR_API_URL_TEMPLATE.format(build_id))
+    build_data_file = urlopen(COPR_API_URL_TEMPLATE.format(build_id))
     return json.load(build_data_file)
 
 
@@ -68,7 +67,8 @@ class CoprBug(UrlBug):
         except os.error:
             self.log.error(
                 "Build directory ./%s cannot be created or exists already.",
-                builddir_name)
+                builddir_name,
+            )
             sys.exit(1)
 
         self.dir = self.copr_build_dir
@@ -139,15 +139,15 @@ class CoprBug(UrlBug):
         build_data = get_build_data(build_id)
 
         if build_data['status'] != 'succeeded':
-            self.log.error("Build did not succeeded in all its chroots."
-                           "Exiting.")
+            self.log.error("Build did not succeeded in all its chroots." "Exiting.")
             sys.exit(1)
 
         required_chroot = 'fedora-rawhide-' + platform.machine()
 
         fedora_chroots = filter(
             lambda pair: pair[0].startswith('fedora'),
-            build_data['results_by_chroot'].items())
+            build_data['results_by_chroot'].items(),
+        )
 
         for chroot, uri in fedora_chroots:
             if chroot == required_chroot:
@@ -159,5 +159,6 @@ class CoprBug(UrlBug):
     def check_options(self):  # pylint: disable=R0201
         ''' Raise error if Settings combination is invalid. '''
         UrlBug.do_check_options('--copr-build', ['other_bz', 'url'])
+
 
 # vim: set expandtab ts=4 sw=4:

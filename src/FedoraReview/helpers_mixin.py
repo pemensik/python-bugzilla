@@ -33,9 +33,9 @@ from .review_error import ReviewError
 
 class DownloadError(ReviewError):
     ''' Error in urlretrieve(). '''
+
     def __init__(self, code, url):
-        ReviewError.__init__(
-            self, "Error {} downloading {}".format(code, url))
+        ReviewError.__init__(self, "Error {} downloading {}".format(code, url))
 
 
 class HelpersMixin(object):
@@ -80,6 +80,7 @@ class HelpersMixin(object):
         try:
             # we need to timeout eventually if there are problems
             import socket
+
             socket.setdefaulttimeout(30)
 
             istream = FancyURLopener().open(url)
@@ -121,8 +122,12 @@ class HelpersMixin(object):
         if p.returncode != 0:
             log = Settings.get_logger()
             log.debug("Cannot unpack %s", archive)
-            log.debug("Status: %d, stdout: %s, stderr: %s.",
-                      p.returncode, str(stdout), str(stderr))
+            log.debug(
+                "Status: %d, stdout: %s, stderr: %s.",
+                p.returncode,
+                str(stdout),
+                str(stderr),
+            )
         return p.returncode == 0
 
     @staticmethod

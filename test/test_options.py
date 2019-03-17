@@ -1,4 +1,4 @@
-#-*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 
 #    This program is free software; you can redistribute it and/or modify
 #    it under the terms of the GNU General Public License as published by
@@ -28,7 +28,7 @@ import sys
 from glob import glob
 import unittest2 as unittest
 
-import srcpath                                   # pylint: disable=W0611
+import srcpath  # pylint: disable=W0611
 
 try:
     from subprocess import check_output
@@ -79,15 +79,13 @@ class TestOptions(FR_TestCase):
 
         bug.find_urls()
         home = 'http://leamas.fedorapeople.org/openerp-client'
-        expected = os.path.join(home,
-                                'openerp-client-6.1-2.fc16.src.rpm')
+        expected = os.path.join(home, 'openerp-client-6.1-2.fc16.src.rpm')
         self.assertEqual(expected, bug.srpm_url)
         expected = os.path.join(home, 'openerp-client.spec')
         self.assertEqual(expected, bug.spec_url)
 
         bug.download_files()
-        expected = os.path.abspath(
-                                'srpm/openerp-client-6.1-2.fc16.src.rpm')
+        expected = os.path.abspath('srpm/openerp-client-6.1-2.fc16.src.rpm')
         self.assertEqual(expected, bug.srpm_file)
         expected = os.path.abspath('srpm/openerp-client.spec')
         self.assertEqual(expected, bug.spec_file)
@@ -96,7 +94,8 @@ class TestOptions(FR_TestCase):
     def test_url(self):
         """ Test -url option """
         self.init_opt_test(
-            ['-u', 'https://bugzilla.redhat.com/show_bug.cgi?id=1199184'])
+            ['-u', 'https://bugzilla.redhat.com/show_bug.cgi?id=1199184']
+        )
         bug = UrlBug(Settings.url)
 
         bug.find_urls()
@@ -117,7 +116,6 @@ class TestOptions(FR_TestCase):
         # pylint: disable=C0111
 
         class Logger(object):
-
             def __init__(self):
                 self.lines = []
 
@@ -127,6 +125,7 @@ class TestOptions(FR_TestCase):
         if not srcpath.PLUGIN_PATH in sys.path:
             sys.path.append(srcpath.PLUGIN_PATH)
         from FedoraReview.review_helper import ReviewHelper
+
         sys.argv = ['fedora-review', '-d', '--no-build']
         Settings.init(True)
         helper = ReviewHelper()
@@ -140,25 +139,26 @@ class TestOptions(FR_TestCase):
     def test_git_source(self):
         ''' test use of local source0 tarball '''
 
-        self.init_test('git-source',
-                       argv= ['-rpn', 'get-flash-videos', '--cache'],
-                       wd='get-flash-videos',
-                       buildroot='fedora-%s-i386' % RELEASE)
+        self.init_test(
+            'git-source',
+            argv=['-rpn', 'get-flash-videos', '--cache'],
+            wd='get-flash-videos',
+            buildroot='fedora-%s-i386' % RELEASE,
+        )
         os.chdir('..')
 
         bug = NameBug('get-flash-videos')
         bug.find_urls()
         bug.download_files()
         checks = Checks(bug.spec_file, bug.srpm_file)
-        #if not Mock.is_installed('rpmbuild'):
+        # if not Mock.is_installed('rpmbuild'):
         #    Mock.install(['rpmbuild'])
-        #check = checks.checkdict['CheckBuildCompleted']
-        #check.run()
+        # check = checks.checkdict['CheckBuildCompleted']
+        # check.run()
         check = checks.checkdict['CheckSourceMD5']
         check.run()
         self.assertTrue(check.is_passed)
-        self.assertIn('Using local file',
-                      check.result.attachments[0].text)
+        self.assertIn('Using local file', check.result.attachments[0].text)
 
     def test_version(self):
         """ test --version option. """
@@ -172,6 +172,7 @@ class TestOptions(FR_TestCase):
     @unittest.skipIf(FAST_TEST, 'slow test disabled by REVIEW_FAST_TEST')
     def test_cache(self):
         ''' --cache option test. '''
+
         def get_mtime(pattern):
             '''¸Return mtime for first path matching pattern. '''
             pattern = os.path.join(os.getcwd(), pattern)
@@ -210,10 +211,12 @@ class TestOptions(FR_TestCase):
         nextrelease = '%d' % (int(RELEASE) + 1)
         v = nextrelease if RELEASE in self.BUILDROOT else RELEASE
         buildroot = 'fedora-%s-i386' % v
-        self.init_test('mock-options',
-                       argv = ['-n', 'python-test', '--cache'],
-                       options='--resultdir=results --uniqueext=foo',
-                       buildroot=buildroot)
+        self.init_test(
+            'mock-options',
+            argv=['-n', 'python-test', '--cache'],
+            options='--resultdir=results --uniqueext=foo',
+            buildroot=buildroot,
+        )
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -234,8 +237,7 @@ class TestOptions(FR_TestCase):
         check = checks.checkdict['CheckBuild']
         check.run()
         self.assertTrue(check.is_pending)
-        self.assertIn('Using prebuilt packages',
-                       check.result.output_extra)
+        self.assertIn('Using prebuilt packages', check.result.output_extra)
 
     def test_rpm_spec(self):
         """ Test --rpm-spec/-r option """
@@ -256,8 +258,7 @@ class TestOptions(FR_TestCase):
 
     def test_single(self):
         ''' test --single/-s option '''
-        self.init_opt_test(['-n', 'python-test', '-s', 'CheckRequires',
-                            '--cache'])
+        self.init_opt_test(['-n', 'python-test', '-s', 'CheckRequires', '--cache'])
         bug = NameBug(Settings.name)
         bug.find_urls()
         bug.download_files()
@@ -267,8 +268,7 @@ class TestOptions(FR_TestCase):
 
     def test_exclude(self):
         ''' test --exclude/-x option. '''
-        self.init_opt_test(['-n', 'python-test', '-x', 'CheckRequires',
-                            '--cache'])
+        self.init_opt_test(['-n', 'python-test', '-x', 'CheckRequires', '--cache'])
         bug = NameBug(Settings.name)
         bug.find_urls()
         bug.download_files()

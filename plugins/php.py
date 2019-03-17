@@ -21,5 +21,6 @@ class Registry(RegistryBase):
 
 class PhpCheckBase(CheckBase):
     """ Base class for all PHP specific checks. """
+
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)

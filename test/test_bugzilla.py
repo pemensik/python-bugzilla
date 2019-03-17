@@ -1,4 +1,4 @@
-#-*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 
 #    This program is free software; you can redistribute it and/or modify
 #    it under the terms of the GNU General Public License as published by
@@ -26,7 +26,7 @@ import os.path
 import sys
 import unittest2 as unittest
 
-import srcpath                                   # pylint: disable=W0611
+import srcpath  # pylint: disable=W0611
 
 from FedoraReview.bugzilla_bug import BugzillaBug
 
@@ -35,40 +35,41 @@ from fr_testcase import FR_TestCase, NO_NET
 
 class TestBugzilla(FR_TestCase):
     ''' Test the bugzilla-specific parts. '''
+
     TEST_BUG = '672280'
 
     @unittest.skipIf(NO_NET, 'No network available')
     def test_find_urls(self):
         ''' See that we can find URLs in bugzilla's bug page. '''
-        self.init_test('bugzilla',
-                       argv=['-b', self.TEST_BUG], wd='python-test')
+        self.init_test('bugzilla', argv=['-b', self.TEST_BUG], wd='python-test')
         self.bug = BugzillaBug(self.TEST_BUG)
         rc = self.bug.find_urls()
         self.assertTrue(rc)
         home = 'http://timlau.fedorapeople.org/files/test/review-test'
-        self.assertEqual(self.bug.srpm_url,
-                         os.path.join(home,
-                                      'python-test-1.0-1.fc14.src.rpm'))
-        self.assertEqual(self.bug.spec_url,
-                         os.path.join(home, 'python-test.spec'))
+        self.assertEqual(
+            self.bug.srpm_url, os.path.join(home, 'python-test-1.0-1.fc14.src.rpm')
+        )
+        self.assertEqual(self.bug.spec_url, os.path.join(home, 'python-test.spec'))
 
     @unittest.skipIf(NO_NET, 'No network available')
     def test_download_files(self):
         '''
         Test that we can download the spec and srpm from a bugzilla report
         '''
-        self.init_test('bugzilla',
-                       argv=['-b', self.TEST_BUG], wd='python-test')
-        self.bug = BugzillaBug(self.TEST_BUG)    # pylint: disable=W0201
+        self.init_test('bugzilla', argv=['-b', self.TEST_BUG], wd='python-test')
+        self.bug = BugzillaBug(self.TEST_BUG)  # pylint: disable=W0201
         self.bug.find_urls()
         rc = self.bug.download_files()
         self.assertTrue(rc)
-        self.assertEqual(self.bug.srpm_url,
-                         'http://timlau.fedorapeople.org/files/test'
-                         '/review-test/python-test-1.0-1.fc14.src.rpm')
-        self.assertEqual(self.bug.spec_url,
-                         'http://timlau.fedorapeople.org/files/test/'
-                          'review-test/python-test.spec')
+        self.assertEqual(
+            self.bug.srpm_url,
+            'http://timlau.fedorapeople.org/files/test'
+            '/review-test/python-test-1.0-1.fc14.src.rpm',
+        )
+        self.assertEqual(
+            self.bug.spec_url,
+            'http://timlau.fedorapeople.org/files/test/' 'review-test/python-test.spec',
+        )
 
         cd = os.path.abspath('./srpm')
         srpm = os.path.join(cd, 'python-test-1.0-1.fc14.src.rpm')
@@ -77,6 +78,7 @@ class TestBugzilla(FR_TestCase):
         self.assertEqual(self.bug.spec_file, spec)
         self.assertTrue(os.path.exists(srpm))
         self.assertTrue(os.path.exists(spec))
+
 
 if __name__ == '__main__':
     if len(sys.argv) > 1:

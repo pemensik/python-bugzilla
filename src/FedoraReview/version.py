@@ -24,13 +24,16 @@ BUILD_ID = "Unknown"
 
 class VersionError(ReviewError):
     ''' If we cannot deduce the version. '''
+
     pass
 
 
 def _setup():
     ''' Setup  the 'version' file from version.tmpl. '''
     try:
-        line = check_output(['git', 'log', '--pretty=format:%h %ci', '-1'], universal_newlines=True)
+        line = check_output(
+            ['git', 'log', '--pretty=format:%h %ci', '-1'], universal_newlines=True
+        )
     except:
         raise VersionError("No version file and git not available.")
     words = line.split()
@@ -68,6 +71,6 @@ def _init():
     return version_script
 
 
-exec(_init())                                    # pylint: disable=W0122
+exec(_init())  # pylint: disable=W0122
 
 # vim: set expandtab ts=4 sw=4;

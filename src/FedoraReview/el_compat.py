@@ -20,15 +20,15 @@
 import sys
 
 if sys.version < '2.7':
+
     def check_output(*popenargs, **kwargs):
         """Run command with arguments and return its output as a byte
         string.  Backported from Python 2.7.
         See https://gist.github.com/1027906
         """
         import subprocess
-        process = subprocess.Popen(stdout=subprocess.PIPE,
-                                   *popenargs,
-                                   **kwargs)
+
+        process = subprocess.Popen(stdout=subprocess.PIPE, *popenargs, **kwargs)
         output = process.communicate()[0]
         retcode = process.poll()
         if retcode:
@@ -39,7 +39,9 @@ if sys.version < '2.7':
             error.output = output
             raise error
         return output
+
+
 else:
-    from subprocess import check_output          # pylint: disable=E0611,W0611
+    from subprocess import check_output  # pylint: disable=E0611,W0611
 
 # vim: set expandtab ts=4 sw=4:

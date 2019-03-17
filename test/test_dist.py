@@ -1,4 +1,4 @@
-#-*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 
 #    This program is free software; you can redistribute it and/or modify
 #    it under the terms of the GNU General Public License as published by
@@ -45,18 +45,21 @@ def _proper_dist_os():
 class TestDist(FR_TestCase):
     ''' Test creating installation artifacts. '''
 
-    @unittest.skipIf(not _proper_dist_os(),
-                     'Cannot make a dist (bad os)')
-    @unittest.skipIf('MAKE_RELEASE' in os.environ,
-                 'Skipping make_release test when called from make_release')
+    @unittest.skipIf(not _proper_dist_os(), 'Cannot make a dist (bad os)')
+    @unittest.skipIf(
+        'MAKE_RELEASE' in os.environ,
+        'Skipping make_release test when called from make_release',
+    )
     def test_tarballs(self):
         ''' Test  make_release_script. '''
         os.chdir('..')
         check_call('./make_release -q >/dev/null', shell=True)
         self.assertEqual(len(glob('dist/*')), 4)
         lint = check_output(
-                    'rpmlint -f test/rpmlint.conf dist/*spec dist/*rpm',
-                    shell=True, universal_newlines=True)
+            'rpmlint -f test/rpmlint.conf dist/*spec dist/*rpm',
+            shell=True,
+            universal_newlines=True,
+        )
         self.assertIn('0 error', lint)
         self.assertIn('0 warning', lint)
 
@@ -66,10 +69,12 @@ class TestDist(FR_TestCase):
         Run fedora-review on itself (not found by discover et. al.)
         '''
         os.chdir('..')
-        check_call('./try-fedora-review -m fedora-%s-i386'  % RELEASE +
-                       ' -o "--without tests"' +
-                       ' -rn dist/fedora-review*.src.rpm',
-                   shell=True)
+        check_call(
+            './try-fedora-review -m fedora-%s-i386' % RELEASE
+            + ' -o "--without tests"'
+            + ' -rn dist/fedora-review*.src.rpm',
+            shell=True,
+        )
 
 
 if __name__ == '__main__':

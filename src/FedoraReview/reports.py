@@ -161,18 +161,16 @@ def write_xml_report(spec, results):
         ''' Create the basic xml report complete with <metadata>. '''
         root = ET.Element('analysis')
         metadata = ET.SubElement(root, 'metadata')
-        ET.SubElement(metadata,
-                      'generator',
-                      {'name': 'fedora-review',
-                       'version': __version__,
-                       'build': BUILD_FULL})
+        ET.SubElement(
+            metadata,
+            'generator',
+            {'name': 'fedora-review', 'version': __version__, 'build': BUILD_FULL},
+        )
         path, cs = _get_specfile()
         file_ = ET.SubElement(metadata, 'file', {'given-path': path})
         ET.SubElement(file_, 'hash', {'alg': 'sha224', 'hexdigest': cs})
         sut = ET.SubElement(metadata, 'sut')
-        nvr = {'name': spec.name,
-               'version': spec.version,
-               'release': spec.release}
+        nvr = {'name': spec.name, 'version': spec.version, 'release': spec.release}
         ET.SubElement(sut, 'source-rpm', nvr)
         ET.SubElement(root, 'results')
         return root
@@ -189,10 +187,9 @@ def write_xml_report(spec, results):
 
         path = root.find('metadata/file').attrib['given-path']
         results = root.find('results')
-        issue = ET.SubElement(results,
-                              'issue',
-                              {'test-id': result.name,
-                               'severity': result.type})
+        issue = ET.SubElement(
+            results, 'issue', {'test-id': result.name, 'severity': result.type}
+        )
         ET.SubElement(issue, 'message').text = txt2utf(result.text)
         location = ET.SubElement(issue, 'location')
         ET.SubElement(location, 'file', {'given-path': path})

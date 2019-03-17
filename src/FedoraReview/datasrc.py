@@ -42,6 +42,7 @@ class AbstractDataSource(object):
        - Each container can be accessed using a key, normally
          a printable name.
      '''
+
     # pylint:disable=R0201,W0613
 
     __metaclass__ = ABCMeta
@@ -212,8 +213,7 @@ class RpmDataSource(AbstractDataSource):
 
         for pkg in self.spec.packages:
             nvr = self.spec.get_package_nvr(pkg)
-            self.rpms_by_pkg[pkg] = RpmFile(
-                pkg, nvr.version, nvr.release)
+            self.rpms_by_pkg[pkg] = RpmFile(pkg, nvr.version, nvr.release)
 
     def get_filelist(self, container=None):
         self.init()
@@ -266,13 +266,11 @@ class SourcesDataSource(AbstractDataSource):
         for root, dirs, files in os.walk(source.extract_dir):
             paths = [os.path.join(root, f) for f in files]
             self.files_by_tag[source.tag].extend(paths)
-        self.log.debug('Loaded %d files',
-                       len(self.files_by_tag[source.tag]))
+        self.log.debug('Loaded %d files', len(self.files_by_tag[source.tag]))
 
     def get_filelist(self, container=None):
         if container and container not in self.containers:
-            raise ValueError('SourcesDataSource: bad package: ' +
-                             container)
+            raise ValueError('SourcesDataSource: bad package: ' + container)
         if container:
             self._load_files(container)
             return self.files_by_tag[container]

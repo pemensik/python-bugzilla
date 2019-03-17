@@ -14,8 +14,11 @@ class Registry(RegistryBase):
     def is_applicable(self):
         if self.is_user_enabled():
             return self.user_enabled_value()
-        return self.checks.spec.name.startswith("perl-") or \
-            self.checks.rpms.find('*.pm') or self.checks.rpms.find('*.pl')
+        return (
+            self.checks.spec.name.startswith("perl-")
+            or self.checks.rpms.find('*.pm')
+            or self.checks.rpms.find('*.pl')
+        )
 
 
 class PerlCheckBase(CheckBase):
@@ -31,8 +34,7 @@ class PerlCheckBuildRequires(PerlCheckBase):
     def __init__(self, checks):
         PerlCheckBase.__init__(self, checks)
         self.url = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/Perl/'
-        self.text = 'Package contains the mandatory BuildRequires' \
-                    ' and Requires:.'
+        self.text = 'Package contains the mandatory BuildRequires' ' and Requires:.'
         self.automatic = True
 
     def run_on_applicable(self):
@@ -41,20 +43,20 @@ class PerlCheckBuildRequires(PerlCheckBase):
         Requires: perl_compat thin.
         """
 
-        perl_compat = 'perl(:MODULE_COMPAT_%(eval "`%{__perl}' \
-                      ' -V:version`"; echo $version))'
+        perl_compat = (
+            'perl(:MODULE_COMPAT_%(eval "`%{__perl}' ' -V:version`"; echo $version))'
+        )
         for br in self.spec.build_requires:
             if br.startswith('perl-devel'):
-                self.set_passed(self.FAIL,
-                                'Explicit dependency on perl-devel'
-                                ' is not allowed')
+                self.set_passed(
+                    self.FAIL, 'Explicit dependency on perl-devel' ' is not allowed'
+                )
                 return
         compat = rpm.expandMacro(perl_compat)
         for r in self.spec.get_requires():
             if r == compat:
                 break
         else:
-            self.set_passed(self.PENDING,
-                            'Requires: ' + perl_compat + ' missing?')
+            self.set_passed(self.PENDING, 'Requires: ' + perl_compat + ' missing?')
             return
         self.set_passed(self.PENDING)

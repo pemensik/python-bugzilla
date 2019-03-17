@@ -40,6 +40,7 @@ class ReviewError(Exception):
 
 class SpecParseReviewError(ReviewError):
     ''' Thrown at an early stage, no spec available. '''
+
     pass
 
 

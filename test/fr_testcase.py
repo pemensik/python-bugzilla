@@ -30,7 +30,7 @@ import unittest2 as unittest
 
 from six.moves.urllib.request import urlopen
 
-import srcpath                                   # pylint: disable=W0611
+import srcpath  # pylint: disable=W0611
 from FedoraReview import Mock, ReviewDirs, Settings
 from FedoraReview.checks import Checks
 from FedoraReview.review_helper import ReviewHelper
@@ -70,12 +70,10 @@ class FR_TestCase(unittest.TestCase):
     def tearDown(self):
         if 'REVIEW_TEST_GIT_STATUS' in os.environ:
             print()
-            subprocess.call('git status -uno | grep  "modified:"',
-                            shell=True)
+            subprocess.call('git status -uno | grep  "modified:"', shell=True)
         os.chdir(self.startdir)
 
-    def init_test(self, cd, argv=None, wd=None,
-                  buildroot=None, options=None):
+    def init_test(self, cd, argv=None, wd=None, buildroot=None, options=None):
         '''
         Initiate a test which runs in directory cd
         kwargs:
@@ -128,8 +126,7 @@ class FR_TestCase(unittest.TestCase):
             def write(self, msg):
                 pass
 
-        argv = ['-rn', spec.testcase, '-x', 'generic-large-docs',
-                '--no-build']
+        argv = ['-rn', spec.testcase, '-x', 'generic-large-docs', '--no-build']
         argv.extend(spec.args)
         self.init_test(spec.testcase, wd=spec.workdir, argv=argv)
         helper = ReviewHelper()
@@ -148,20 +145,21 @@ class FR_TestCase(unittest.TestCase):
         for check in checkdict.values():
             self.assertTrue(check.is_run)
             if check.is_passed or check.is_pending or check.is_failed:
-                self.assertIn(check.group, spec.groups_ok,
-                              check.name + ': group is ' + check.group)
+                self.assertIn(
+                    check.group,
+                    spec.groups_ok,
+                    check.name + ': group is ' + check.group,
+                )
         for (what, check) in spec.expected:
             state = checkdict[check].state
             if what in ['pass', 'fail', 'pending']:
-                self.assertEqual(state, what,
-                                 check + ': state is ' + str(state))
+                self.assertEqual(state, what, check + ': state is ' + str(state))
             elif what == 'na':
-                self.assertEqual(state, None,
-                                 check + ': state is ' + str(state))
+                self.assertEqual(state, None, check + ': state is ' + str(state))
             elif what.startswith == 'in_attachment':
-                self.assertIn(what.split(':')[1],
-                              checkdict[check].attachments[0].text)
+                self.assertIn(what.split(':')[1], checkdict[check].attachments[0].text)
             else:
                 self.assertFalse(what)
+
 
 # vim: set expandtab ts=4 sw=4:

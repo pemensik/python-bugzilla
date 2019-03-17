@@ -1,4 +1,4 @@
-#-*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 
 #    This program is free software; you can redistribute it and/or modify
 #    it under the terms of the GNU General Public License as published by
@@ -33,11 +33,11 @@ import sys
 import unittest2 as unittest
 
 try:
-    from subprocess import check_output          # pylint: disable=E0611
+    from subprocess import check_output  # pylint: disable=E0611
 except ImportError:
     from FedoraReview.el_compat import check_output
 
-import srcpath                                   # pylint: disable=W0611
+import srcpath  # pylint: disable=W0611
 from FedoraReview import AbstractCheck, Mock, ReviewDirs
 from FedoraReview import ReviewError, Settings
 
@@ -67,28 +67,28 @@ class TestMisc(FR_TestCase):
         Settings.init(True)
         self.log = Settings.get_logger()
         self.helpers = HelpersMixin()
-        self.srpm_file = os.path.join(os.path.abspath('.'),
-                                      'test_misc',
-                                      'python-test-1.0-1.fc17.src.rpm')
+        self.srpm_file = os.path.join(
+            os.path.abspath('.'), 'test_misc', 'python-test-1.0-1.fc17.src.rpm'
+        )
         self.startdir = os.getcwd()
         Mock.reset()
 
     def test_version(self):
         ''' Test version and update-version. '''
-        vers_path = os.path.join(
-                            srcpath.SRC_PATH, 'FedoraReview', 'version')
+        vers_path = os.path.join(srcpath.SRC_PATH, 'FedoraReview', 'version')
         if os.path.exists(vers_path):
             os.unlink(vers_path)
         import FedoraReview.version
+
         reload(FedoraReview.version)
         self.assertTrue(os.path.exists(vers_path))
         self.assertEqual(FedoraReview.__version__, VERSION)
 
     def test_rpm_source(self):
         ''' Test a rpm datasource. '''
-        self.init_test('test_misc',
-                       argv=['-rpn', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test(
+            'test_misc', argv=['-rpn', 'python-test', '--cache', '--no-build']
+        )
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -105,9 +105,11 @@ class TestMisc(FR_TestCase):
 
     def test_buildsrc(self):
         ''' Test a BuildFilesData  datasource. '''
-        self.init_test('perl',
-                       argv=['-rpn', 'perl-RPM-Specfile', '--no-build'],
-                       wd='perl-RPM-Specfile')
+        self.init_test(
+            'perl',
+            argv=['-rpn', 'perl-RPM-Specfile', '--no-build'],
+            wd='perl-RPM-Specfile',
+        )
         bug = NameBug('perl-RPM-Specfile')
         bug.find_urls()
         bug.download_files()
@@ -133,7 +135,6 @@ class TestMisc(FR_TestCase):
             pass
 
         class RpmsMockup(object):
-
             def find(self, what, where):
                 return True
 
@@ -141,16 +142,12 @@ class TestMisc(FR_TestCase):
                 return RpmFile("python-test", "1.0", "1.fc" + RELEASE)
 
         class ApplicableCheckStaticLibs(CheckStaticLibs):
-
             def is_applicable(self):
                 return True
 
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test('test_misc', argv=['-n', 'python-test', '--cache', '--no-build'])
         check = ApplicableCheckStaticLibs(ChecksMockup())
-        check.checks.spec = SpecFile(os.path.join(os.getcwd(),
-                                                  'python-test.spec'))
+        check.checks.spec = SpecFile(os.path.join(os.getcwd(), 'python-test.spec'))
         check.checks.rpms = RpmsMockup()
         check.run()
 
@@ -171,12 +168,9 @@ class TestMisc(FR_TestCase):
             def is_applicable(self):
                 return True
 
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test('test_misc', argv=['-n', 'python-test', '--cache', '--no-build'])
         check = ApplicableCheckBundledGnulib(ChecksMockup())
-        check.checks.spec = SpecFile(os.path.join(os.getcwd(),
-                                                  'python-test.spec'))
+        check.checks.spec = SpecFile(os.path.join(os.getcwd(), 'python-test.spec'))
         check.checks.buildsrc = BuildSrcMockup()
         check.checks.rpms = RpmDataSource(check.checks.spec)
         check.run()
@@ -191,17 +185,13 @@ class TestMisc(FR_TestCase):
         from FedoraReview.datasrc import SourcesDataSource
 
         class ChecksMockup(object):
-
             def __init__(self):
-
                 class Data(object):
                     pass
 
                 self.data = Data()
 
-        self.init_test('test_misc',
-                       argv=['-pn', 'disabled', '--cache',
-                             '--no-build'])
+        self.init_test('test_misc', argv=['-pn', 'disabled', '--cache', '--no-build'])
         checks = ChecksMockup()
         checks.spec = SpecFile(os.path.join(os.getcwd(), 'disabled.spec'))
         checks.sources = SourcesDataSource(checks.spec)
@@ -222,22 +212,17 @@ class TestMisc(FR_TestCase):
             pass
 
         class RpmsMockup(object):
-
             def find_all(self, what):
                 return ['a_file']
 
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test('test_misc', argv=['-n', 'python-test', '--cache', '--no-build'])
         check = CheckDaemonCompileFlags(ChecksMockup())
-        check.checks.spec = SpecFile(os.path.join(os.getcwd(),
-                                                  'python-test.spec'))
+        check.checks.spec = SpecFile(os.path.join(os.getcwd(), 'python-test.spec'))
         check.checks.rpms = RpmsMockup()
         check.checks.log = self.log
         check.run()
         self.assertTrue(check.is_passed)
-        check.checks.spec = SpecFile(os.path.join(os.getcwd(),
-                                                  'disabled.spec'))
+        check.checks.spec = SpecFile(os.path.join(os.getcwd(), 'disabled.spec'))
         check.run()
         self.assertTrue(check.is_failed)
 
@@ -250,15 +235,12 @@ class TestMisc(FR_TestCase):
         class ChecksMockup(object):
             pass
 
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test('test_misc', argv=['-n', 'python-test', '--cache', '--no-build'])
         checks = ChecksMockup()
         checks.log = self.log
         checks.flags = flags
         check = CheckCleanBuildroot(checks)
-        check.checks.spec = SpecFile(os.path.join(os.getcwd(),
-                                                  'rm_buildroot.spec'))
+        check.checks.spec = SpecFile(os.path.join(os.getcwd(), 'rm_buildroot.spec'))
         check.run()
         self.assertTrue(check.is_passed)
 
@@ -285,31 +267,33 @@ class TestMisc(FR_TestCase):
             def find(self, what, where):
                 return True
 
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test('test_misc', argv=['-n', 'python-test', '--cache', '--no-build'])
         checks_mockup = ChecksMockup()
         checks_mockup.log = self.log
         checks_mockup.buildsrc = BuildSrcMockup()
         check = CheckAutotoolsObsoletedMacros(checks_mockup)
-        check.checks.spec = SpecFile(os.path.join(os.getcwd(),
-                                                  'gc.spec'))
+        check.checks.spec = SpecFile(os.path.join(os.getcwd(), 'gc.spec'))
         check.checks.rpms = RpmsMockup()
         check.run()
         note = check.result.output_extra
         self.assertTrue(check.is_failed)
         self.assertTrue('Some obsoleted macros' in note)
         self.assertEqual(len(check.result.attachments), 1)
-        self.assertIn('AC_PROG_LIBTOOL found in: configure.ac:519',
-                      check.result.attachments[0].text)
-        self.assertIn('AM_CONFIG_HEADER found in: configure.ac:29',
-                      check.result.attachments[0].text)
+        self.assertIn(
+            'AC_PROG_LIBTOOL found in: configure.ac:519',
+            check.result.attachments[0].text,
+        )
+        self.assertIn(
+            'AM_CONFIG_HEADER found in: configure.ac:29',
+            check.result.attachments[0].text,
+        )
 
     def test_flags_1(self):
         ''' test a flag defined in python, set by user' '''
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build', '-D', 'EPEL7'])
+        self.init_test(
+            'test_misc',
+            argv=['-n', 'python-test', '--cache', '--no-build', '-D', 'EPEL7'],
+        )
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -318,9 +302,7 @@ class TestMisc(FR_TestCase):
 
     def test_flags_2(self):
         ''' Flag defined in python, not set by user' '''
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test('test_misc', argv=['-n', 'python-test', '--cache', '--no-build'])
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -330,9 +312,10 @@ class TestMisc(FR_TestCase):
     def test_flags_3(self):
         ''' Flag not defined , set by user' '''
 
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build', '-D', 'EPEL8'])
+        self.init_test(
+            'test_misc',
+            argv=['-n', 'python-test', '--cache', '--no-build', '-D', 'EPEL8'],
+        )
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -344,9 +327,10 @@ class TestMisc(FR_TestCase):
         ''' Flag defined in shell script , set by user to value '''
 
         os.environ['XDG_DATA_HOME'] = os.getcwd()
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build', '-D', 'EPEL6=foo'])
+        self.init_test(
+            'test_misc',
+            argv=['-n', 'python-test', '--cache', '--no-build', '-D', 'EPEL6=foo'],
+        )
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -355,31 +339,28 @@ class TestMisc(FR_TestCase):
 
     def test_source_file(self):
         """ Test the SourceFile class """
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build'])
-        source = Source('Source0',
-                        self.BASE_URL + 'python-test-1.0.tar.gz')
+        self.init_test('test_misc', argv=['-n', 'python-test', '--cache', '--no-build'])
+        source = Source('Source0', self.BASE_URL + 'python-test-1.0.tar.gz')
         # source exists and source.filename point to the right location?
         expected = os.path.abspath('upstream/python-test-1.0.tar.gz')
         self.assertEqual(source.filename, expected)
         self.assertEqual(source.is_archive(), True)
         self.assertTrue(os.path.exists(source.filename))
-        self.assertEqual(source.check_source_checksum(),
-                         "7ef644ee4eafa62cfa773cad4056cdcea592e27dacd5ae"
-                         "b4e8b11f51f5bf60d3")
+        self.assertEqual(
+            source.check_source_checksum(),
+            "7ef644ee4eafa62cfa773cad4056cdcea592e27dacd5ae" "b4e8b11f51f5bf60d3",
+        )
         source.extract()
-        self.assertTrue(os.path.exists(ReviewDirs.upstream_unpacked +
-                                       '/Source0/python-test-1.0'))
+        self.assertTrue(
+            os.path.exists(ReviewDirs.upstream_unpacked + '/Source0/python-test-1.0')
+        )
         source.log.setLevel(logging.ERROR)
         source = Source('Source0', 'http://nowhere.internet/a_file.txt')
         self.assertFalse(source.downloaded)
 
     def test_sources_data(self):
         ''' Test a SourcesDataSource. '''
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test('test_misc', argv=['-n', 'python-test', '--cache', '--no-build'])
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -423,6 +404,7 @@ class TestMisc(FR_TestCase):
         ''' Test ReviewDir setup functions. '''
         self.init_test('.', argv=['-n', 'python-test', '--no-build'])
         from FedoraReview.review_dirs import _ReviewDirs
+
         os.chdir('review_dir')
         check_output('rm -rf testdirs; mkdir testdirs', shell=True)
         ReviewDirs.workdir_setup('testdirs', 'testing')
@@ -437,19 +419,19 @@ class TestMisc(FR_TestCase):
 
     def test_mock_configdir(self):
         ''' Test internal scanning of --configdir option. '''
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test'],
-                       buildroot='default',
-                       options='--configdir=mock-config')
+        self.init_test(
+            'test_misc',
+            argv=['-n', 'python-test'],
+            buildroot='default',
+            options='--configdir=mock-config',
+        )
         Mock.reset()
         Mock._get_root()
         self.assertEqual(Mock.mock_root, 'fedora-12-i786')
 
     def test_mock_clear(self):
         ''' test mock.clear_builddir(). '''
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test('test_misc', argv=['-n', 'python-test', '--cache', '--no-build'])
         wdir = Mock.get_builddir('BUILD')
         len1 = len(glob.glob(os.path.join(wdir, "*")))
         s = "cd {}; ln -sf foo bar || :".format(wdir)
@@ -463,9 +445,9 @@ class TestMisc(FR_TestCase):
         ''' Test --uniqueext option. '''
         loglevel = os.environ['REVIEW_LOGLEVEL']
         os.environ['REVIEW_LOGLEVEL'] = 'ERROR'
-        self.init_test('mock-uniqueext',
-                       argv=['-cn', 'python-test'],
-                       options='--uniqueext=hugo')
+        self.init_test(
+            'mock-uniqueext', argv=['-cn', 'python-test'], options='--uniqueext=hugo'
+        )
         os.environ['REVIEW_LOGLEVEL'] = loglevel
         bug = NameBug('python-test')
         bug.find_urls()
@@ -503,8 +485,7 @@ class TestMisc(FR_TestCase):
             def is_applicable(self):
                 return True
 
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--no-build'])
+        self.init_test('test_misc', argv=['-n', 'python-test', '--no-build'])
         spec = SpecFile(os.path.join(os.getcwd(), 'jettison.spec'))
         check = ApplicableCheckJavaPlugin(ChecksMockup())
         check.checks.spec = spec
@@ -523,8 +504,7 @@ class TestMisc(FR_TestCase):
                 return '/usr' + path
             return path
 
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--no-build'])
+        self.init_test('test_misc', argv=['-n', 'python-test', '--no-build'])
         spec = SpecFile(os.path.join(os.getcwd(), 'python-test.spec'))
         self.assertEqual(spec.name, 'python-test')
         self.assertEqual(spec.version, '1.0')
@@ -532,34 +512,48 @@ class TestMisc(FR_TestCase):
         self.assertEqual(spec.release, '1' + dist)
         self.assertEqual(spec.expand_tag('Release').decode('utf-8'), '1' + dist)
         self.assertEqual(spec.expand_tag('License').decode('utf-8'), 'GPLv2+')
-        self.assertEqual(spec.expand_tag('Group').decode('utf-8'), 'Development/Languages')
+        self.assertEqual(
+            spec.expand_tag('Group').decode('utf-8'), 'Development/Languages'
+        )
         # Test rpm value not there
         self.assertEqual(spec.expand_tag('PreReq').decode('utf-8'), None)
         # Test get sections
         expected = ['rm -rf $RPM_BUILD_ROOT']
         self.assertEqual(spec.get_section('%clean'), expected)
         expected = '%{__python} setup.py build'
-        expected = ['LANG=C', 'export LANG', 'unset DISPLAY',
-                   '/usr/bin/python setup.py build']
+        expected = [
+            'LANG=C',
+            'export LANG',
+            'unset DISPLAY',
+            '/usr/bin/python setup.py build',
+        ]
 
         build = spec.get_section('%build')
         build = [fix_usr_link(b) for b in build]
         self.assertIn(''.join(build), ''.join(expected))
         install = spec.get_section('%install')
         install = [fix_usr_link(x) for x in install]
-        expected = ['LANG=C', 'export LANG', 'unset DISPLAY',
-                    'rm -rf $RPM_BUILD_ROOT',
-                    '/usr/bin/python setup.py install -O1 --skip-build'
-                    ' --root $RPM_BUILD_ROOT']
+        expected = [
+            'LANG=C',
+            'export LANG',
+            'unset DISPLAY',
+            'rm -rf $RPM_BUILD_ROOT',
+            '/usr/bin/python setup.py install -O1 --skip-build'
+            ' --root $RPM_BUILD_ROOT',
+        ]
         self.assertIn(''.join(install), ''.join(expected))
 
         # Test get_sources (return the Source/Patch lines with macros resolved)
-        expected = {'Source0': 'http://timlau.fedorapeople.org/'
-                    'files/test/review-test/python-test-1.0.tar.gz'}
+        expected = {
+            'Source0': 'http://timlau.fedorapeople.org/'
+            'files/test/review-test/python-test-1.0.tar.gz'
+        }
         self.assertEqual(spec.sources_by_tag, expected)
-        expected = ['%defattr(-,root,root,-)',
-                    '%doc COPYING',
-                    rpm.expandMacro('%{python_sitelib}') + '/*']
+        expected = [
+            '%defattr(-,root,root,-)',
+            '%doc COPYING',
+            rpm.expandMacro('%{python_sitelib}') + '/*',
+        ]
         self.assertEqual(spec.get_files(), expected)
 
         # Test find
@@ -585,8 +579,7 @@ class TestMisc(FR_TestCase):
         self.log.info("Starting mock build (patience...)")
         Mock.clear_builddir()
         Mock.build(srpm.filename)
-        rpms = glob.glob(os.path.join(Mock.resultdir,
-                                      'python-test-1.0-1*noarch.rpm'))
+        rpms = glob.glob(os.path.join(Mock.resultdir, 'python-test-1.0-1*noarch.rpm'))
         self.assertEqual(1, len(rpms))
 
     def test_checksum_command_line(self):
@@ -622,8 +615,9 @@ class TestMisc(FR_TestCase):
         Settings.checksum = 'sha224'
         helpers = HelpersMixin()
         checksum = helpers._checksum('scantailor.desktop')
-        self.assertEqual(checksum,
-            '01959559db8ef8d596ff824fe207fc0345be67df6b8a51942214adb7')
+        self.assertEqual(
+            checksum, '01959559db8ef8d596ff824fe207fc0345be67df6b8a51942214adb7'
+        )
 
     def test_sha256(self):
         ''' SHA2 checksum test. '''
@@ -632,8 +626,9 @@ class TestMisc(FR_TestCase):
         Settings.checksum = 'sha256'
         helpers = HelpersMixin()
         checksum = helpers._checksum('scantailor.desktop')
-        self.assertEqual(checksum,
-            'd8669d49c8557ac47681f9b85e322849fa84186a8683c93959a590d6e7b9ae29')
+        self.assertEqual(
+            checksum, 'd8669d49c8557ac47681f9b85e322849fa84186a8683c93959a590d6e7b9ae29'
+        )
 
     def test_sha384(self):
         ''' SHA3 checksum test. '''
@@ -642,9 +637,11 @@ class TestMisc(FR_TestCase):
         Settings.checksum = 'sha384'
         helpers = HelpersMixin()
         checksum = helpers._checksum('scantailor.desktop')
-        self.assertEqual(checksum,
-           '3d6a580100b1e8a40dc41892f6b289ff13c0b489b8079d8b7'
-           'c01a17c67b88bf77283f784b4e8dacac6572050df8c948e')
+        self.assertEqual(
+            checksum,
+            '3d6a580100b1e8a40dc41892f6b289ff13c0b489b8079d8b7'
+            'c01a17c67b88bf77283f784b4e8dacac6572050df8c948e',
+        )
 
     def test_sha512(self):
         ''' SHA5 checksum test. '''
@@ -653,34 +650,38 @@ class TestMisc(FR_TestCase):
         Settings.checksum = 'sha512'
         helpers = HelpersMixin()
         checksum = helpers._checksum('scantailor.desktop')
-        self.assertEqual(checksum,
+        self.assertEqual(
+            checksum,
             '77a138fbd918610d55d9fd22868901bd189d987f17701498'
             '164badea88dd6f5612c118fc9e66d7b57f802bf0cddadc1c'
-            'ec54674ee1c3df2ddfaf1cac4007ac26')
+            'ec54674ee1c3df2ddfaf1cac4007ac26',
+        )
 
     @unittest.skipIf(NO_NET, 'No network available')
     def test_bugzilla_bug(self):
         ''' Scanning of bugzilla bugpage test. '''
         subprocess.check_call('mkdir -p tmp/python-test || :', shell=True)
-        self.init_test('tmp',
-                       argv=['-b', '817268'],
-                       wd='python-test')
+        self.init_test('tmp', argv=['-b', '817268'], wd='python-test')
         bug = BugzillaBug('817268')
         bug.find_urls()
-        expected = 'http://dl.dropbox.com/u/17870887/python-faces-0.11.7-2' \
-                  '/python-faces-0.11.7-2.fc16.src.rpm'
+        expected = (
+            'http://dl.dropbox.com/u/17870887/python-faces-0.11.7-2'
+            '/python-faces-0.11.7-2.fc16.src.rpm'
+        )
         self.assertEqual(expected, bug.srpm_url)
-        expected = 'http://dl.dropbox.com/u/17870887/python-faces-0.11.7-2/' \
-                   'python-faces.spec'
+        expected = (
+            'http://dl.dropbox.com/u/17870887/python-faces-0.11.7-2/'
+            'python-faces.spec'
+        )
         self.assertEqual(expected, bug.spec_url)
         self.assertEqual(None, bug.spec_file)
         self.assertEqual(None, bug.srpm_file)
 
     def test_rpm_spec(self):
         ''' Internal -r check. '''
-        self.init_test('test_misc',
-                       argv=['-rn', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test(
+            'test_misc', argv=['-rn', 'python-test', '--cache', '--no-build']
+        )
         bug = NameBug('python-test')
         bug.find_urls()
         expected = 'test/test_misc/python-test-1.0-1.fc17.src.rpm'
@@ -690,9 +691,9 @@ class TestMisc(FR_TestCase):
 
     def test_md5sum_diff_ok(self):
         ''' Complete MD5sum test expected to pass. '''
-        self.init_test('md5sum-diff-ok',
-                       argv=['-rpn', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test(
+            'md5sum-diff-ok', argv=['-rpn', 'python-test', '--cache', '--no-build']
+        )
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -708,9 +709,9 @@ class TestMisc(FR_TestCase):
         ''' Complete MD5sum test expected to fail. '''
         loglevel = os.environ['REVIEW_LOGLEVEL']
         os.environ['REVIEW_LOGLEVEL'] = 'ERROR'
-        self.init_test('md5sum-diff-fail',
-                       argv=['-rpn', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test(
+            'md5sum-diff-fail', argv=['-rpn', 'python-test', '--cache', '--no-build']
+        )
         os.environ['REVIEW_LOGLEVEL'] = loglevel
         bug = NameBug('python-test')
         bug.find_urls()
@@ -724,8 +725,7 @@ class TestMisc(FR_TestCase):
 
     def test_dirty_resultdir(self):
         ''' Test that non-empty resultdir quits. '''
-        self.init_test('test_misc',
-                       argv=['-n', 'python-test', '--cache'])
+        self.init_test('test_misc', argv=['-n', 'python-test', '--cache'])
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -753,8 +753,7 @@ class TestMisc(FR_TestCase):
 
     def test_prebuilt_sources(self):
         ''' Local built RPM:s (-n) test. '''
-        self.init_test('test_misc',
-                       argv=['-cn', 'python-test', '--prebuilt'])
+        self.init_test('test_misc', argv=['-cn', 'python-test', '--prebuilt'])
         ReviewDirs.startdir = os.getcwd()
         bug = NameBug('python-test')
         bug.find_urls()
@@ -768,9 +767,18 @@ class TestMisc(FR_TestCase):
         ''' Specfile with syntactic errors test. '''
         loglevel = os.environ['REVIEW_LOGLEVEL']
         os.environ['REVIEW_LOGLEVEL'] = 'ERROR'
-        self.init_test('bad-spec',
-                       argv=['-n', 'python-test', '-p', '--cache',
-                             '--no-build', '-D', 'DISTTAG=fc19'])
+        self.init_test(
+            'bad-spec',
+            argv=[
+                '-n',
+                'python-test',
+                '-p',
+                '--cache',
+                '--no-build',
+                '-D',
+                'DISTTAG=fc19',
+            ],
+        )
         os.environ['REVIEW_LOGLEVEL'] = loglevel
         bug = NameBug('python-test')
         check = self.run_single_check(bug, 'CheckSpecAsInSRPM')
@@ -780,9 +788,9 @@ class TestMisc(FR_TestCase):
     def test_desktop_file_bug(self):
         ''' desktop file handling test. '''
 
-        self.init_test('desktop-file',
-                       argv=['-n', 'python-test', '--cache',
-                             '--no-build'])
+        self.init_test(
+            'desktop-file', argv=['-n', 'python-test', '--cache', '--no-build']
+        )
         bug = NameBug('python-test')
         check = self.run_single_check(bug, 'CheckDesktopFileInstall', True)
         self.assertTrue(check.is_passed)
@@ -792,6 +800,7 @@ class TestMisc(FR_TestCase):
 
         class TestCheck(AbstractCheck):
             ''' Check mockup. '''
+
             def run(self):
                 pass
 
@@ -823,16 +832,14 @@ class TestMisc(FR_TestCase):
 
     def test_1_unversioned_so(self):
         ''' Handling unversioned-sofile, expected to fail. '''
-        self.init_test('unversioned-so',
-                       argv=['-rpn', 'python-test'])
+        self.init_test('unversioned-so', argv=['-rpn', 'python-test'])
         bug = NameBug('python-test')
         check = self.run_single_check(bug, 'CheckSoFiles')
         self.assertTrue(check.is_failed)
 
     def test_1_unversioned_so_private(self):
         ''' Handling unversioned-sofile, expected to fail. '''
-        self.init_test('unversioned-so-private',
-                       argv=['-rpn', 'python-test'])
+        self.init_test('unversioned-so-private', argv=['-rpn', 'python-test'])
         bug = NameBug('python-test')
         check = self.run_single_check(bug, 'CheckSoFiles')
         self.assertTrue(check.is_pending)
@@ -840,9 +847,9 @@ class TestMisc(FR_TestCase):
     @unittest.skipIf(FAST_TEST, 'slow test disabled by REVIEW_FAST_TEST')
     def test_local_repo(self):
         ''' Local repo with prebuilt rpms test. '''
-        self.init_test('test_misc',
-                       argv=['-rn', 'python-test', '--local-repo',
-                             'repo', '--cache'])
+        self.init_test(
+            'test_misc', argv=['-rn', 'python-test', '--local-repo', 'repo', '--cache']
+        )
         bug = NameBug('python-test')
         bug.find_urls()
         bug.download_files()
@@ -855,8 +862,7 @@ class TestMisc(FR_TestCase):
         ''' Specfile with bad name test. '''
         loglevel = os.environ['REVIEW_LOGLEVEL']
         os.environ['REVIEW_LOGLEVEL'] = 'ERROR'
-        self.init_test('bad-specname',
-                       argv=['-rn', 'python-test', '--cache'])
+        self.init_test('bad-specname', argv=['-rn', 'python-test', '--cache'])
         os.environ['REVIEW_LOGLEVEL'] = loglevel
         bug = NameBug('python-test')
         bug.find_urls()
@@ -869,8 +875,7 @@ class TestMisc(FR_TestCase):
 
     def test_perl_module(self):
         ''' test basic perl python + shell test '''
-        self.init_test('perl',
-                       argv=['-rpn', 'perl-RPM-Specfile', '--no-build'])
+        self.init_test('perl', argv=['-rpn', 'perl-RPM-Specfile', '--no-build'])
         bug = NameBug('perl-RPM-Specfile')
         bug.find_urls()
         bug.download_files()

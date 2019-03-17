@@ -63,6 +63,7 @@ class ReviewHelper(object):
 
     class HelperError(ReviewError):
         ''' Error while processing bug. '''
+
         def __init__(self, msg):
             ReviewError.__init__(self, msg)
 
@@ -81,8 +82,7 @@ class ReviewHelper(object):
         Settings.dump()
         if not self.bug.find_urls():
             raise self.HelperError('Cannot find .spec or .srpm URL(s)')
-        self.log.debug("find_urls completed: %.3f",
-                       time.time() - clock)
+        self.log.debug("find_urls completed: %.3f", time.time() - clock)
         clock = time.time()
 
         if not ReviewDirs.is_inited:
@@ -114,11 +114,9 @@ class ReviewHelper(object):
             self.outfile = ReviewDirs.report_path()
         with open(self.outfile, "w") as output:
             self.log.info('Running checks and generating report')
-            self.checks.run_checks(output=output,
-                                   writedown=not Settings.no_report)
+            self.checks.run_checks(output=output, writedown=not Settings.no_report)
         if not Settings.no_report:
-            print(apply_color("Review template in: " + self.outfile,
-                              ansi.green))
+            print(apply_color("Review template in: " + self.outfile, ansi.green))
             print(apply_color(_EXIT_MESSAGE, ansi.red))
 
     @staticmethod
@@ -143,12 +141,12 @@ class ReviewHelper(object):
             ''' print filename + flags and checks defined in it. '''
             for f in sorted(files):
                 print('File:  ' + f)
-                flags_by_src = [c for c in checks_lister.flags.values()
-                                if c.defined_in == f]
+                flags_by_src = [
+                    c for c in checks_lister.flags.values() if c.defined_in == f
+                ]
                 for flag in flags_by_src:
                     print('Flag: ' + flag.name)
-                files_per_src = [c for c in checks_list
-                                 if c.defined_in == f]
+                files_per_src = [c for c in checks_list if c.defined_in == f]
                 groups = list({c.group for c in files_per_src})
                 for group in sorted(groups):
 
@@ -168,17 +166,18 @@ class ReviewHelper(object):
         checks_list = list(checks_lister.get_checks().values())
         files = list({c.defined_in for c in checks_list})
         list_data_by_file(files, checks_list)
-        deps_list = [c for c in checks_list
-                     if c.needs != [] and c.needs != ['CheckBuildCompleted']]
+        deps_list = [
+            c
+            for c in checks_list
+            if c.needs != [] and c.needs != ['CheckBuildCompleted']
+        ]
         for dep in deps_list:
-            print('Dependencies: ' + dep.name + ': ' +
-                  os.path.basename(dep.defined_in))
+            print('Dependencies: ' + dep.name + ': ' + os.path.basename(dep.defined_in))
             for needed in dep.needs:
                 print('     ' + needed)
         deprecators = [c for c in checks_list if c.deprecates != []]
         for dep in deprecators:
-            print('Deprecations: ' + dep.name + ': ' +
-                  os.path.basename(dep.defined_in))
+            print('Deprecations: ' + dep.name + ': ' + os.path.basename(dep.defined_in))
             for victim in dep.deprecates:
                 print('    ' + victim)
 
@@ -191,8 +190,7 @@ class ReviewHelper(object):
         checks_lister = ChecksLister()
         for registry in checks_lister.groups.values():
             if registry.external_plugin:
-                print("{r.group} version {r.version} {r.build_id}".format(
-                    r=registry))
+                print("{r.group} version {r.version} {r.build_id}".format(r=registry))
 
     def _do_run(self, outfile=None):
         ''' Initiate, download url:s, run checks a write report. '''
@@ -214,8 +212,7 @@ class ReviewHelper(object):
             self.log.info("Processing bug on url: %s", Settings.url)
             self.bug = UrlBug(Settings.url)
         elif Settings.copr_build_descriptor:
-            self.log.info("Processing COPR build: %s",
-                          Settings.copr_build_descriptor)
+            self.log.info("Processing COPR build: %s", Settings.copr_build_descriptor)
             self.bug = CoprBug(Settings.copr_build_descriptor)
         elif Settings.bug:
             self.log.info("Processing bugzilla bug: %s", Settings.bug)
@@ -240,9 +237,9 @@ class ReviewHelper(object):
         except ReviewError as err:
             if isinstance(err, SpecParseReviewError):
                 nvr = _Nvr(self.bug.get_name())
-                result = SimpleTestResult("SpecFileParseError",
-                                          "Can't parse the spec file: ",
-                                          str(err))
+                result = SimpleTestResult(
+                    "SpecFileParseError", "Can't parse the spec file: ", str(err)
+                )
                 write_xml_report(nvr, [result])
             self.log.debug("ReviewError: %s", str(err), exc_info=True)
             if not err.silent:
@@ -253,11 +250,11 @@ class ReviewHelper(object):
             rcode = err.exitcode
         except:
             self.log.debug("Exception down the road...", exc_info=True)
-            self.log.error('Exception down the road...'
-                           '(logs in %s)', Settings.session_log)
+            self.log.error(
+                'Exception down the road...' '(logs in %s)', Settings.session_log
+            )
             rcode = 1
-        self.log.debug("Report completed:  %.3f seconds",
-                       time.time() - started_at)
+        self.log.debug("Report completed:  %.3f seconds", time.time() - started_at)
         return rcode
 
 

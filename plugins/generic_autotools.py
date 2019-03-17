@@ -31,20 +31,11 @@ from FedoraReview import CheckBase, RegistryBase, ReviewDirs
 # would be appreciated.               #
 #######################################
 
-_OBS_M4S_AUTOMAKE = [
-    'AM_CONFIG_HEADER',
-    'AM_PROG_CC_STDC',
-]
+_OBS_M4S_AUTOMAKE = ['AM_CONFIG_HEADER', 'AM_PROG_CC_STDC']
 
-_OBS_M4S_LIBTOOL = [
-    'AC_PROG_LIBTOOL',
-    'AM_PROG_LIBTOOL',
-]
+_OBS_M4S_LIBTOOL = ['AC_PROG_LIBTOOL', 'AM_PROG_LIBTOOL']
 
-_OBSOLETE_CHECKS = {
-    'automake': _OBS_M4S_AUTOMAKE,
-    'libtool': _OBS_M4S_LIBTOOL,
-}
+_OBSOLETE_CHECKS = {'automake': _OBS_M4S_AUTOMAKE, 'libtool': _OBS_M4S_LIBTOOL}
 
 
 def _prepend_indent(text):
@@ -55,6 +46,7 @@ def _prepend_indent(text):
 
 class Registry(RegistryBase):
     ''' Module registration, register all checks. '''
+
     group = 'Generic.autotools'
 
     def is_applicable(self):
@@ -70,10 +62,12 @@ class AutotoolsCheckBase(CheckBase):
         CheckBase.__init__(self, checks, __file__)
 
         # construct text wrapper
-        self.wrapper = textwrap.TextWrapper(break_long_words=False,
-                                            drop_whitespace=True,
-                                            replace_whitespace=True,
-                                            fix_sentence_endings=True)
+        self.wrapper = textwrap.TextWrapper(
+            break_long_words=False,
+            drop_whitespace=True,
+            replace_whitespace=True,
+            fix_sentence_endings=True,
+        )
 
     def text_wrap(self, text, width=76):
         ''' wrap the text on the specified character '''
@@ -97,8 +91,7 @@ class AutotoolsCheckBase(CheckBase):
 
         self.used_tools = []
 
-        am_pkgs = ['automake', 'automake14', 'automake15', 'automake16',
-                   'automake17']
+        am_pkgs = ['automake', 'automake14', 'automake15', 'automake16', 'automake17']
         check_for('automake', am_pkgs)
         # Re-enable once some autoconf-related checkers are added
         # check_for('autoconf', ['autoconf', 'autoconf213'])
@@ -108,6 +101,7 @@ class AutotoolsCheckBase(CheckBase):
 
 
 # CHECKERS #
+
 
 class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
     ''' obsolete macros (shorthly m4s) checker '''
@@ -149,7 +143,7 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
             prefix = ReviewDirs.root + "/BUILD"
             simple = configure
             if configure.startswith(prefix):
-                simple = configure[len(prefix) + 1:]
+                simple = configure[len(prefix) + 1 :]
             return simple
 
         # find traced files
@@ -157,8 +151,7 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
             src = self.checks.buildsrc
         else:
             src = self.checks.sources
-        trace_files = src.find_all('*configure.ac') \
-                    + src.find_all('*configure.in')
+        trace_files = src.find_all('*configure.ac') + src.find_all('*configure.in')
 
         # get the base tracing command (grep)
         trace_cmd = self.get_trace_command()
@@ -171,17 +164,14 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
 
             try:
                 self.log.debug("running: %s", ' '.join(cmd))
-                p = Popen(cmd, stdout=PIPE, stderr=PIPE,
-                          universal_newlines=True)
+                p = Popen(cmd, stdout=PIPE, stderr=PIPE, universal_newlines=True)
                 stdout, stderr = p.communicate()
             except IOError:
-                self.set_passed(self.PENDING,
-                                "error while tracing autoconf.ac")
+                self.set_passed(self.PENDING, "error while tracing autoconf.ac")
                 return
 
             if p.returncode not in [0, 1]:
-                msg = "grep returns bad exit value %d: " % p.returncode \
-                    + stderr
+                msg = "grep returns bad exit value %d: " % p.returncode + stderr
                 self.set_passed(self.PENDING, msg)
                 return
 
@@ -193,10 +183,9 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
                 if m4 not in self.warn_items:
                     self.warn_items[m4] = []
 
-                self.warn_items[m4].append({
-                    'file': shorter_configure(configure_ac),
-                    'line': int(line),
-                })
+                self.warn_items[m4].append(
+                    {'file': shorter_configure(configure_ac), 'line': int(line)}
+                )
 
     def generate_pretty_output(self):
         '''
@@ -244,5 +233,6 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
         attachment = self.Attachment("AutoTools: Obsoleted m4s found", output)
         self.set_passed(self.FAIL, msg, [attachment])
         return
+
 
 # vim: set expandtab ts=4 sw=4 tw=79:

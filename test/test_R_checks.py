@@ -1,4 +1,4 @@
-#-*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 
 #    This program is free software; you can redistribute it and/or modify
 #    it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@ import os
 import sys
 import unittest2 as unittest
 
-import srcpath                                   # pylint: disable=W0611
+import srcpath  # pylint: disable=W0611
 from FedoraReview.checks import Checks
 from FedoraReview.name_bug import NameBug
 from FedoraReview.spec_file import SpecFile
@@ -35,10 +35,12 @@ from fr_testcase import FR_TestCase, FAST_TEST
 class TestRChecks(FR_TestCase):
     ''' Some R specific tests. '''
 
-    R_TEST_SRPM = 'https://fedorahosted.org/releases/F/e' \
-                  '/FedoraReview/R-Rdummypkg-1.0-2.fc15.src.rpm'
+    R_TEST_SRPM = (
+        'https://fedorahosted.org/releases/F/e'
+        '/FedoraReview/R-Rdummypkg-1.0-2.fc15.src.rpm'
+    )
     R_TEST_SPEC = FR_TestCase.BASE_URL + 'R-Rdummypkg.spec'
-    R_TEST_SRC  = FR_TestCase.BASE_URL + 'Rdummypkg_1.0.tar.gz'
+    R_TEST_SRC = FR_TestCase.BASE_URL + 'Rdummypkg_1.0.tar.gz'
 
     def setUp(self):
         if not srcpath.PLUGIN_PATH in sys.path:
@@ -58,8 +60,7 @@ class TestRChecks(FR_TestCase):
             def is_applicable(self):
                 return True
 
-        self.init_test('test-R',
-                        argv=['-rpn', 'R-Rdummypkg', '--no-build'])
+        self.init_test('test-R', argv=['-rpn', 'R-Rdummypkg', '--no-build'])
         spec = SpecFile(os.path.join(os.getcwd(), 'R-Rdummypkg.spec'))
         check = ApplicableRCheckInstallSection(ChecksMockup())
         check.checks.spec = spec
@@ -79,8 +80,7 @@ class TestRChecks(FR_TestCase):
             def is_applicable(self):
                 return True
 
-        self.init_test('test-R',
-                        argv=['-rpn', 'R-Rdummypkg', '--no-build'])
+        self.init_test('test-R', argv=['-rpn', 'R-Rdummypkg', '--no-build'])
         spec = SpecFile(os.path.join(os.getcwd(), 'R-Rdummypkg-bad.spec'))
         check = ApplicableRCheckInstallSection(ChecksMockup())
         check.checks.spec = spec
@@ -95,20 +95,19 @@ class TestRChecks(FR_TestCase):
     @unittest.skipIf(FAST_TEST, 'slow test disabled by REVIEW_FAST_TEST')
     def test_all_checks(self):
         ''' Run all automated review checks'''
-        self.init_test('test-R',
-                        argv=['-rpn', 'R-Rdummypkg', '--no-build'])
+        self.init_test('test-R', argv=['-rpn', 'R-Rdummypkg', '--no-build'])
         self.bug = NameBug('R-Rdummypkg')
         self.bug.find_urls()
         self.bug.download_files()
         self.checks = Checks(self.bug.spec_file, self.bug.srpm_file)
         self.checks.run_checks(writedown=False)
         for check in self.checks.checkdict.values():
-            #if not os.path.exists('test-R/rpms-unpacked'):
+            # if not os.path.exists('test-R/rpms-unpacked'):
             #    os.mkdir('test-R/rpms-unpacked')
             if check.is_passed or check.is_pending or check.is_failed:
                 ok_groups = ['Generic.build', 'Generic', 'Generic.should', 'R']
                 self.assertIn(check.group, ok_groups)
-            #shutil.rmtree('test-R/rpms-unpacked')
+            # shutil.rmtree('test-R/rpms-unpacked')
 
 
 if __name__ == '__main__':

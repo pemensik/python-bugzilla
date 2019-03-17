@@ -24,29 +24,33 @@ Unit tests for bugzilla bug handling
 
 import unittest2 as unittest
 
-import srcpath                                   # pylint: disable=W0611
+import srcpath  # pylint: disable=W0611
 import FedoraReview.deps as deps
 
 from fr_testcase import FEDORA
 
-DEPLIST_OK = {"bash",
-                  "python",
-                  "fedora-packager",
-                  "python",
-                  "python-BeautifulSoup",
-                  "python",
-                  "python-bugzilla",
-                  "python-kitchen",
-                  "python-straight-plugin",
-                  "packagedb-cli",
-                  "rpm-python",
-                  "devscripts-minimal"}
+DEPLIST_OK = {
+    "bash",
+    "python",
+    "fedora-packager",
+    "python",
+    "python-BeautifulSoup",
+    "python",
+    "python-bugzilla",
+    "python-kitchen",
+    "python-straight-plugin",
+    "packagedb-cli",
+    "rpm-python",
+    "devscripts-minimal",
+}
 
 
-DIRLIST_OK = {"/usr/share/doc/ruby-racc-1.4.5",
-                  "/usr/share/doc/ruby-racc-1.4.5/doc.en",
-                  "/usr/share/doc/ruby-racc-1.4.5/doc.ja",
-                  "/usr/share/ruby/vendor_ruby/racc"}
+DIRLIST_OK = {
+    "/usr/share/doc/ruby-racc-1.4.5",
+    "/usr/share/doc/ruby-racc-1.4.5/doc.en",
+    "/usr/share/doc/ruby-racc-1.4.5/doc.ja",
+    "/usr/share/ruby/vendor_ruby/racc",
+}
 DIRLIST_PKG = 'ruby-racc/ruby-racc/results/ruby-racc-1.4.5-9.fc17.noarch.rpm'
 
 OWNERS_OK = {'rpm', 'yum', 'fedora-repos'}
@@ -59,7 +63,7 @@ class TestDeps(unittest.TestCase):
     def test_list_deps(self):
         ''' Test listing of package deps. '''
         deplist = deps.list_deps('fedora-review')
-        if 'yum-utils' in deplist:              # F18-> F19 changes.
+        if 'yum-utils' in deplist:  # F18-> F19 changes.
             deplist.remove('yum-utils')
         self.assertEqual(set(deplist), DEPLIST_OK)
 

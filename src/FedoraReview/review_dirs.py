@@ -29,14 +29,14 @@ import shutil
 import tempfile
 
 from .review_error import ReviewError
-from .settings     import Settings
+from .settings import Settings
 
-SRPM              = 'srpm'
-SRPM_UNPACKED     = 'srpm-unpacked'
-UPSTREAM          = 'upstream'
+SRPM = 'srpm'
+SRPM_UNPACKED = 'srpm-unpacked'
+UPSTREAM = 'upstream'
 UPSTREAM_UNPACKED = 'upstream-unpacked'
-RESULTS           = 'results'
-DEPENDENCIES      = 'dependencies'
+RESULTS = 'results'
+DEPENDENCIES = 'dependencies'
 
 
 class _ReviewDirs(object):
@@ -44,25 +44,28 @@ class _ReviewDirs(object):
 
     class ResultDirNotEmptyError(ReviewError):
         ''' Thrown when trying to reuse old review dir without --cache. '''
+
         def __init__(self):
             ReviewError.__init__(
-                self,
-                'The resultdir is not empty, I cannot handle this')
+                self, 'The resultdir is not empty, I cannot handle this'
+            )
 
     class ReviewDirExistsError(ReviewError):
         ''' The review dir is already in place. '''
+
         def __init__(self, path):
-            msg = 'The directory %s is in the way, please remove' % \
-                os.path.abspath(path)
+            msg = 'The directory %s is in the way, please remove' % os.path.abspath(
+                path
+            )
             ReviewError.__init__(self, msg, 2)
             self.show_logs = False
 
     class ReviewDirChangeError(ReviewError):
         ''' Attempt to change directory already set. '''
+
         pass
 
-    WD_DIRS = [UPSTREAM, UPSTREAM_UNPACKED, SRPM, SRPM_UNPACKED,
-               RESULTS, DEPENDENCIES]
+    WD_DIRS = [UPSTREAM, UPSTREAM_UNPACKED, SRPM, SRPM_UNPACKED, RESULTS, DEPENDENCIES]
 
     def __init__(self):
         self.startdir = os.getcwd()
@@ -114,8 +117,9 @@ class _ReviewDirs(object):
         wd = os.path.abspath(wd)
         if self.wdir:
             if self.wdir != wd and not reuse_old:
-                raise self.ReviewDirChangeError('Old dir ' + self.wdir +
-                                                ' new dir: ' + wd)
+                raise self.ReviewDirChangeError(
+                    'Old dir ' + self.wdir + ' new dir: ' + wd
+                )
         self._create_and_copy_wd(wd, reuse_old)
         os.chdir(wd)
         logging.info("Using review directory: %s", wd)
@@ -128,11 +132,11 @@ class _ReviewDirs(object):
     root = property(lambda self: self.wdir)
 
     srpm = property(lambda self: os.path.join(self.wdir, SRPM))
-    srpm_unpacked = property(lambda self: os.path.join(self.wdir,
-                                                       SRPM_UNPACKED))
+    srpm_unpacked = property(lambda self: os.path.join(self.wdir, SRPM_UNPACKED))
     upstream = property(lambda self: os.path.join(self.wdir, UPSTREAM))
-    upstream_unpacked = property(lambda self:
-                                 os.path.join(self.wdir, UPSTREAM_UNPACKED))
+    upstream_unpacked = property(
+        lambda self: os.path.join(self.wdir, UPSTREAM_UNPACKED)
+    )
     results = property(lambda self: os.path.join(self.wdir, RESULTS))
 
 
@@ -140,6 +144,7 @@ class _ReviewDirsFixture(_ReviewDirs):
     ''' Simple test mockup.Uses wdir unconditionally, don't
     care about reuse and such things.
     '''
+
     # pylint: disable=W0231
     def __init__(self):
         ''' Setup.... '''
@@ -161,13 +166,11 @@ class _ReviewDirsFixture(_ReviewDirs):
         src_path = os.path.join(os.getcwd(), 'BUILD')
         if not os.path.exists(src_path):
             try:
-                os.makedirs(
-                    os.path.join(os.getcwd(), '..', 'dummy', 'pkg-1.0'))
+                os.makedirs(os.path.join(os.getcwd(), '..', 'dummy', 'pkg-1.0'))
             except OSError:
                 pass
             try:
-                os.symlink(os.path.join(os.getcwd(), '..', 'dummy'),
-                           src_path)
+                os.symlink(os.path.join(os.getcwd(), '..', 'dummy'), src_path)
             except OSError:
                 pass
 
@@ -182,7 +185,8 @@ class _ReviewDirsFixture(_ReviewDirs):
 
 
 try:
-    import test_env   # pylint: disable=W0611,F0401
+    import test_env  # pylint: disable=W0611,F0401
+
     ReviewDirs = _ReviewDirsFixture()
 except ImportError:
     ReviewDirs = _ReviewDirs()
