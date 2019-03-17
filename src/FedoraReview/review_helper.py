@@ -18,9 +18,9 @@
 
 # pylint: disable=cell-var-from-loop
 
-'''
+"""
 Tools for helping Fedora package reviewers
-'''
+"""
 
 from __future__ import print_function
 import os.path
@@ -50,19 +50,19 @@ the results without understanding them.
 
 
 class _Nvr(object):
-    ''' Simple name-version-release container. '''
+    """ Simple name-version-release container. """
 
-    def __init__(self, name, version='?', release='?'):
+    def __init__(self, name, version="?", release="?"):
         self.name = name
         self.version = version
         self.release = release
 
 
 class ReviewHelper(object):
-    ''' Make most of the actual work doing the review. '''
+    """ Make most of the actual work doing the review. """
 
     class HelperError(ReviewError):
-        ''' Error while processing bug. '''
+        """ Error while processing bug. """
 
         def __init__(self, msg):
             ReviewError.__init__(self, msg)
@@ -76,12 +76,12 @@ class ReviewHelper(object):
         self.prebuilt = False
 
     def _do_report(self, outfile=None):
-        ''' Create a review report'''
+        """ Create a review report"""
         clock = time.time()
 
         Settings.dump()
         if not self.bug.find_urls():
-            raise self.HelperError('Cannot find .spec or .srpm URL(s)')
+            raise self.HelperError("Cannot find .spec or .srpm URL(s)")
         self.log.debug("find_urls completed: %.3f", time.time() - clock)
         clock = time.time()
 
@@ -92,28 +92,28 @@ class ReviewHelper(object):
             Mock.init()
 
         if not self.bug.download_files():
-            raise self.HelperError('Cannot download .spec and .srpm')
+            raise self.HelperError("Cannot download .spec and .srpm")
         self.log.debug("Url download completed: %.3f", time.time() - clock)
 
         Settings.name = self.bug.get_name()
         self._run_checks(self.bug.spec_file, self.bug.srpm_file, outfile)
 
     def _run_checks(self, spec, srpm, outfile=None):
-        ''' Register and run all checks. '''
+        """ Register and run all checks. """
 
         def apply_color(s, formatter):
-            ''' Return s formatted by formatter or plain s. '''
+            """ Return s formatted by formatter or plain s. """
             return formatter(s) if Settings.use_colors else s
 
         self.checks = Checks(spec, srpm)
         if outfile:
             self.outfile = outfile
         elif Settings.no_report:
-            self.outfile = '/dev/null'
+            self.outfile = "/dev/null"
         else:
             self.outfile = ReviewDirs.report_path()
         with open(self.outfile, "w") as output:
-            self.log.info('Running checks and generating report')
+            self.log.info("Running checks and generating report")
             self.checks.run_checks(output=output, writedown=not Settings.no_report)
         if not Settings.no_report:
             print(apply_color("Review template in: " + self.outfile, ansi.green))
@@ -121,45 +121,45 @@ class ReviewHelper(object):
 
     @staticmethod
     def _list_flags():
-        ''' List all flags in simple, user-friendly format. '''
+        """ List all flags in simple, user-friendly format. """
         checks_lister = ChecksLister()
         for flag in checks_lister.flags.values():
-            print(flag.name + ': ' + flag.doc)
+            print(flag.name + ": " + flag.doc)
 
     @staticmethod
     def _list_plugins():
-        ''' --display-plugins implementation. '''
+        """ --display-plugins implementation. """
         checks_lister = ChecksLister()
         plugins = checks_lister.get_plugins()
-        print(', '.join(plugins))
+        print(", ".join(plugins))
 
     @staticmethod
     def _list_checks():
         """ List all the checks and flags available.  """
 
         def list_data_by_file(files, checks_list):
-            ''' print filename + flags and checks defined in it. '''
+            """ print filename + flags and checks defined in it. """
             for f in sorted(files):
-                print('File:  ' + f)
+                print("File:  " + f)
                 flags_by_src = [
                     c for c in checks_lister.flags.values() if c.defined_in == f
                 ]
                 for flag in flags_by_src:
-                    print('Flag: ' + flag.name)
+                    print("Flag: " + flag.name)
                 files_per_src = [c for c in checks_list if c.defined_in == f]
                 groups = list({c.group for c in files_per_src})
                 for group in sorted(groups):
 
                     def check_match(c):
-                        ''' check in correct group and file? '''
+                        """ check in correct group and file? """
                         return c.group == group and c.defined_in == f
 
                     checks = [c for c in checks_list if check_match(c)]
                     if checks == []:
                         continue
-                    print('Group: ' + group)
+                    print("Group: " + group)
                     for c in sorted(checks):
-                        print('    {}: {}'.format(c.name, c.text))
+                        print("    {}: {}".format(c.name, c.text))
                 print()
 
         checks_lister = ChecksLister()
@@ -169,31 +169,31 @@ class ReviewHelper(object):
         deps_list = [
             c
             for c in checks_list
-            if c.needs != [] and c.needs != ['CheckBuildCompleted']
+            if c.needs != [] and c.needs != ["CheckBuildCompleted"]
         ]
         for dep in deps_list:
-            print('Dependencies: ' + dep.name + ': ' + os.path.basename(dep.defined_in))
+            print("Dependencies: " + dep.name + ": " + os.path.basename(dep.defined_in))
             for needed in dep.needs:
-                print('     ' + needed)
+                print("     " + needed)
         deprecators = [c for c in checks_list if c.deprecates != []]
         for dep in deprecators:
-            print('Deprecations: ' + dep.name + ': ' + os.path.basename(dep.defined_in))
+            print("Deprecations: " + dep.name + ": " + os.path.basename(dep.defined_in))
             for victim in dep.deprecates:
-                print('    ' + victim)
+                print("    " + victim)
 
     @staticmethod
     def _print_version():
-        ''' Handle --version option. '''
+        """ Handle --version option. """
         # pylint: disable=superfluous-parens
-        print(('fedora-review version ' + __version__ + ' ' + BUILD_FULL))
-        print('external plugins:')
+        print(("fedora-review version " + __version__ + " " + BUILD_FULL))
+        print("external plugins:")
         checks_lister = ChecksLister()
         for registry in checks_lister.groups.values():
             if registry.external_plugin:
                 print("{r.group} version {r.version} {r.build_id}".format(r=registry))
 
     def _do_run(self, outfile=None):
-        ''' Initiate, download url:s, run checks a write report. '''
+        """ Initiate, download url:s, run checks a write report. """
         Settings.init()
         make_report = True
         if Settings.list_checks:
@@ -226,11 +226,11 @@ class ReviewHelper(object):
             self._do_report(outfile)
 
     def run(self, outfile=None):
-        ''' Load urls, run checks and make report, '''
+        """ Load urls, run checks and make report, """
         # pylint: disable=bare-except
         started_at = time.time()
-        self.log.debug('fedora-review %s %s started', __version__, BUILD_FULL)
-        self.log.debug("Command  line: %s", ' '.join(sys.argv))
+        self.log.debug("fedora-review %s %s started", __version__, BUILD_FULL)
+        self.log.debug("Command  line: %s", " ".join(sys.argv))
         try:
             rcode = 0
             self._do_run(outfile)
@@ -243,15 +243,15 @@ class ReviewHelper(object):
                 write_xml_report(nvr, [result])
             self.log.debug("ReviewError: %s", str(err), exc_info=True)
             if not err.silent:
-                msg = 'ERROR: ' + str(err)
+                msg = "ERROR: " + str(err)
                 if err.show_logs:
-                    msg += ' (logs in ' + Settings.session_log + ')'
+                    msg += " (logs in " + Settings.session_log + ")"
                 self.log.error(msg)
             rcode = err.exitcode
         except:
             self.log.debug("Exception down the road...", exc_info=True)
             self.log.error(
-                'Exception down the road...' '(logs in %s)', Settings.session_log
+                "Exception down the road..." "(logs in %s)", Settings.session_log
             )
             rcode = 1
         self.log.debug("Report completed:  %.3f seconds", time.time() - started_at)

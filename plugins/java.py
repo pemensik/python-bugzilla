@@ -5,12 +5,12 @@ from FedoraReview import CheckBase, RegistryBase
 
 
 class Registry(RegistryBase):
-    ''' Register all checks in this file in group 'Java'. '''
+    """ Register all checks in this file in group 'Java'. """
 
-    group = 'Java'
+    group = "Java"
 
     def is_applicable(self):
-        ''' Return True if this is a java package. '''
+        """ Return True if this is a java package. """
         if self.is_user_enabled():
             return self.user_enabled_value()
         rpms = self.checks.rpms
@@ -31,13 +31,13 @@ class CheckJavaPlugin(CheckBase):
 
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
-        self.url = 'https://fedoraproject.org/wiki/Packaging:Java'
+        self.url = "https://fedoraproject.org/wiki/Packaging:Java"
         self.text = (
             "This seems like a Java package, please install "
             "fedora-review-plugin-java to get additional checks"
         )
         self.automatic = True
-        self.type = 'MUST'
+        self.type = "MUST"
 
     def run_on_applicable(self):
         """ Use the is_applicable() defined in main group: """

@@ -16,9 +16,9 @@
 #
 # (C) 2011 - Tim Lauridsen <timlau@fedoraproject.org>
 
-'''
+"""
 Tools for helping Fedora package reviewers
-'''
+"""
 
 from .check_base import AbstractCheck, GenericCheck, CheckBase
 from .mock import Mock

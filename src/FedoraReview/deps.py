@@ -15,7 +15,7 @@
 #    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 
-''' Interface to package dependencies. '''
+""" Interface to package dependencies. """
 
 import subprocess
 
@@ -28,24 +28,24 @@ from .settings import Settings
 
 
 def init():
-    ''' Setup module for subsequent calls. '''
+    """ Setup module for subsequent calls. """
     # pk.refresh_cache would be better, but requires privileges.
     # Might be solvable, see
     # https://bugs.launchpad.net/ubuntu/+source/packagekit/+bug/1008106
     try:
-        check_output(['mock', '-r', Settings.mock_config, '-qn', 'install', 'dnf'])
+        check_output(["mock", "-r", Settings.mock_config, "-qn", "install", "dnf"])
     except subprocess.CalledProcessError:
         Settings.get_logger().warning("Cannot install dnf, trouble ahead")
     try:
         check_output(
             [
-                'mock',
-                '-r',
+                "mock",
+                "-r",
                 Settings.mock_config,
-                '-qn',
-                '--enable-network',
-                'shell',
-                'dnf makecache',
+                "-qn",
+                "--enable-network",
+                "shell",
+                "dnf makecache",
             ]
         )
     except subprocess.CalledProcessError:
@@ -53,7 +53,7 @@ def init():
 
 
 def list_deps(pkgs):
-    ''' Return list of all dependencies for named pkgs (scalar or list). '''
+    """ Return list of all dependencies for named pkgs (scalar or list). """
 
     if not isinstance(pkgs, list):
         pkgs = [pkgs]
@@ -61,15 +61,15 @@ def list_deps(pkgs):
         return []
 
     cmd = [
-        'mock',
-        '-r',
+        "mock",
+        "-r",
         Settings.mock_config,
-        '-qn',
-        '--enable-network',
-        'shell',
-        'dnf repoquery -q -C --requires --resolve ' + ' '.join(list(set(pkgs))),
+        "-qn",
+        "--enable-network",
+        "shell",
+        "dnf repoquery -q -C --requires --resolve " + " ".join(list(set(pkgs))),
     ]
-    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
+    Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
         dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
@@ -81,12 +81,12 @@ def list_deps(pkgs):
             line = next(dnf.stdout).strip()
         except StopIteration:
             return list(set(deps))
-        name = line.rsplit('.', 2)[0]
-        deps.append(name.rsplit('-', 2)[0])
+        name = line.rsplit(".", 2)[0]
+        deps.append(name.rsplit("-", 2)[0])
 
 
 def list_provides(pkgs):
-    ''' Return list of all provides for named pkgs (scalar or list). '''
+    """ Return list of all provides for named pkgs (scalar or list). """
 
     if not isinstance(pkgs, list):
         pkgs = [pkgs]
@@ -94,15 +94,15 @@ def list_provides(pkgs):
         return []
 
     cmd = [
-        'mock',
-        '-r',
+        "mock",
+        "-r",
         Settings.mock_config,
-        '-qn',
-        '--enable-network',
-        'shell',
-        'dnf repoquery -q -C --provides ' + ' '.join(list(set(pkgs))),
+        "-qn",
+        "--enable-network",
+        "shell",
+        "dnf repoquery -q -C --provides " + " ".join(list(set(pkgs))),
     ]
-    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
+    Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
         dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
@@ -118,7 +118,7 @@ def list_provides(pkgs):
 
 
 def resolve(reqs):
-    ''' Return the packages providing the reqs symbols. '''
+    """ Return the packages providing the reqs symbols. """
 
     if not isinstance(reqs, list):
         reqs = [reqs]
@@ -134,17 +134,17 @@ def resolve(reqs):
 
 
 def resolve_one(req):
-    ''' Return the packages providing the req symbol. '''
+    """ Return the packages providing the req symbol. """
     cmd = [
-        'mock',
-        '-r',
+        "mock",
+        "-r",
         Settings.mock_config,
-        '-qn',
-        '--enable-network',
-        'shell',
+        "-qn",
+        "--enable-network",
+        "shell",
         'dnf repoquery -C --whatprovides "' + req + '"',
     ]
-    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
+    Settings.get_logger().debug("Running: %s", " ".join(cmd))
 
     try:
         dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
@@ -160,17 +160,17 @@ def resolve_one(req):
             return list(set(pkgs))
 
         # Skip a line from dnf repoquery that should've gone to stderr
-        if ' metadata ' in line:
+        if " metadata " in line:
             continue
 
-        pkg = line.rsplit('.', 2)[0]
-        pkgs.append(pkg.rsplit('-', 2)[0])
+        pkg = line.rsplit(".", 2)[0]
+        pkgs.append(pkg.rsplit("-", 2)[0])
 
 
 def list_dirs(pkg_filename):
-    ''' Return list of directories in local pkg. '''
+    """ Return list of directories in local pkg. """
 
-    cmd = ['rpm', '-ql', '--dump', '-p', pkg_filename]
+    cmd = ["rpm", "-ql", "--dump", "-p", pkg_filename]
     try:
         rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
@@ -193,7 +193,7 @@ def list_dirs(pkg_filename):
 
 
 def list_owners(paths):
-    ''' Return list of packages owning paths (single path or list).'''
+    """ Return list of packages owning paths (single path or list)."""
     if not paths:
         return []
     if not isinstance(paths, list):
@@ -204,13 +204,13 @@ def list_owners(paths):
     for path in paths:
         p = subprocess.Popen(
             [
-                'mock',
-                '-r',
+                "mock",
+                "-r",
                 Settings.mock_config,
-                '-qn',
-                '--enable-network',
-                'shell',
-                'rpm --qf %{NAME}\n -qf ' + path,
+                "-qn",
+                "--enable-network",
+                "shell",
+                "rpm --qf %{NAME}\n -qf " + path,
             ],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -221,29 +221,29 @@ def list_owners(paths):
             continue
         path_owners = [p.strip() for p in path_owners]
         if path_owners and path_owners[0]:
-            path_owners = [p for p in path_owners if not p.startswith('error:')]
+            path_owners = [p for p in path_owners if not p.startswith("error:")]
         if not path_owners or not path_owners[0]:
             continue
         paths_to_exam.remove(path)
         owners.extend(path_owners)
     for path in paths_to_exam:
         cmd = [
-            'mock',
-            '-r',
+            "mock",
+            "-r",
             Settings.mock_config,
-            '-qn',
-            '--enable-network',
-            'shell',
-            'dnf repoquery -C --quiet --file ' + path,
+            "-qn",
+            "--enable-network",
+            "shell",
+            "dnf repoquery -C --quiet --file " + path,
         ]
-        Settings.get_logger().debug("Running: %s", ' '.join(cmd))
+        Settings.get_logger().debug("Running: %s", " ".join(cmd))
         try:
             lines = check_output(cmd, universal_newlines=True).split()
             lines = [l.strip() for l in lines]
             if not lines or not lines[0]:
                 continue
-            lines = [l.rsplit('.', 2)[0] for l in lines]
-            lines = [l.rsplit('-', 2)[0] for l in lines]
+            lines = [l.rsplit(".", 2)[0] for l in lines]
+            lines = [l.rsplit("-", 2)[0] for l in lines]
             owners.extend(list(set(lines)))
         except subprocess.CalledProcessError:
             Settings.get_logger().error("Cannot run %s", " ".join(cmd))
@@ -252,23 +252,23 @@ def list_owners(paths):
 
 
 def list_paths(pkgs):
-    ''' Return list of all files in pkgs (single name or list). '''
+    """ Return list of all files in pkgs (single name or list). """
     if not pkgs:
         return []
     if not isinstance(pkgs, list):
         pkgs = [pkgs]
 
     cmd = [
-        'mock',
-        '-r',
+        "mock",
+        "-r",
         Settings.mock_config,
-        '-qn',
-        '--enable-network',
-        'shell',
-        'dnf repoquery -C -l ' + ' '.join(list(set(pkgs))),
+        "-qn",
+        "--enable-network",
+        "shell",
+        "dnf repoquery -C -l " + " ".join(list(set(pkgs))),
     ]
 
-    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
+    Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
         paths = check_output(cmd, universal_newlines=True)
     except OSError:
@@ -278,10 +278,10 @@ def list_paths(pkgs):
 
 
 def listpaths(pkg_filename):
-    ''' Return lists of files and dirs in local pkg. '''
+    """ Return lists of files and dirs in local pkg. """
 
-    cmd = ['rpm', '-ql', '--dump', '--nosignature', '-p', pkg_filename]
-    Settings.get_logger().debug("Running: %s", ' '.join(cmd))
+    cmd = ["rpm", "-ql", "--dump", "--nosignature", "-p", pkg_filename]
+    Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
         rpm = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
     except OSError:
@@ -307,14 +307,14 @@ def listpaths(pkg_filename):
 
 
 class Deps(object):
-    ''' Models the dependencies. '''
+    """ Models the dependencies. """
 
     def list_owners(self, path):
-        ''' Return possobly empty list of owners to path. '''
+        """ Return possobly empty list of owners to path. """
         pass
 
     def get_spec(self, pkg):
-        ''' Return a Spec object for a given dependency pkg.'''
+        """ Return a Spec object for a given dependency pkg."""
         pass
 
 

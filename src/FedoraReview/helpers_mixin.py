@@ -16,9 +16,9 @@
 #
 # (C) 2011 - Tim Lauridsen <timlau@fedoraproject.org>
 
-'''
+"""
 Tools for helping Fedora package reviewers
-'''
+"""
 
 import logging
 import os.path
@@ -32,14 +32,14 @@ from .review_error import ReviewError
 
 
 class DownloadError(ReviewError):
-    ''' Error in urlretrieve(). '''
+    """ Error in urlretrieve(). """
 
     def __init__(self, code, url):
         ReviewError.__init__(self, "Error {} downloading {}".format(code, url))
 
 
 class HelpersMixin(object):
-    ''' Miscellaneous library support mixin class. '''
+    """ Miscellaneous library support mixin class. """
 
     def __init__(self):
         try:
@@ -47,36 +47,36 @@ class HelpersMixin(object):
         except AttributeError:
             pass
 
-    def _run_cmd(self, cmd, header='Run command'):
-        ''' Run a command using using subprocess, return output. '''
-        self.log.debug(header + ': ' + cmd)
-        cmd = cmd.split(' ')
+    def _run_cmd(self, cmd, header="Run command"):
+        """ Run a command using using subprocess, return output. """
+        self.log.debug(header + ": " + cmd)
+        cmd = cmd.split(" ")
         proc = Popen(cmd, stdout=PIPE, stderr=PIPE, universal_newlines=True)
-        output, error = '', 'undefined'
+        output, error = "", "undefined"
         try:
             output, error = proc.communicate()
         except OSError as e:
             self.log.debug("OS error, stderr: %s", error, exc_info=True)
-            self.log.error("OS error running %s %s", ' '.join(cmd), str(e))
+            self.log.error("OS error running %s %s", " ".join(cmd), str(e))
         return output
 
     @staticmethod
     def _checksum(path):
-        ''' get the checksum for a path using algorithm set by configuration
+        """ get the checksum for a path using algorithm set by configuration
         (default: md5)
 
         :arg path: the path to get the the checksum for
         :return: checksum
-        '''
+        """
         ck = hashlib.new(Settings.checksum)
-        with open(path, 'rb') as f:
-            for chunk in iter(lambda: f.read(8192), b''):
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(8192), b""):
                 ck.update(chunk)
         return ck.hexdigest()
 
     @staticmethod
     def urlretrieve(url, path):
-        ''' Similar to urllib.urlretrieve, raises DownloadError. '''
+        """ Similar to urllib.urlretrieve, raises DownloadError. """
         try:
             # we need to timeout eventually if there are problems
             import socket
@@ -86,7 +86,7 @@ class HelpersMixin(object):
             istream = FancyURLopener().open(url)
             if istream.getcode() and istream.getcode() != 200:
                 raise DownloadError(istream.getcode(), url)
-            with open(path, 'wb') as ostream:
+            with open(path, "wb") as ostream:
                 octets = istream.read(32767)
                 while octets:
                     ostream.write(octets)
@@ -95,13 +95,13 @@ class HelpersMixin(object):
             raise DownloadError(str(err), url)
 
     def _get_file(self, link, directory, logger=None):
-        ''' Download a file in link to directory. '''
-        fname = link.rsplit('/', 1)[1]
+        """ Download a file in link to directory. """
+        fname = link.rsplit("/", 1)[1]
         path = os.path.join(directory, fname)
         if os.path.exists(path) and Settings.cache:
             if logger:
                 logger(True)
-            logging.debug('Using cached source: %s', fname)
+            logging.debug("Using cached source: %s", fname)
             return path
         self.log.debug("  --> %s : %s", directory, link)
         if logger:
@@ -115,8 +115,8 @@ class HelpersMixin(object):
         Unpack archive in extract_dir. Returns true if
         from subprocess.call() returns 0
         """
-        cmd = 'rpmdev-extract -qC ' + extract_dir + ' ' + archive
-        cmd += ' &>/dev/null'
+        cmd = "rpmdev-extract -qC " + extract_dir + " " + archive
+        cmd += " &>/dev/null"
         p = Popen(cmd, stdout=PIPE, stderr=PIPE, shell=True, universal_newlines=True)
         stdout, stderr = p.communicate()
         if p.returncode != 0:
@@ -138,23 +138,23 @@ class HelpersMixin(object):
         reflected in errmsg. If not ok and msg == None parsing
         is ok but there are warnings/errors"""
 
-        problems = re.compile(r'(\d+)\serrors\,\s(\d+)\swarnings')
-        lines = out.split('\n')[:-1]
-        err_lines = [l for l in lines if l.lower().find('error') != -1]
+        problems = re.compile(r"(\d+)\serrors\,\s(\d+)\swarnings")
+        lines = out.split("\n")[:-1]
+        err_lines = [l for l in lines if l.lower().find("error") != -1]
         if not err_lines:
-            Settings.get_logger().debug('Cannot parse rpmlint output: %s', out)
-            return False, 'Cannot parse rpmlint output:'
+            Settings.get_logger().debug("Cannot parse rpmlint output: %s", out)
+            return False, "Cannot parse rpmlint output:"
 
         res = problems.search(err_lines[-1])
         if res and len(res.groups()) == 2:
             errors, warnings = res.groups()
-            if errors == '0' and warnings == '0':
+            if errors == "0" and warnings == "0":
                 return True, None
 
             return False, None
 
-        log.debug('Cannot parse rpmlint output: ' + out)
-        return False, 'Cannot parse rpmlint output:'
+        log.debug("Cannot parse rpmlint output: " + out)
+        return False, "Cannot parse rpmlint output:"
 
 
 # vim: set expandtab ts=4 sw=4:

@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 
-''' fonts specifics checks '''
+""" fonts specifics checks """
 
 from FedoraReview import CheckBase, RegistryBase
 
 
 class Registry(RegistryBase):
-    ''' Register all checks in this file in group 'fonts'. '''
+    """ Register all checks in this file in group 'fonts'. """
 
-    group = 'fonts'
+    group = "fonts"
 
     def is_applicable(self):
         """ Check if these tests are applicable i. e., if this is a fonts
@@ -25,5 +25,5 @@ class FontsCheckBase(CheckBase):
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
         self.url = (
-            'https://docs.fedoraproject.org/en-US/packaging-guidelines/FontsPolicy/'
+            "https://docs.fedoraproject.org/en-US/packaging-guidelines/FontsPolicy/"
         )

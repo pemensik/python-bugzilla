@@ -14,10 +14,10 @@
 #
 # (C) 2011 - Tim Lauridsen <timlau@@fedoraproject.org>
 
-'''
+"""
 Common bug base class. A Bug is a filter that provides usable URL:s to
 srpm and spec file given some kind of key when created.
-'''
+"""
 
 import os.path
 import tempfile
@@ -51,7 +51,7 @@ class AbstractBug(HelpersMixin):
     __metaclass__ = ABCMeta
 
     class BugError(ReviewError):
-        ''' Generic error thrown in bugs, not showing logs. '''
+        """ Generic error thrown in bugs, not showing logs. """
 
         def __init__(self, what):
             ReviewError.__init__(self, what, 2)
@@ -100,9 +100,9 @@ class AbstractBug(HelpersMixin):
         """
 
         def has_srpm():
-            ''' Return true iff self.srpmfile is a valid path. '''
+            """ Return true iff self.srpmfile is a valid path. """
             return (
-                hasattr(self, 'srpm_file')
+                hasattr(self, "srpm_file")
                 and self.srpm_file
                 and os.path.exists(self.srpm_file)
             )
@@ -122,7 +122,7 @@ class AbstractBug(HelpersMixin):
         Download the spec file and srpm extracted from the page.
         Raises IOError.
         """
-        self.log.info('Downloading .spec and .srpm files')
+        self.log.info("Downloading .spec and .srpm files")
         if not self.srpm_file:
             self.do_download_srpm()
         if not self.spec_file:
@@ -130,7 +130,7 @@ class AbstractBug(HelpersMixin):
         return True
 
     def is_downloaded(self):
-        ''' Return true iff self.{specfile, srpmfile} are valid. '''
+        """ Return true iff self.{specfile, srpmfile} are valid. """
         ok = (
             self.spec_file
             and os.path.exists(self.spec_file)
@@ -140,18 +140,18 @@ class AbstractBug(HelpersMixin):
         return ok
 
     def _check_cache(self):
-        ''' return True iff srpm and spec are in srpm dir . '''
+        """ return True iff srpm and spec are in srpm dir . """
         name = self.get_name()
-        assert name != '?'
-        specs = glob(os.path.join(ReviewDirs.srpm, name + '*.spec'))
+        assert name != "?"
+        specs = glob(os.path.join(ReviewDirs.srpm, name + "*.spec"))
         found = len(specs)
-        srpms = glob(os.path.join(ReviewDirs.srpm, name + '*.src.rpm'))
+        srpms = glob(os.path.join(ReviewDirs.srpm, name + "*.src.rpm"))
         found += len(srpms)
         if found == 2:
             self.spec_file = specs[0]
             self.srpm_file = srpms[0]
-            self.spec_url = 'file://' + specs[0]
-            self.srpm_url = 'file://' + srpms[0]
+            self.spec_url = "file://" + specs[0]
+            self.srpm_url = "file://" + srpms[0]
             return True
 
         return False
@@ -166,30 +166,30 @@ class AbstractBug(HelpersMixin):
         try:
             self.do_download_files()
         except IOError as ex:
-            self.log.debug('bug download error', exc_info=True)
-            self.log.error('Cannot download file(s): %s', str(ex))
+            self.log.debug("bug download error", exc_info=True)
+            self.log.error("Cannot download file(s): %s", str(ex))
             return False
         return True
 
     def _get_spec_from_srpm(self):
-        ''' Extract spec from srpm and update self.spec_url. '''
+        """ Extract spec from srpm and update self.spec_url. """
         path = urlparse(self.srpm_url).path
-        name = os.path.basename(path).rsplit('-', 2)[0]
+        name = os.path.basename(path).rsplit("-", 2)[0]
         ReviewDirs.workdir_setup(name, Settings.cache)
         self.do_download_srpm()
 
         SRPMFile(self.srpm_file).unpack()
         try:
-            path = glob(os.path.join(ReviewDirs.srpm_unpacked, name + '*.spec'))[0]
+            path = glob(os.path.join(ReviewDirs.srpm_unpacked, name + "*.spec"))[0]
         except IndexError:
             raise ReviewError("Cannot find spec file in srpm")
         self.spec_file = path
-        self.spec_url = 'file://' + path
+        self.spec_url = "file://" + path
 
     def find_urls(self):
         """ Retrieve the page and parse for srpm and spec url. """
         # pylint: disable=bare-except
-        self.log.info('Getting .spec and .srpm Urls from : %s', self.get_location())
+        self.log.info("Getting .spec and .srpm Urls from : %s", self.get_location())
         try:
             self.find_srpm_url()
             self.log.info("  --> SRPM url: %s", self.srpm_url)
@@ -201,49 +201,49 @@ class AbstractBug(HelpersMixin):
         except ReviewError as fre:
             raise fre
         except:
-            self.log.debug('url_bug link parse error', exc_info=True)
-            self.log.error('Cannot find usable urls here')
+            self.log.debug("url_bug link parse error", exc_info=True)
+            self.log.error("Cannot find usable urls here")
             return False
         return True
 
     def get_name(self):
-        ''' Return name of bug. '''
+        """ Return name of bug. """
         if self.spec_file:
-            return os.path.basename(self.spec_file).rsplit('.', 1)[0]
+            return os.path.basename(self.spec_file).rsplit(".", 1)[0]
         elif self.spec_url:
             basename = os.path.basename(urlparse(self.spec_url).path)
-            return basename.rsplit('.', 1)[0]
+            return basename.rsplit(".", 1)[0]
         elif self.srpm_file:
-            return os.path.basename(self.srpm_file).rsplit('-', 2)[0]
+            return os.path.basename(self.srpm_file).rsplit("-", 2)[0]
         elif self.srpm_url:
             basename = os.path.basename(urlparse(self.srpm_url).path)
-            return basename.rsplit('-', 2)[0]
+            return basename.rsplit("-", 2)[0]
 
-        return '?'
+        return "?"
 
-    def get_dirname(self, prefix='review-'):
-        ''' Return dirname to be used for this bug. '''
-        if self.get_name() != '?':
+    def get_dirname(self, prefix="review-"):
+        """ Return dirname to be used for this bug. """
+        if self.get_name() != "?":
             return prefix + self.get_name()
 
         return prefix + tempfile.mkdtemp(prefix=prefix, dir=os.getcwd())
 
     @staticmethod
     def do_check_options(mode, bad_opts):
-        '''
+        """
         Verify that Settings don't have bad options, raise
         SettingsError if so.
-        '''
+        """
 
         class SettingsError(ReviewError):
-            ''' Thrown for invalid settings combinations. '''
+            """ Thrown for invalid settings combinations. """
 
             def __init__(self, what):
                 ReviewError.__init__(self, "Incompatible settings: " + what)
 
         for opt in bad_opts:
             if hasattr(Settings, opt) and getattr(Settings, opt):
-                raise SettingsError('--' + opt + ' can not be used with ' + mode)
+                raise SettingsError("--" + opt + " can not be used with " + mode)
 
 
 # vim: set expandtab ts=4 sw=4:

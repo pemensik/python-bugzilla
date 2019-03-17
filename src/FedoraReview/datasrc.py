@@ -13,11 +13,11 @@
 #    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 # (C) 2011 - Tim Lauridsen <timlau@@fedoraproject.org>
-'''
+"""
 Common data src base class. A DataSrc is a collection of containers
 (source tarballs, source rpm, binary rpms...) each of which holding
 a filelist.
-'''
+"""
 import os
 import os.path
 import re
@@ -33,7 +33,7 @@ from .source import Source
 
 
 class AbstractDataSource(object):
-    '''
+    """
      A collection of file containers.
        - The contained files can be retrieved either for a
          single container or for all
@@ -41,7 +41,7 @@ class AbstractDataSource(object):
          can be searched in different ways
        - Each container can be accessed using a key, normally
          a printable name.
-     '''
+     """
 
     # pylint:disable=R0201,W0613
 
@@ -53,40 +53,40 @@ class AbstractDataSource(object):
 
     @abstractmethod
     def init(self):
-        ''' Lazy init. '''
+        """ Lazy init. """
 
     @abstractmethod
     def get_filelist(self, container=None):
-        '''
+        """
         Return list of all files in a container or consolidated list
         of files in all containers if container == None.
-        '''
+        """
         assert False
 
     @abstractmethod
     def get(self, key=None):
-        ''' Return the container object bound to key. '''
+        """ Return the container object bound to key. """
 
     @abstractmethod
     def get_keys(self):
-        ''' Return all keys usable with get(). '''
+        """ Return all keys usable with get(). """
 
     @property
     def is_available(self):
-        ''' Return True if source is available. '''
+        """ Return True if source is available. """
         return True
 
     def get_all(self):
-        ''' Return list of all containers. '''
+        """ Return list of all containers. """
         self.init()
         return self.containers
 
     def find(self, glob_pattern, container=None):
-        ''' Find first file matching glob_pattern, or None. '''
+        """ Find first file matching glob_pattern, or None. """
         self.init()
         if container and container not in self.containers:
-            raise ValueError('DataSource: bad source: ' + container)
-        if hasattr(glob_pattern, 'match'):
+            raise ValueError("DataSource: bad source: " + container)
+        if hasattr(glob_pattern, "match"):
             return self.find_re(glob_pattern, container)
         for s in [container] if container else self.containers:
             for f in self.get_filelist(s):
@@ -95,10 +95,10 @@ class AbstractDataSource(object):
         return None
 
     def find_re(self, regex, container=None):
-        ''' Find first file matching regex, or None. '''
+        """ Find first file matching regex, or None. """
         self.init()
         if container and container not in self.containers:
-            raise ValueError('DataSource: bad source: ' + container)
+            raise ValueError("DataSource: bad source: " + container)
         if isinstance(regex, str):
             regex = re.compile(regex, re.IGNORECASE)
         for s in [container] if container else self.containers:
@@ -108,11 +108,11 @@ class AbstractDataSource(object):
         return None
 
     def find_all(self, glob_pattern, container=None):
-        ''' List of all files matching glob_pattern. '''
+        """ List of all files matching glob_pattern. """
         self.init()
         if container and container not in self.containers:
-            raise ValueError('DataSource: bad source: ' + container)
-        if hasattr(glob_pattern, 'match'):
+            raise ValueError("DataSource: bad source: " + container)
+        if hasattr(glob_pattern, "match"):
             return self.find_all_re(glob_pattern, container)
         result = []
         for s in [container] if container else self.containers:
@@ -122,10 +122,10 @@ class AbstractDataSource(object):
         return result
 
     def find_all_re(self, regex, container=None):
-        ''' List of all files matching regex. '''
+        """ List of all files matching regex. """
         self.init()
         if container and container not in self.containers:
-            raise ValueError('DataSource: bad source: ' + container)
+            raise ValueError("DataSource: bad source: " + container)
         if isinstance(regex, str):
             regex = re.compile(regex, re.IGNORECASE)
         result = []
@@ -137,8 +137,8 @@ class AbstractDataSource(object):
 
 
 class BuildFilesSource(AbstractDataSource):
-    ''' Patched sources created using rpmbuild -bp. Accesses might
-    throw LookupError if buildsources are not installed correct. '''
+    """ Patched sources created using rpmbuild -bp. Accesses might
+    throw LookupError if buildsources are not installed correct. """
 
     def __init__(self):
         AbstractDataSource.__init__(self)
@@ -146,22 +146,22 @@ class BuildFilesSource(AbstractDataSource):
         self.files = None
 
     def _get_containers(self):
-        ''' Return the list of containers, i. e., builddir. '''
+        """ Return the list of containers, i. e., builddir. """
         self.init()
         return self._containers
 
     containers = property(_get_containers)
 
     def init(self):
-        ''' Lazy init, hopefully not called until BUILD is there. '''
+        """ Lazy init, hopefully not called until BUILD is there. """
         if self._containers:
             return
-        build_dir_pat = os.path.join(ReviewDirs.root, 'BUILD', '*')
+        build_dir_pat = os.path.join(ReviewDirs.root, "BUILD", "*")
         entries = glob(build_dir_pat)
         if not entries:
-            raise LookupError('No build directory found in BUILD')
+            raise LookupError("No build directory found in BUILD")
         if len(entries) > 1:
-            raise LookupError('More than one build directory in BUILD')
+            raise LookupError("More than one build directory in BUILD")
         self._containers = [entries[0]]
         self.files = None
 
@@ -178,7 +178,7 @@ class BuildFilesSource(AbstractDataSource):
     def get_filelist(self, container=None):
         self.init()
         if container and container not in self.containers:
-            raise ValueError('BuildFilesSource: illegal rootdir')
+            raise ValueError("BuildFilesSource: illegal rootdir")
         if self.files is None:
             self.files = []
             # pylint: disable=W0612
@@ -188,7 +188,7 @@ class BuildFilesSource(AbstractDataSource):
         return self.files
 
     def get(self, key=None):
-        ''' Return the root builddir under BUILD.'''
+        """ Return the root builddir under BUILD."""
         self.init()
         return self.containers[0]
 
@@ -197,7 +197,7 @@ class BuildFilesSource(AbstractDataSource):
 
 
 class RpmDataSource(AbstractDataSource):
-    ''' The binary rpms and their filelists. '''
+    """ The binary rpms and their filelists. """
 
     def __init__(self, spec):
         AbstractDataSource.__init__(self)
@@ -218,7 +218,7 @@ class RpmDataSource(AbstractDataSource):
     def get_filelist(self, container=None):
         self.init()
         if container and container not in self.containers:
-            raise ValueError('RpmSource: bad package: ' + container)
+            raise ValueError("RpmSource: bad package: " + container)
         if container:
             return self.rpms_by_pkg[container].filelist
         all_ = []
@@ -227,7 +227,7 @@ class RpmDataSource(AbstractDataSource):
         return all_
 
     def get(self, key=None):
-        ''' Return RpmFile object for a package name key. '''
+        """ Return RpmFile object for a package name key. """
         self.init()
         if key and key in self.rpms_by_pkg.keys():
             return self.rpms_by_pkg[key]
@@ -239,7 +239,7 @@ class RpmDataSource(AbstractDataSource):
 
 
 class SourcesDataSource(AbstractDataSource):
-    ''' The tarballs listed as SourceX: in specfile. '''
+    """ The tarballs listed as SourceX: in specfile. """
 
     def __init__(self, spec):
         AbstractDataSource.__init__(self)
@@ -260,17 +260,17 @@ class SourcesDataSource(AbstractDataSource):
         source = self.sources_by_tag[tag]
         if not source.extract_dir:
             source.extract()
-        self.log.debug('Adding files in : %s', source.filename)
+        self.log.debug("Adding files in : %s", source.filename)
         self.files_by_tag[tag] = []
         # pylint: disable=W0612
         for root, dirs, files in os.walk(source.extract_dir):
             paths = [os.path.join(root, f) for f in files]
             self.files_by_tag[source.tag].extend(paths)
-        self.log.debug('Loaded %d files', len(self.files_by_tag[source.tag]))
+        self.log.debug("Loaded %d files", len(self.files_by_tag[source.tag]))
 
     def get_filelist(self, container=None):
         if container and container not in self.containers:
-            raise ValueError('SourcesDataSource: bad package: ' + container)
+            raise ValueError("SourcesDataSource: bad package: " + container)
         if container:
             self._load_files(container)
             return self.files_by_tag[container]
@@ -281,10 +281,10 @@ class SourcesDataSource(AbstractDataSource):
         return all_
 
     def get(self, key=None):
-        ''' Return Source object bound to a Source/patch tag '''
+        """ Return Source object bound to a Source/patch tag """
         if not key:
-            key = 'Source0'
-            self.log.warning('Retrieving default source as Source0')
+            key = "Source0"
+            self.log.warning("Retrieving default source as Source0")
         if key not in self.sources_by_tag.keys():
             return None
         return self.sources_by_tag[key]
@@ -293,8 +293,8 @@ class SourcesDataSource(AbstractDataSource):
         return self.sources_by_tag.keys()
 
     def get_files_sources(self):
-        ''' Compatibility, to be removed. '''
-        self.log.warning('SourcesDataSource: calling get_files_sources')
+        """ Compatibility, to be removed. """
+        self.log.warning("SourcesDataSource: calling get_files_sources")
         return self.get_filelist()
 
 

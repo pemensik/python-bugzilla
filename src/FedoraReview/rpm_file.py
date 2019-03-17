@@ -15,9 +15,9 @@
 #    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 
-'''
+"""
 Binary rpm file management.
-'''
+"""
 
 import os
 import rpm
@@ -27,16 +27,16 @@ from .settings import Settings
 
 
 class RpmFile(object):
-    '''
+    """
     Wrapper class for getting information from a binary RPM file
-    '''
+    """
 
     # pylint: disable=W0212
 
     def __init__(self, pkg_name, version, release):
-        '''
+        """
         Create a RPM wrapper given a package name.
-        '''
+        """
         self.log = Settings.get_logger()
         self._inited = False
         self.name = pkg_name
@@ -53,24 +53,24 @@ class RpmFile(object):
         eq = rpm.RPMSENSE_EQUAL
         for ix in range(0, len(names) - 1):
             if not versions[ix]:
-                dp.append(names[ix].decode('utf-8'))
+                dp.append(names[ix].decode("utf-8"))
                 continue
-            s = names[ix].decode('utf-8') + ' '
+            s = names[ix].decode("utf-8") + " "
             if sense[ix] and eq:
-                s += '= '
+                s += "= "
             elif sense[ix] and lt:
-                s += '< '
+                s += "< "
             elif sense[ix] and gt:
-                s += '> '
+                s += "> "
             else:
-                s += 'What? : ' + bin(sense[ix])
+                s += "What? : " + bin(sense[ix])
                 self.log.warning("Bad RPMSENSE: %s", bin(sense[ix]))
-            s += versions[ix].decode('utf-8')
+            s += versions[ix].decode("utf-8")
             dp.append(s)
         return dp
 
     def init(self):
-        ''' Lazy init, we have no rpms until they are built. '''
+        """ Lazy init, we have no rpms until they are built. """
         if self._inited:
             return
 
@@ -85,16 +85,16 @@ class RpmFile(object):
 
     # RPMTAG_POSTTRANSPROG are given as list on F18, but not before
     def header_to_str(self, tag):
-        ''' Convert header in a string, to cope with API changes in F18'''
+        """ Convert header in a string, to cope with API changes in F18"""
         if isinstance(self.header[tag], (dict, list)):
-            return b' '.join(self.header[tag]).decode('utf-8')
+            return b" ".join(self.header[tag]).decode("utf-8")
         elif self.header[tag]:
-            return self.header[tag].decode('utf-8')
+            return self.header[tag].decode("utf-8")
         else:
             return None
 
     def _scriptlet(self, prog_tag, script_tag):
-        ''' Return inline -p script, script or None. '''
+        """ Return inline -p script, script or None. """
         self.init()
         prog = self.header_to_str(prog_tag)
         script = self.header_to_str(script_tag)
@@ -106,55 +106,55 @@ class RpmFile(object):
 
     @property
     def posttrans(self):
-        ''' Return postTrans scriptlet. '''
+        """ Return postTrans scriptlet. """
         return self._scriptlet(rpm.RPMTAG_POSTTRANSPROG, rpm.RPMTAG_POSTTRANS)
 
     @property
     def pretrans(self):
-        ''' Return preTrans scriptlet. '''
+        """ Return preTrans scriptlet. """
         return self._scriptlet(rpm.RPMTAG_PRETRANSPROG, rpm.RPMTAG_PRETRANS)
 
     @property
     def postun(self):
-        ''' Return postUn scriptlet. '''
+        """ Return postUn scriptlet. """
         return self._scriptlet(rpm.RPMTAG_POSTUNPROG, rpm.RPMTAG_POSTUN)
 
     @property
     def preun(self):
-        ''' Return preUn scriptlet. '''
+        """ Return preUn scriptlet. """
         return self._scriptlet(rpm.RPMTAG_PREUNPROG, rpm.RPMTAG_PREUN)
 
     @property
     def post(self):
-        ''' Return post scriptlet. '''
+        """ Return post scriptlet. """
         return self._scriptlet(rpm.RPMTAG_POSTINPROG, rpm.RPMTAG_POSTIN)
 
     @property
     def pre(self):
-        ''' Return pre scriptlet. '''
+        """ Return pre scriptlet. """
         return self._scriptlet(rpm.RPMTAG_PREINPROG, rpm.RPMTAG_PREIN)
 
     @property
     def filelist(self):
-        ''' List of files in this rpm (expanded). '''
+        """ List of files in this rpm (expanded). """
         self.init()
-        return [x.decode('utf-8') for x in self.header[rpm.RPMTAG_FILENAMES]]
+        return [x.decode("utf-8") for x in self.header[rpm.RPMTAG_FILENAMES]]
 
     @property
     def requires(self):
-        ''' List of requires, also auto-generated for rpm. '''
+        """ List of requires, also auto-generated for rpm. """
         self.init()
-        return [x.decode('utf-8') for x in self.header[rpm.RPMTAG_REQUIRES]]
+        return [x.decode("utf-8") for x in self.header[rpm.RPMTAG_REQUIRES]]
 
     @property
     def provides(self):
-        ''' List of provides, also auto-generated for rpm. '''
+        """ List of provides, also auto-generated for rpm. """
         self.init()
-        return [x.decode('utf-8') for x in self.header[rpm.RPMTAG_PROVIDES]]
+        return [x.decode("utf-8") for x in self.header[rpm.RPMTAG_PROVIDES]]
 
     @property
     def format_requires(self):
-        ''' List of formatted provides. '''
+        """ List of formatted provides. """
         return self._format_deps(
             self.header[rpm.RPMTAG_REQUIRENAME],
             self.header[rpm.RPMTAG_REQUIREVERSION],
@@ -163,7 +163,7 @@ class RpmFile(object):
 
     @property
     def format_provides(self):
-        ''' List of formatted provides. '''
+        """ List of formatted provides. """
         return self._format_deps(
             self.header[rpm.RPMTAG_PROVIDENAME],
             self.header[rpm.RPMTAG_PROVIDEVERSION],

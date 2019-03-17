@@ -16,9 +16,9 @@
 #    MA  02110-1301 USA.
 #
 # pylint: disable=C0103,R0904,R0913
-'''
+"""
 Base class for FedoraReview tests
-'''
+"""
 
 from __future__ import print_function
 import os
@@ -37,69 +37,69 @@ from FedoraReview.review_helper import ReviewHelper
 
 STARTDIR = os.getcwd()
 
-VERSION = '0.7.0'
+VERSION = "0.7.0"
 
-RELEASE = '28'
+RELEASE = "28"
 
 try:
-    urlopen('http://bugzilla.redhat.com')
+    urlopen("http://bugzilla.redhat.com")
     NO_NET = False
 except IOError:
     NO_NET = True
 
-FAST_TEST = 'REVIEW_FAST_TEST' in os.environ
+FAST_TEST = "REVIEW_FAST_TEST" in os.environ
 
-FEDORA = os.path.exists('/etc/fedora-release')
+FEDORA = os.path.exists("/etc/fedora-release")
 
 
 class FR_TestCase(unittest.TestCase):
-    ''' Common base class for all tests. '''
+    """ Common base class for all tests. """
 
     BUILDROOT = "fedora-%s-i386" % RELEASE
-    BASE_URL = 'https://fedorahosted.org/releases/F/e/FedoraReview/'
+    BASE_URL = "https://fedorahosted.org/releases/F/e/FedoraReview/"
 
     @staticmethod
     def abs_file_url(path):
-        ''' Absolute path -> file: url. '''
-        return 'file://' + os.path.abspath(path)
+        """ Absolute path -> file: url. """
+        return "file://" + os.path.abspath(path)
 
     def setUp(self):
         self.log = Settings.get_logger()
         self.startdir = os.getcwd()
 
     def tearDown(self):
-        if 'REVIEW_TEST_GIT_STATUS' in os.environ:
+        if "REVIEW_TEST_GIT_STATUS" in os.environ:
             print()
             subprocess.call('git status -uno | grep  "modified:"', shell=True)
         os.chdir(self.startdir)
 
     def init_test(self, cd, argv=None, wd=None, buildroot=None, options=None):
-        '''
+        """
         Initiate a test which runs in directory cd
         kwargs:
            argv: fed to sys.argv and eventually to Settings
                  fedora-review is prepended and mock_root appended.
            wd:   review directory, cleared.
-           options: mock-options'''
+           options: mock-options"""
 
         cd = os.path.abspath(cd)
         os.chdir(cd)
         if not wd:
             wd = os.getcwd()
-        ReviewDirs.workdir_setup(wd, 'testing')
+        ReviewDirs.workdir_setup(wd, "testing")
         if not argv:
             argv = []
         args = argv
-        args.insert(0, 'fedora-review')
+        args.insert(0, "fedora-review")
         br = buildroot if buildroot else self.BUILDROOT
         args.append("--mock-config=" + br)
         opts = []
         if NO_NET:
-            opts.append('--offline')
+            opts.append("--offline")
         if options:
             opts.append(options)
         if opts:
-            argv.append('--mock-options=' + ' '.join(opts))
+            argv.append("--mock-options=" + " ".join(opts))
         sys.argv = argv
         Settings.init(True)
         Mock.clear_builddir()
@@ -107,38 +107,38 @@ class FR_TestCase(unittest.TestCase):
 
     @staticmethod
     def run_single_check(bug, check_name, run_build=False):
-        ''' Run a single check, return check.'''
+        """ Run a single check, return check."""
         bug.find_urls()
         bug.download_files()
         checks = Checks(bug.spec_file, bug.srpm_file).get_checks()
         checks.set_single_check(check_name)
         if run_build:
-            checks['CheckBuild'].run()
+            checks["CheckBuild"].run()
         check = checks[check_name]
         check.run()
         return check
 
     def run_spec(self, spec):
-        ''' Run all tests for a test spec.... '''
+        """ Run all tests for a test spec.... """
         # pylint: disable=C0111,W0212
 
         class Null(object):
             def write(self, msg):
                 pass
 
-        argv = ['-rn', spec.testcase, '-x', 'generic-large-docs', '--no-build']
+        argv = ["-rn", spec.testcase, "-x", "generic-large-docs", "--no-build"]
         argv.extend(spec.args)
         self.init_test(spec.testcase, wd=spec.workdir, argv=argv)
         helper = ReviewHelper()
         Mock.clear_builddir()
-        if os.path.exists('BUILD'):
-            if os.path.islink('BUILD'):
-                os.unlink('BUILD')
+        if os.path.exists("BUILD"):
+            if os.path.islink("BUILD"):
+                os.unlink("BUILD")
             else:
-                shutil.rmtree('BUILD')
+                shutil.rmtree("BUILD")
         stdout = sys.stdout
         sys.stdout = Null()
-        rc = helper.run('review.txt')
+        rc = helper.run("review.txt")
         self.assertEqual(rc, 0)
         sys.stdout = stdout
         checkdict = helper.checks.get_checks()
@@ -148,16 +148,16 @@ class FR_TestCase(unittest.TestCase):
                 self.assertIn(
                     check.group,
                     spec.groups_ok,
-                    check.name + ': group is ' + check.group,
+                    check.name + ": group is " + check.group,
                 )
         for (what, check) in spec.expected:
             state = checkdict[check].state
-            if what in ['pass', 'fail', 'pending']:
-                self.assertEqual(state, what, check + ': state is ' + str(state))
-            elif what == 'na':
-                self.assertEqual(state, None, check + ': state is ' + str(state))
-            elif what.startswith == 'in_attachment':
-                self.assertIn(what.split(':')[1], checkdict[check].attachments[0].text)
+            if what in ["pass", "fail", "pending"]:
+                self.assertEqual(state, what, check + ": state is " + str(state))
+            elif what == "na":
+                self.assertEqual(state, None, check + ": state is " + str(state))
+            elif what.startswith == "in_attachment":
+                self.assertIn(what.split(":")[1], checkdict[check].attachments[0].text)
             else:
                 self.assertFalse(what)
 

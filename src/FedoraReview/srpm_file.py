@@ -16,9 +16,9 @@
 #
 # (C) 2011 - Tim Lauridsen <timlau@fedoraproject.org>
 
-'''
+"""
 Tools for helping Fedora package reviewers
-'''
+"""
 
 import os.path
 import shutil
@@ -32,7 +32,7 @@ from .settings import Settings
 
 
 class SRPMFile(HelpersMixin):
-    ''' Models the srpm and it's methods. '''
+    """ Models the srpm and it's methods. """
 
     def __init__(self, filename):
         HelpersMixin.__init__(self)
@@ -40,7 +40,7 @@ class SRPMFile(HelpersMixin):
         self._prebuilt_info = None
         self._unpacked_src = None
         self.filename = filename
-        self.name = os.path.basename(filename).rsplit('-', 2)[0]
+        self.name = os.path.basename(filename).rsplit("-", 2)[0]
         self.unpack()
 
     def unpack(self, src=None):
@@ -52,7 +52,7 @@ class SRPMFile(HelpersMixin):
         oldpwd = os.getcwd()
         os.chdir(wdir)
         src = src if src else self.filename
-        cmd = 'rpm2cpio ' + src + ' | cpio -u -i -m --quiet'
+        cmd = "rpm2cpio " + src + " | cpio -u -i -m --quiet"
         rc = call(cmd, shell=True)
         if rc != 0:
             self.log.warn("Cannot unpack %s into %s", self.filename, wdir)
@@ -64,11 +64,11 @@ class SRPMFile(HelpersMixin):
         """ Extract a named source and return containing directory. """
         self.filename = os.path.basename(path)
         self.unpack(path)
-        files = glob(os.path.join(self._unpacked_src, '*'))
+        files = glob(os.path.join(self._unpacked_src, "*"))
         if self.filename not in [os.path.basename(f) for f in files]:
-            self.log.error('Trying to unpack non-existing source: %s', path)
+            self.log.error("Trying to unpack non-existing source: %s", path)
             return None
-        extract_dir = os.path.join(self._unpacked_src, self.filename + '-extract')
+        extract_dir = os.path.join(self._unpacked_src, self.filename + "-extract")
         if os.path.exists(extract_dir):
             return extract_dir
         else:
@@ -85,18 +85,18 @@ class SRPMFile(HelpersMixin):
         return extract_dir
 
     def check_source_checksum(self, path):
-        '''Return checksum for archive. '''
+        """Return checksum for archive. """
         filename = os.path.basename(path)
         self.unpack(self.filename)
         if not self._unpacked_src:
             self.log.warn("check_source_checksum: Cannot unpack (?)")
             return "ERROR"
-        src_files = glob(self._unpacked_src + '/*')
+        src_files = glob(self._unpacked_src + "/*")
         if not src_files:
-            self.log.warn('No unpacked sources found (!)')
+            self.log.warn("No unpacked sources found (!)")
             return "ERROR"
         if filename not in [os.path.basename(f) for f in src_files]:
-            self.log.warn('Cannot find source: %s', filename)
+            self.log.warn("Cannot find source: %s", filename)
             return "ERROR"
         path = os.path.join(self._unpacked_src, filename)
         self.log.debug("Checking %s for %s", Settings.checksum, path)

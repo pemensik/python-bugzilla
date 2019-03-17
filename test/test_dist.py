@@ -16,7 +16,7 @@
 #    MA  02110-1301 USA.
 #
 # pylint: disable=C0103,R0904,R0913
-''' Unit tests for creating dist '''
+""" Unit tests for creating dist """
 
 import os
 import os.path
@@ -35,49 +35,49 @@ from fr_testcase import FR_TestCase, RELEASE
 
 
 def _proper_dist_os():
-    ''' Return true if we can create a dist on this OS. '''
-    uname_r = check_output(['uname', '-r']).decode('utf-8')
-    if 'el6' in uname_r:
+    """ Return true if we can create a dist on this OS. """
+    uname_r = check_output(["uname", "-r"]).decode("utf-8")
+    if "el6" in uname_r:
         return False
     return True
 
 
 class TestDist(FR_TestCase):
-    ''' Test creating installation artifacts. '''
+    """ Test creating installation artifacts. """
 
-    @unittest.skipIf(not _proper_dist_os(), 'Cannot make a dist (bad os)')
+    @unittest.skipIf(not _proper_dist_os(), "Cannot make a dist (bad os)")
     @unittest.skipIf(
-        'MAKE_RELEASE' in os.environ,
-        'Skipping make_release test when called from make_release',
+        "MAKE_RELEASE" in os.environ,
+        "Skipping make_release test when called from make_release",
     )
     def test_tarballs(self):
-        ''' Test  make_release_script. '''
-        os.chdir('..')
-        check_call('./make_release -q >/dev/null', shell=True)
-        self.assertEqual(len(glob('dist/*')), 4)
+        """ Test  make_release_script. """
+        os.chdir("..")
+        check_call("./make_release -q >/dev/null", shell=True)
+        self.assertEqual(len(glob("dist/*")), 4)
         lint = check_output(
-            'rpmlint -f test/rpmlint.conf dist/*spec dist/*rpm',
+            "rpmlint -f test/rpmlint.conf dist/*spec dist/*rpm",
             shell=True,
             universal_newlines=True,
         )
-        self.assertIn('0 error', lint)
-        self.assertIn('0 warning', lint)
+        self.assertIn("0 error", lint)
+        self.assertIn("0 warning", lint)
 
     @staticmethod
     def dogfood():
-        '''
+        """
         Run fedora-review on itself (not found by discover et. al.)
-        '''
-        os.chdir('..')
+        """
+        os.chdir("..")
         check_call(
-            './try-fedora-review -m fedora-%s-i386' % RELEASE
+            "./try-fedora-review -m fedora-%s-i386" % RELEASE
             + ' -o "--without tests"'
-            + ' -rn dist/fedora-review*.src.rpm',
+            + " -rn dist/fedora-review*.src.rpm",
             shell=True,
         )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     if len(sys.argv) > 1:
         suite = unittest.TestSuite()
         for test in sys.argv[1:]:

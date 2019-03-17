@@ -16,9 +16,9 @@
 #    MA  02110-1301 USA.
 #
 # pylint: disable=C0103,R0904,R0913,W0201
-'''
+"""
 Unit checks for automatic test of fedora R review guidelines
-'''
+"""
 
 import os
 import sys
@@ -33,14 +33,14 @@ from fr_testcase import FR_TestCase, FAST_TEST
 
 
 class TestRChecks(FR_TestCase):
-    ''' Some R specific tests. '''
+    """ Some R specific tests. """
 
     R_TEST_SRPM = (
-        'https://fedorahosted.org/releases/F/e'
-        '/FedoraReview/R-Rdummypkg-1.0-2.fc15.src.rpm'
+        "https://fedorahosted.org/releases/F/e"
+        "/FedoraReview/R-Rdummypkg-1.0-2.fc15.src.rpm"
     )
-    R_TEST_SPEC = FR_TestCase.BASE_URL + 'R-Rdummypkg.spec'
-    R_TEST_SRC = FR_TestCase.BASE_URL + 'Rdummypkg_1.0.tar.gz'
+    R_TEST_SPEC = FR_TestCase.BASE_URL + "R-Rdummypkg.spec"
+    R_TEST_SRC = FR_TestCase.BASE_URL + "Rdummypkg_1.0.tar.gz"
 
     def setUp(self):
         if not srcpath.PLUGIN_PATH in sys.path:
@@ -48,7 +48,7 @@ class TestRChecks(FR_TestCase):
         self.startdir = os.getcwd()
 
     def test_good_R_spec(self):
-        ''' test R spec, expected to pass. '''
+        """ test R spec, expected to pass. """
         # pylint: disable=F0401,R0201,C0111
 
         from plugins.R import RCheckInstallSection
@@ -60,15 +60,15 @@ class TestRChecks(FR_TestCase):
             def is_applicable(self):
                 return True
 
-        self.init_test('test-R', argv=['-rpn', 'R-Rdummypkg', '--no-build'])
-        spec = SpecFile(os.path.join(os.getcwd(), 'R-Rdummypkg.spec'))
+        self.init_test("test-R", argv=["-rpn", "R-Rdummypkg", "--no-build"])
+        spec = SpecFile(os.path.join(os.getcwd(), "R-Rdummypkg.spec"))
         check = ApplicableRCheckInstallSection(ChecksMockup())
         check.checks.spec = spec
         check.run()
         self.assertTrue(check.is_passed)
 
     def test_bad_R_spec(self):
-        ''' test R spec, expected to fail. '''
+        """ test R spec, expected to fail. """
         # pylint: disable=F0401,R0201,C0111
 
         from plugins.R import RCheckInstallSection
@@ -80,23 +80,23 @@ class TestRChecks(FR_TestCase):
             def is_applicable(self):
                 return True
 
-        self.init_test('test-R', argv=['-rpn', 'R-Rdummypkg', '--no-build'])
-        spec = SpecFile(os.path.join(os.getcwd(), 'R-Rdummypkg-bad.spec'))
+        self.init_test("test-R", argv=["-rpn", "R-Rdummypkg", "--no-build"])
+        spec = SpecFile(os.path.join(os.getcwd(), "R-Rdummypkg-bad.spec"))
         check = ApplicableRCheckInstallSection(ChecksMockup())
         check.checks.spec = spec
         check.run()
         note = check.result.output_extra
         self.assertTrue(check.is_failed)
-        self.assertTrue('directory creation' in note)
-        self.assertTrue('removal of *.o and *.so' in note)
-        self.assertTrue('removal of the R.css file' in note)
-        self.assertTrue('R CMD INSTALL function' in note)
+        self.assertTrue("directory creation" in note)
+        self.assertTrue("removal of *.o and *.so" in note)
+        self.assertTrue("removal of the R.css file" in note)
+        self.assertTrue("R CMD INSTALL function" in note)
 
-    @unittest.skipIf(FAST_TEST, 'slow test disabled by REVIEW_FAST_TEST')
+    @unittest.skipIf(FAST_TEST, "slow test disabled by REVIEW_FAST_TEST")
     def test_all_checks(self):
-        ''' Run all automated review checks'''
-        self.init_test('test-R', argv=['-rpn', 'R-Rdummypkg', '--no-build'])
-        self.bug = NameBug('R-Rdummypkg')
+        """ Run all automated review checks"""
+        self.init_test("test-R", argv=["-rpn", "R-Rdummypkg", "--no-build"])
+        self.bug = NameBug("R-Rdummypkg")
         self.bug.find_urls()
         self.bug.download_files()
         self.checks = Checks(self.bug.spec_file, self.bug.srpm_file)
@@ -105,12 +105,12 @@ class TestRChecks(FR_TestCase):
             # if not os.path.exists('test-R/rpms-unpacked'):
             #    os.mkdir('test-R/rpms-unpacked')
             if check.is_passed or check.is_pending or check.is_failed:
-                ok_groups = ['Generic.build', 'Generic', 'Generic.should', 'R']
+                ok_groups = ["Generic.build", "Generic", "Generic.should", "R"]
                 self.assertIn(check.group, ok_groups)
             # shutil.rmtree('test-R/rpms-unpacked')
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     if len(sys.argv) > 1:
         suite = unittest.TestSuite()
         for test in sys.argv[1:]:

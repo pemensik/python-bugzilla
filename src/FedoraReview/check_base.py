@@ -18,7 +18,7 @@
 
 # pylint: disable=bad-whitespace
 
-''' Basic definitions: AbstractCheck + descendants, TestResult.  '''
+""" Basic definitions: AbstractCheck + descendants, TestResult.  """
 
 import re
 from six.moves import StringIO
@@ -48,8 +48,8 @@ class _Attachment(object):
     def __str__(self):
         if not self.header:
             return self.text
-        s = self.header + '\n'
-        s += '-' * len(self.header) + '\n'
+        s = self.header + "\n"
+        s += "-" * len(self.header) + "\n"
         s += self.text
         return s
 
@@ -72,7 +72,7 @@ class _Attachment(object):
         return self.__cmp__(other) >= 0
 
     def __cmp__(self, other):
-        if not hasattr(other, 'order_hint'):
+        if not hasattr(other, "order_hint"):
             return NotImplemented
         if self.order_hint < other.order_hint:
             return -1
@@ -116,13 +116,13 @@ class AbstractCheck(object):
 
     __metaclass__ = ABCMeta
 
-    PASS = 'pass'
-    FAIL = 'fail'
-    NA = 'na'
-    PENDING = 'pending'
+    PASS = "pass"
+    FAIL = "fail"
+    NA = "na"
+    PENDING = "pending"
 
-    version = '0.1'
-    implementation = 'python'
+    version = "0.1"
+    implementation = "python"
     sort_key = 50
 
     def __init__(self, defined_in):
@@ -131,7 +131,7 @@ class AbstractCheck(object):
         self.needs = []
         self.is_disabled = False
         try:
-            self.name = 'Undefined'
+            self.name = "Undefined"
         except AttributeError:
             pass
 
@@ -149,18 +149,18 @@ class AbstractCheck(object):
 
     @abstractmethod
     def run(self):
-        ''' Perform the check, update result. '''
+        """ Perform the check, update result. """
         pass
 
     @property
     def state(self):
-        ''' None for (not is_run or is_na), else result.result '''
+        """ None for (not is_run or is_na), else result.result """
         assert self
-        if hasattr(self, 'result'):
+        if hasattr(self, "result"):
             return self.result.result if self.result else None
         return None
 
-    is_run = property(lambda self: hasattr(self, 'result'))
+    is_run = property(lambda self: hasattr(self, "result"))
     is_failed = property(lambda self: self.state == self.FAIL)
     is_passed = property(lambda self: self.state == self.PASS)
     is_pending = property(lambda self: self.state == self.PENDING)
@@ -190,11 +190,11 @@ class GenericCheck(AbstractCheck):
     def __init__(self, checks, defined_in):
         AbstractCheck.__init__(self, defined_in)
         self.checks = checks
-        self.url = '(this test has no URL)'
+        self.url = "(this test has no URL)"
         self.text = self.__class__.__name__
-        self.description = 'This test has no description'
-        self.type = 'MUST'
-        self.needs = ['CheckBuildCompleted']
+        self.description = "This test has no description"
+        self.type = "MUST"
+        self.needs = ["CheckBuildCompleted"]
         self.attachments = []  # Keep attachments here to support NA
 
     spec = property(lambda self: self.checks.spec)
@@ -206,34 +206,34 @@ class GenericCheck(AbstractCheck):
     rpms = property(lambda self: self.checks.rpms)
 
     def run(self):
-        ''' GenericCheck is usually used indirectly through CheckBase '''
+        """ GenericCheck is usually used indirectly through CheckBase """
         raise NotImplementedError("Use CheckBase as parent for your Check")
 
     @property
     def name(self):  # pylint: disable=E0202
-        ''' The check's name. '''
+        """ The check's name. """
         return self.__class__.__name__
 
     def set_passed(self, result, output_extra=None, attachments=None):
-        '''
+        """
         Set if the test is passed, failed or N/A and set optional
         extra output and/or attachments to be shown in repost.
-        '''
+        """
         # pylint: disable=attribute-defined-outside-init
 
         self.attachments = attachments if attachments else []
-        if result in ['not_applicable', self.NA, None]:
+        if result in ["not_applicable", self.NA, None]:
             self.result = None
             return
         elif result is True or result == self.PASS:
             state = self.PASS
         elif result is False or result == self.FAIL:
             state = self.FAIL
-        elif result == 'inconclusive' or result == self.PENDING:
+        elif result == "inconclusive" or result == self.PENDING:
             state = self.PENDING
         else:
             state = self.FAIL
-            self.log.warning('Illegal return code: ' + str(result))
+            self.log.warning("Illegal return code: " + str(result))
         r = TestResult(self, state, output_extra, attachments)
         self.result = r  # pylint: disable=W0201
 
@@ -255,13 +255,13 @@ class CheckBase(GenericCheck, HelpersMixin):
         return self.registry.is_applicable()
 
     def run_on_applicable(self):
-        ''' Called by run() if is_applicable is true(). '''
+        """ Called by run() if is_applicable is true(). """
         self.set_passed(self.PENDING)
 
     def run(self):
-        '''
+        """
         Default implementation, returns run_on_applicable() or self.NA.
-        '''
+        """
         if self.is_applicable():
             self.run_on_applicable()
         else:
@@ -271,15 +271,15 @@ class CheckBase(GenericCheck, HelpersMixin):
 
 
 class TestResult(object):
-    ''' The printable outcome of a test, stored in check.result. '''
+    """ The printable outcome of a test, stored in check.result. """
 
-    TEST_STATES = {'pending': '[ ]', 'pass': '[x]', 'fail': '[!]', 'na': '[-]'}
+    TEST_STATES = {"pending": "[ ]", "pass": "[x]", "fail": "[!]", "na": "[-]"}
 
     def __init__(self, check, result, output_extra, attachments=None):
         self.check = check
-        self.text = re.sub(r"\s+", " ", check.text) if check.text else ''
+        self.text = re.sub(r"\s+", " ", check.text) if check.text else ""
         self.result = result
-        self._leader = self.TEST_STATES[result] + ': '
+        self._leader = self.TEST_STATES[result] + ": "
         self.output_extra = output_extra
         self.attachments = attachments if attachments else []
         if self.output_extra:
@@ -296,27 +296,27 @@ class TestResult(object):
     state = property(lambda self: self.result)
 
     def set_indent(self, indent):
-        ''' Set indentation level for get_text (int, defaults to 5). '''
+        """ Set indentation level for get_text (int, defaults to 5). """
         # pylint: disable=W0201
         self.wrapper = TextWrapper(
             width=75, subsequent_indent=" " * indent, break_long_words=False
         )
 
     def set_leader(self, leader):
-        ''' Set the leading string, defaults to [!], [ ], [-], etc. '''
+        """ Set the leading string, defaults to [!], [ ], [-], etc. """
         self._leader = leader
 
     def get_text(self):
-        ''' Return printable representation of test. '''
+        """ Return printable representation of test. """
         strbuf = StringIO()
         main_lines = self.wrapper.wrap(self._leader + self.text)
-        strbuf.write('\n'.join(main_lines))
+        strbuf.write("\n".join(main_lines))
         if self.output_extra and self.output_extra != "":
             strbuf.write("\n")
             extra_lines = self.wrapper.wrap(
                 self.wrapper.subsequent_indent + "Note: " + self.output_extra
             )
-            strbuf.write('\n'.join(extra_lines))
+            strbuf.write("\n".join(extra_lines))
             if self.is_failed:
                 see = self.wrapper.wrap(
                     self.wrapper.subsequent_indent + "See: " + self.url
@@ -330,16 +330,16 @@ class TestResult(object):
 
 
 class SimpleTestResult(TestResult):
-    ''' Simple, failed result not based on a check. '''
+    """ Simple, failed result not based on a check. """
 
     # pylint: disable=W0212,W0231
 
     def __set_name(self, n):
-        ''' property setter. '''
+        """ property setter. """
         self._name = n
 
     def __set_type(self, t):
-        ''' property setter. '''
+        """ property setter. """
         self._type = t
 
     name = property(lambda self: self._name, __set_name)
@@ -348,9 +348,9 @@ class SimpleTestResult(TestResult):
     is_failed = property(lambda self: True)
 
     def __init__(self, name, text, extra):
-        ''' Create a  printable, failed result. '''
+        """ Create a  printable, failed result. """
         self._name = name
-        self._type = 'ERROR'
+        self._type = "ERROR"
         self.text = text
         self._output_extra = extra
 

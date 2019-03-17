@@ -20,7 +20,7 @@ import subprocess
 
 main_dir = os.path.dirname(os.path.realpath(__file__))
 
-pkg_dir = os.path.join(main_dir, 'src')
+pkg_dir = os.path.join(main_dir, "src")
 sys.path.insert(0, pkg_dir)
 
 try:
@@ -33,7 +33,7 @@ from FedoraReview.review_helper import ReviewHelper
 cmd = [
     "git",
     "--git-dir",
-    os.path.join(main_dir, '.git'),
+    os.path.join(main_dir, ".git"),
     "rev-parse",
     "--abbrev-ref",
     "HEAD",

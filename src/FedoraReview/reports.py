@@ -67,35 +67,35 @@ Legend:
 
 
 def _get_specfile():
-    ' Return a (specfile, sha224sum) tuple. '
-    spec = glob('srpm-unpacked/*.spec')
+    " Return a (specfile, sha224sum) tuple. "
+    spec = glob("srpm-unpacked/*.spec")
     if len(spec) != 1:
-        return '?', '?'
+        return "?", "?"
     path = spec[0].strip()
-    cs = check_output(['sha224sum', path], universal_newlines=True).split()[0]
-    path = path.rsplit('/', 1)[1]
+    cs = check_output(["sha224sum", path], universal_newlines=True).split()[0]
+    path = path.rsplit("/", 1)[1]
     return path, cs
 
 
 def _write_section(results, output):
-    ''' Print a {SHOULD,MUST, EXTRA} section. '''
+    """ Print a {SHOULD,MUST, EXTRA} section. """
 
     def hdr(group):
-        ''' Return header this test is printed under. '''
-        if '.' in group:
-            return group.split('.')[0]
+        """ Return header this test is printed under. """
+        if "." in group:
+            return group.split(".")[0]
         return group
 
     def result_key(result):
-        ''' Return key used to sort results. '''
+        """ Return key used to sort results. """
         if result.check.is_failed:
-            return '0' + str(result.check.sort_key)
+            return "0" + str(result.check.sort_key)
         elif result.check.is_pending:
-            return '1' + str(result.check.sort_key)
+            return "1" + str(result.check.sort_key)
         elif result.check.is_passed:
-            return '2' + str(result.check.sort_key)
+            return "2" + str(result.check.sort_key)
 
-        return '3' + str(result.check.sort_key)
+        return "3" + str(result.check.sort_key)
 
     groups = list({hdr(test.group) for test in results})
     res = None
@@ -104,48 +104,48 @@ def _write_section(results, output):
         if not res:
             continue
         res = sorted(res, key=result_key)
-        output.write('\n' + group + ':\n')
+        output.write("\n" + group + ":\n")
         for r in res:
-            output.write(r.get_text() + '\n')
+            output.write(r.get_text() + "\n")
 
 
 def write_template(output, results, issues, attachments):
-    ''' Print  review template results on output. '''
+    """ Print  review template results on output. """
 
     def dump_local_repo():
-        ''' print info on --local-repo rpms used. '''
+        """ print info on --local-repo rpms used. """
         repodir = Settings.repo
-        if not repodir.startswith('/'):
+        if not repodir.startswith("/"):
             repodir = os.path.join(ReviewDirs.startdir, repodir)
-        rpms = glob(os.path.join(repodir, '*.rpm'))
+        rpms = glob(os.path.join(repodir, "*.rpm"))
         output.write("\nBuilt with local dependencies:\n")
         for rpm in rpms:
-            output.write("    " + rpm + '\n')
+            output.write("    " + rpm + "\n")
 
     output.write(_HEADER)
 
     if issues:
         output.write("\nIssues:\n=======\n")
         for fail in issues:
-            fail.set_leader('- ')
+            fail.set_leader("- ")
             fail.set_indent(2)
             output.write(fail.get_text() + "\n")
         results = [r for r in results if r not in issues]
 
     output.write("\n\n===== MUST items =====\n")
-    musts = [r for r in results if r.type == 'MUST']
+    musts = [r for r in results if r.type == "MUST"]
     _write_section(musts, output)
 
     output.write("\n===== SHOULD items =====\n")
-    shoulds = [r for r in results if r.type == 'SHOULD']
+    shoulds = [r for r in results if r.type == "SHOULD"]
     _write_section(shoulds, output)
 
     output.write("\n===== EXTRA items =====\n")
-    extras = [r for r in results if r.type == 'EXTRA']
+    extras = [r for r in results if r.type == "EXTRA"]
     _write_section(extras, output)
 
     for a in sorted(attachments):
-        output.write('\n\n')
+        output.write("\n\n")
         output.write(a.__str__())
 
     if Settings.repo:
@@ -153,48 +153,48 @@ def write_template(output, results, issues, attachments):
 
 
 def write_xml_report(spec, results):
-    ''' Create the firehose-compatible xml report, see
+    """ Create the firehose-compatible xml report, see
         https://github.com/fedora-static-analysis/firehose/
-    '''
+    """
 
     def create_xmltree(spec):
-        ''' Create the basic xml report complete with <metadata>. '''
-        root = ET.Element('analysis')
-        metadata = ET.SubElement(root, 'metadata')
+        """ Create the basic xml report complete with <metadata>. """
+        root = ET.Element("analysis")
+        metadata = ET.SubElement(root, "metadata")
         ET.SubElement(
             metadata,
-            'generator',
-            {'name': 'fedora-review', 'version': __version__, 'build': BUILD_FULL},
+            "generator",
+            {"name": "fedora-review", "version": __version__, "build": BUILD_FULL},
         )
         path, cs = _get_specfile()
-        file_ = ET.SubElement(metadata, 'file', {'given-path': path})
-        ET.SubElement(file_, 'hash', {'alg': 'sha224', 'hexdigest': cs})
-        sut = ET.SubElement(metadata, 'sut')
-        nvr = {'name': spec.name, 'version': spec.version, 'release': spec.release}
-        ET.SubElement(sut, 'source-rpm', nvr)
-        ET.SubElement(root, 'results')
+        file_ = ET.SubElement(metadata, "file", {"given-path": path})
+        ET.SubElement(file_, "hash", {"alg": "sha224", "hexdigest": cs})
+        sut = ET.SubElement(metadata, "sut")
+        nvr = {"name": spec.name, "version": spec.version, "release": spec.release}
+        ET.SubElement(sut, "source-rpm", nvr)
+        ET.SubElement(root, "results")
         return root
 
     def add_xml_result(root, result):
-        ''' Add a failed result to the xml report as a <result> tag. '''
+        """ Add a failed result to the xml report as a <result> tag. """
 
         def txt2utf(txt):
-            ''' Convert txt to utf-8. '''
+            """ Convert txt to utf-8. """
             if isinstance(txt, bytes):
-                return txt.decode('utf-8', errors='replace')
+                return txt.decode("utf-8", errors="replace")
 
             return txt
 
-        path = root.find('metadata/file').attrib['given-path']
-        results = root.find('results')
+        path = root.find("metadata/file").attrib["given-path"]
+        results = root.find("results")
         issue = ET.SubElement(
-            results, 'issue', {'test-id': result.name, 'severity': result.type}
+            results, "issue", {"test-id": result.name, "severity": result.type}
         )
-        ET.SubElement(issue, 'message').text = txt2utf(result.text)
-        location = ET.SubElement(issue, 'location')
-        ET.SubElement(location, 'file', {'given-path': path})
+        ET.SubElement(issue, "message").text = txt2utf(result.text)
+        location = ET.SubElement(issue, "location")
+        ET.SubElement(location, "file", {"given-path": path})
         if result.output_extra:
-            ET.SubElement(issue, 'notes').text = txt2utf(result.output_extra)
+            ET.SubElement(issue, "notes").text = txt2utf(result.output_extra)
         return root
 
     root = create_xmltree(spec)
@@ -202,6 +202,6 @@ def write_xml_report(spec, results):
         if result.is_failed:
             root = add_xml_result(root, result)
     dom = xml.dom.minidom.parseString(ET.tostring(root))
-    prettyxml = dom.toprettyxml(indent='    ', encoding='utf-8')
-    with open('report.xml', 'wb') as f:
+    prettyxml = dom.toprettyxml(indent="    ", encoding="utf-8")
+    with open("report.xml", "wb") as f:
         f.write(prettyxml)

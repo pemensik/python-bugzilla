@@ -38,13 +38,13 @@ import sys
 # Load from site lib
 from distutils.sysconfig import get_python_lib
 
-sitedir = os.path.join(get_python_lib(), 'FedoraReview')
+sitedir = os.path.join(get_python_lib(), "FedoraReview")
 if os.path.exists(sitedir):
     sys.path.insert(0, sitedir)
 
 # Load from development lib
 here = os.path.dirname(os.path.realpath(__file__))
-srcdir = os.path.join(here, 'FedoraReview')
+srcdir = os.path.join(here, "FedoraReview")
 if os.path.exists(srcdir):
     sys.path.insert(0, srcdir)
 

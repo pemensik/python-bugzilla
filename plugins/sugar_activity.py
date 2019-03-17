@@ -15,70 +15,70 @@
 #    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 # (C) 2012 - Michael Scherer <misc@fedoraproject.org>
-''' Sugar tests plugin module. '''
+""" Sugar tests plugin module. """
 
 from FedoraReview import CheckBase, RegistryBase
 
-_SUGAR_URL = 'https://docs.fedoraproject.org/en-US/packaging-guidelines/SugarActivityGuidelines/#'
+_SUGAR_URL = "https://docs.fedoraproject.org/en-US/packaging-guidelines/SugarActivityGuidelines/#"
 
 
 class Registry(RegistryBase):
-    ''' Register all checks in this file in group SugarActivity. '''
+    """ Register all checks in this file in group SugarActivity. """
 
-    group = 'SugarActivity'
+    group = "SugarActivity"
 
     def is_applicable(self):
         if self.is_user_enabled():
             return self.user_enabled_value()
-        regex = '^/usr/(share|lib|lib64)/sugar/activities/'
+        regex = "^/usr/(share|lib|lib64)/sugar/activities/"
         return bool(self.checks.rpms.find(regex))
 
 
 class SugarActivityCheckBase(CheckBase):
-    ''' Common base class for sugar checks. '''
+    """ Common base class for sugar checks. """
 
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
 
 
 class SugarActivityCheckNaming(SugarActivityCheckBase):
-    ''' All activities MUST be named sugar-<activity name>  '''
+    """ All activities MUST be named sugar-<activity name>  """
 
     def __init__(self, base):
         SugarActivityCheckBase.__init__(self, base)
-        self.url = _SUGAR_URL + '_naming'
-        self.text = 'Sugar activities must be named sugar-<activity name>'
-        self.type = 'MUST'
+        self.url = _SUGAR_URL + "_naming"
+        self.text = "Sugar activities must be named sugar-<activity name>"
+        self.type = "MUST"
         self.automatic = True
 
     def run_on_applicable(self):
-        if not self.spec.name.startswith('sugar-'):
+        if not self.spec.name.startswith("sugar-"):
             self.set_passed(self.FAIL)
             return
         self.set_passed(self.PENDING)
 
 
 class SugarActivityCheckBuildRequires(SugarActivityCheckBase):
-    ''' All activities requires sugar-toolkit to build '''
+    """ All activities requires sugar-toolkit to build """
 
     def __init__(self, base):
         SugarActivityCheckBase.__init__(self, base)
-        self.url = _SUGAR_URL + '_necessary_buildrequires'
-        self.text = 'Sugar activities depend on sugar-toolkit'
-        self.type = 'MUST'
+        self.url = _SUGAR_URL + "_necessary_buildrequires"
+        self.text = "Sugar activities depend on sugar-toolkit"
+        self.type = "MUST"
         self.automatic = True
 
     def run_on_applicable(self):
         br = self.spec.build_requires()
-        self.set_passed('sugar-toolkit' in br)
+        self.set_passed("sugar-toolkit" in br)
 
 
 class SugarActivityCheckRuntimeDeps(SugarActivityCheckBase):
-    ''' All runtime dependency information MUST be manually added. '''
+    """ All runtime dependency information MUST be manually added. """
 
     def __init__(self, base):
         SugarActivityCheckBase.__init__(self, base)
-        self.url = _SUGAR_URL + '_runtime_dependencies'
-        self.text = 'All runtime dependency information need to be' ' manually added.'
-        self.type = 'MUST'
+        self.url = _SUGAR_URL + "_runtime_dependencies"
+        self.text = "All runtime dependency information need to be" " manually added."
+        self.type = "MUST"
         self.automatic = False

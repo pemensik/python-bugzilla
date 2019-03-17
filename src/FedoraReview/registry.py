@@ -15,9 +15,9 @@
 #    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 
-'''
+"""
 Test module registration support
-'''
+"""
 import inspect
 
 
@@ -27,17 +27,17 @@ from .version import __version__, BUILD_ID
 
 
 class _Flag(object):
-    ''' A flag such as EPEL7, set byuser, handled by checks. '''
+    """ A flag such as EPEL7, set byuser, handled by checks. """
 
     def __init__(self, name, doc, defined_in):
-        '''
+        """
         Create a flag. Parameters:
           - name: Short name of flag
           - doc: flag's doc-string.
         As created, flag is 'off' i. e., False. If user sets flag using
         -D flag, flag is 'set'i. e., True. If set using -Dflag=value,
         value is available as str(flag).
-        '''
+        """
         self.name = name
         self.doc = doc
         self.defined_in = defined_in
@@ -49,11 +49,11 @@ class _Flag(object):
     __nonzero__ = __bool__
 
     def __str__(self):
-        return self.value if self.value else ''
+        return self.value if self.value else ""
 
     def activate(self):
-        ''' Turn 'on' flag from default 'off' state. '''
-        self.value = '1'
+        """ Turn 'on' flag from default 'off' state. """
+        self.value = "1"
 
 
 class AbstractRegistry(object):
@@ -73,13 +73,13 @@ class AbstractRegistry(object):
 
     # pylint: disable=R0201,W0613
 
-    group = 'Undefined'
+    group = "Undefined"
     external_plugin = False
     version = __version__
     build_id = BUILD_ID
 
     class Flag(_Flag):
-        ''' A value defined in a check, set by user e. g., EPEL7. '''
+        """ A value defined in a check, set by user e. g., EPEL7. """
 
         pass
 
@@ -89,7 +89,7 @@ class AbstractRegistry(object):
         Returns:   CheckDict instance.
 
         """
-        raise ReviewError('Abstract register() called')
+        raise ReviewError("Abstract register() called")
 
     def __init__(self, checks):
         """
@@ -103,7 +103,7 @@ class AbstractRegistry(object):
         """
         Return True if these tests are applicable for current srpm.
         """
-        raise ReviewError('abstract Registry.is_applicable() called')
+        raise ReviewError("abstract Registry.is_applicable() called")
 
 
 class RegistryBase(AbstractRegistry):
@@ -118,7 +118,7 @@ class RegistryBase(AbstractRegistry):
         return self.registry.is_applicable()
 
     def register_flags(self):
-        ''' Register flags used by this module. '''
+        """ Register flags used by this module. """
         pass
 
     def register(self, plugin):
@@ -126,9 +126,9 @@ class RegistryBase(AbstractRegistry):
         tests = []
         id_and_classes = inspect.getmembers(plugin, inspect.isclass)
         for c in id_and_classes:
-            if 'Check' not in c[0]:
+            if "Check" not in c[0]:
                 continue
-            if c[0].endswith('Base'):
+            if c[0].endswith("Base"):
                 continue
             obj = (c[1])(self.checks)
             obj.registry = self
@@ -136,21 +136,21 @@ class RegistryBase(AbstractRegistry):
         return tests
 
     def find_re(self, regex):
-        ''' Files in rpms matching regex. '''
+        """ Files in rpms matching regex. """
         return self.checks.rpms.find_re(regex)
 
     def find(self, glob_pattern):
-        ''' Files in rpms matching glob_pattern. '''
+        """ Files in rpms matching glob_pattern. """
         return self.checks.rpms.find(glob_pattern)
 
     def is_user_enabled(self):
-        '''' True if this group is enabled/disabled using --plugins. '''
-        g = self.group.split('.')[0] if '.' in self.group else self.group
+        """' True if this group is enabled/disabled using --plugins. """
+        g = self.group.split(".")[0] if "." in self.group else self.group
         return g in Settings.plugins
 
     def user_enabled_value(self):
-        '''' The actual value set if is_user_enabled() is True '''
-        g = self.group.split('.')[0] if '.' in self.group else self.group
+        """' The actual value set if is_user_enabled() is True """
+        g = self.group.split(".")[0] if "." in self.group else self.group
         return Settings.plugins[g]
 
 

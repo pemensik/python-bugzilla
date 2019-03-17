@@ -16,7 +16,7 @@
 #    MA  02110-1301 USA.
 #
 # (C) 2011 - Tim Lauridsen <timlau@fedoraproject.org>
-'''
+"""
 Unit test variables - the very existence of this file is significant,
 if it can be imported we are in testing mode.
-'''
+"""

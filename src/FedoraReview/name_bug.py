@@ -13,9 +13,9 @@
 #    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 # (C) 2011 - Tim Lauridsen <timlau@@fedoraproject.org>
-'''
+"""
 Handles -n, srpm and spec file already downloaded
-'''
+"""
 
 import os
 import os.path
@@ -43,35 +43,35 @@ class NameBug(AbstractBug):
         self.name = name
 
     def get_location(self):
-        return 'Local files in ' + ReviewDirs.startdir
+        return "Local files in " + ReviewDirs.startdir
 
     def find_srpm_url(self):
         """ Retrieve the page and parse for srpm url. """
         if Settings.rpm_spec:
             if os.path.isfile(self.name):
-                self.srpm_url = 'file://' + os.path.abspath(self.name)
+                self.srpm_url = "file://" + os.path.abspath(self.name)
                 return
-        pattern = os.path.join(ReviewDirs.startdir, self.name + '*.src.rpm')
+        pattern = os.path.join(ReviewDirs.startdir, self.name + "*.src.rpm")
         srpms = glob(pattern)
         if not srpms:
             raise self.BugError("Cannot find srpm: " + pattern)
         elif len(srpms) > 1:
             raise self.BugError("More than one srpm found for: " + pattern)
-        self.srpm_url = 'file://' + srpms[0]
+        self.srpm_url = "file://" + srpms[0]
 
     def find_spec_url(self):
         """ Retrieve the page and parse for spec url. """
-        pattern = os.path.join(ReviewDirs.startdir, self.name + '*.spec')
+        pattern = os.path.join(ReviewDirs.startdir, self.name + "*.spec")
         specs = glob(pattern)
         if not specs:
             raise self.BugError("Cannot find spec: " + pattern)
         elif len(specs) > 1:
             raise self.BugError("More than one spec found for: " + pattern)
-        self.spec_url = 'file://' + specs[0]
+        self.spec_url = "file://" + specs[0]
 
     def check_options(self):
-        ''' Raise error if Settings options combination is invalid. '''
-        AbstractBug.do_check_options('--name', ['other_bz'])
+        """ Raise error if Settings options combination is invalid. """
+        AbstractBug.do_check_options("--name", ["other_bz"])
 
     def download_files(self):
         self.srpm_file = urlparse(self.srpm_url).path

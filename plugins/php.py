@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 
-''' PHP specifics checks, https://docs.fedoraproject.org/en-US/packaging-guidelines/PHP/ '''
+""" PHP specifics checks, https://docs.fedoraproject.org/en-US/packaging-guidelines/PHP/ """
 
 from FedoraReview import CheckBase, RegistryBase
 
 
 class Registry(RegistryBase):
-    ''' Register all checks in this file in group 'PHP' '''
+    """ Register all checks in this file in group 'PHP' """
 
-    group = 'PHP'
+    group = "PHP"
 
     def is_applicable(self):
         """ Check is the tests are applicable, here it checks whether

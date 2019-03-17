@@ -16,7 +16,7 @@
 #
 # (C) 2011 - Tim Lauridsen <timlau@fedoraproject.org>
 
-''' Tools for helping Fedora package reviewers '''
+""" Tools for helping Fedora package reviewers """
 
 
 from __future__ import print_function
@@ -36,24 +36,24 @@ from . import ansi
 from .review_error import ReviewError
 from .xdg_dirs import XdgDirs
 
-PARSER_SECTION = 'review'
+PARSER_SECTION = "review"
 
-SESSION_LOG = os.path.join(XdgDirs.cachedir, 'fedora-review.log')
+SESSION_LOG = os.path.join(XdgDirs.cachedir, "fedora-review.log")
 
 
 def _check_mock_grp():
-    ''' Raise ReviewError unless mock installation is OK. '''
+    """ Raise ReviewError unless mock installation is OK. """
 
     mock_msg = (
-        'No mock group - mock not installed or mock not in effective'
+        "No mock group - mock not installed or mock not in effective"
         'groups. Try running  "newgrp" or logging out from all your local '
-        'sessions and logging back in. Or disable test using '
-        'REVIEW_NO_MOCKGROUP_CHECK, see manpage'
+        "sessions and logging back in. Or disable test using "
+        "REVIEW_NO_MOCKGROUP_CHECK, see manpage"
     )
 
-    if 'REVIEW_NO_MOCKGROUP_CHECK' in os.environ:
+    if "REVIEW_NO_MOCKGROUP_CHECK" in os.environ:
         return
-    mock_gid = grp.getgrnam('mock')[2]
+    mock_gid = grp.getgrnam("mock")[2]
     if mock_gid not in os.getgroups():
         raise ReviewError(mock_msg)
 
@@ -62,224 +62,224 @@ def _check_mock_ver():
     """ Returns mock version """
     try:
         mock_ver = subprocess.check_output(
-            ['mock', '--version'], universal_newlines=True
+            ["mock", "--version"], universal_newlines=True
         )
     except subprocess.CalledProcessError:
-        mock_ver = '0'
+        mock_ver = "0"
     return mock_ver
 
 
 def _mock_options_default():
     """ Returns the default mock options """
-    mock_opts = '--no-cleanup-after --no-clean'
-    if version.parse(_check_mock_ver()) >= version.parse('1.4.1'):
-        mock_opts = '--no-bootstrap-chroot %s' % mock_opts
+    mock_opts = "--no-cleanup-after --no-clean"
+    if version.parse(_check_mock_ver()) >= version.parse("1.4.1"):
+        mock_opts = "--no-bootstrap-chroot %s" % mock_opts
     return mock_opts
 
 
 def _add_modes(modes):
-    ''' Add all mode arguments to the option parser group modes. '''
+    """ Add all mode arguments to the option parser group modes. """
     modes.add_argument(
-        '-b',
-        '--bug',
-        metavar='<bug>',
-        help='Operate on fedora bugzilla using its bug number.',
+        "-b",
+        "--bug",
+        metavar="<bug>",
+        help="Operate on fedora bugzilla using its bug number.",
     )
     modes.add_argument(
-        '-n',
-        '--name',
-        metavar='<name>',
-        help='Use local files <name>.spec and <name>*.src.rpm'
-        ' in current dir or, when using --rpm-spec, use'
-        ' <name> as path to srpm.',
+        "-n",
+        "--name",
+        metavar="<name>",
+        help="Use local files <name>.spec and <name>*.src.rpm"
+        " in current dir or, when using --rpm-spec, use"
+        " <name> as path to srpm.",
     )
     modes.add_argument(
-        '-u',
-        '--url',
+        "-u",
+        "--url",
         default=None,
-        dest='url',
-        metavar='<url>',
-        help='Use another bugzilla, using complete' ' url to bug page.',
+        dest="url",
+        metavar="<url>",
+        help="Use another bugzilla, using complete" " url to bug page.",
     )
     modes.add_argument(
-        '--copr-build',
+        "--copr-build",
         default=None,
-        dest='copr_build_descriptor',
-        metavar='<build_descriptor>',
-        help='Use COPR build identified by its ID,'
-        ' frontend URI, or backend URI. \
-                       Implies --prebuilt.',
+        dest="copr_build_descriptor",
+        metavar="<build_descriptor>",
+        help="Use COPR build identified by its ID,"
+        " frontend URI, or backend URI. \
+                       Implies --prebuilt.",
     )
     modes.add_argument(
-        '-d',
-        '--display-checks',
+        "-d",
+        "--display-checks",
         default=False,
-        action='store_true',
-        dest='list_checks',
-        help='List all available checks.',
+        action="store_true",
+        dest="list_checks",
+        help="List all available checks.",
     )
     modes.add_argument(
-        '-f',
-        '--display-flags',
+        "-f",
+        "--display-flags",
         default=False,
-        action='store_true',
-        dest='list_flags',
-        help='List all available flags.',
+        action="store_true",
+        dest="list_flags",
+        help="List all available flags.",
     )
     modes.add_argument(
-        '-g',
-        '--display-plugins',
+        "-g",
+        "--display-plugins",
         default=False,
-        action='store_true',
-        dest='list_plugins',
-        help='List all available plugins.',
+        action="store_true",
+        dest="list_plugins",
+        help="List all available plugins.",
     )
     modes.add_argument(
-        '-V',
-        '--version',
+        "-V",
+        "--version",
         default=False,
-        action='store_true',
-        help='Display version information and exit.',
+        action="store_true",
+        help="Display version information and exit.",
     )
-    modes.add_argument('-h', '--help', action='help', help='Display this help message')
+    modes.add_argument("-h", "--help", action="help", help="Display this help message")
 
 
 def _add_optionals(optional):
-    ''' Add all optional arguments to option parser group optionals. '''
+    """ Add all optional arguments to option parser group optionals. """
 
     optional.add_argument(
-        '-B',
-        '--no-colors',
-        action='store_false',
-        help='No colors in output',
+        "-B",
+        "--no-colors",
+        action="store_false",
+        help="No colors in output",
         default=True,
-        dest='use_colors',
+        dest="use_colors",
     )
     optional.add_argument(
-        '-c',
-        '--cache',
-        action='store_true',
-        dest='cache',
-        help='Do not redownload files from bugzilla,' ' use the ones in the cache.',
+        "-c",
+        "--cache",
+        action="store_true",
+        dest="cache",
+        help="Do not redownload files from bugzilla," " use the ones in the cache.",
     )
     optional.add_argument(
-        '-D',
-        '--define',
-        metavar='<flag>',
-        action='append',
-        dest='flags',
+        "-D",
+        "--define",
+        metavar="<flag>",
+        action="append",
+        dest="flags",
         default=[],
-        help='Define a flag like --define EPEL7 or ' ' -D EPEL7=1',
+        help="Define a flag like --define EPEL7 or " " -D EPEL7=1",
     )
     optional.add_argument(
-        '-L',
-        '--local-repo',
-        metavar='<rpm directory>',
-        dest='repo',
-        help='directory with rpms to install together with'
-        ' reviewed package during build and install phases.',
+        "-L",
+        "--local-repo",
+        metavar="<rpm directory>",
+        dest="repo",
+        help="directory with rpms to install together with"
+        " reviewed package during build and install phases.",
     )
     optional.add_argument(
-        '-m',
-        '--mock-config',
-        metavar='<config>',
-        dest='mock_config',
-        help='Configuration to use for the mock build,'
+        "-m",
+        "--mock-config",
+        metavar="<config>",
+        dest="mock_config",
+        help="Configuration to use for the mock build,"
         " defaults to 'default' i. e.,"
-        ' /etc/mock/default.cfg',
+        " /etc/mock/default.cfg",
     )
     optional.add_argument(
-        '--no-report', action='store_true', help='Do not print review report.'
+        "--no-report", action="store_true", help="Do not print review report."
     )
     optional.add_argument(
-        '--no-build',
-        action='store_true',
-        dest='nobuild',
-        help='Do not rebuild or install the srpm, use last'
-        ' built one in mock. Implies --cache',
+        "--no-build",
+        action="store_true",
+        dest="nobuild",
+        help="Do not rebuild or install the srpm, use last"
+        " built one in mock. Implies --cache",
     )
     optional.add_argument(
-        '-o',
-        '--mock-options',
-        metavar='<mock options>',
+        "-o",
+        "--mock-options",
+        metavar="<mock options>",
         default=_mock_options_default(),
-        dest='mock_options',
+        dest="mock_options",
         help=(
-            'Options to specify to mock for the build,'
-            ' defaults to %s' % _mock_options_default()
+            "Options to specify to mock for the build,"
+            " defaults to %s" % _mock_options_default()
         ),
     )
     optional.add_argument(
-        '--other-bz',
+        "--other-bz",
         default=None,
-        metavar='<bugzilla url>',
-        dest='other_bz',
-        help='Alternative bugzilla URL',
+        metavar="<bugzilla url>",
+        dest="other_bz",
+        help="Alternative bugzilla URL",
     )
     optional.add_argument(
-        '-P',
-        '--plugins',
-        metavar='<plugin>',
-        dest='plugins_arg',
+        "-P",
+        "--plugins",
+        metavar="<plugin>",
+        dest="plugins_arg",
         default=None,
-        help='List of plugins to enable or disable hard' ' e. g., "Java:off,C/C++"',
+        help="List of plugins to enable or disable hard" ' e. g., "Java:off,C/C++"',
     )
     optional.add_argument(
-        '-p',
-        '--prebuilt',
-        action='store_true',
-        dest='prebuilt',
+        "-p",
+        "--prebuilt",
+        action="store_true",
+        dest="prebuilt",
         default=False,
-        help='When using -n <name>, use' ' prebuilt rpms in current directory.',
+        help="When using -n <name>, use" " prebuilt rpms in current directory.",
     )
     optional.add_argument(
-        '-s',
-        '--single',
-        metavar='<test>',
-        help='Single test to run, as named by ' '--display-checks.',
+        "-s",
+        "--single",
+        metavar="<test>",
+        help="Single test to run, as named by " "--display-checks.",
     )
     optional.add_argument(
-        '-r',
-        '--rpm-spec',
-        action='store_true',
-        dest='rpm_spec',
+        "-r",
+        "--rpm-spec",
+        action="store_true",
+        dest="rpm_spec",
         default=False,
-        help='Take spec file from srpm instead of separate' 'url.',
+        help="Take spec file from srpm instead of separate" "url.",
     )
     optional.add_argument(
-        '-v',
-        '--verbose',
-        action='store_true',
-        help='Show more output.',
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="Show more output.",
         default=False,
-        dest='verbose',
+        dest="verbose",
     )
     optional.add_argument(
-        '-x',
-        '--exclude',
-        dest='exclude',
+        "-x",
+        "--exclude",
+        dest="exclude",
         metavar='"test,..."',
-        help='Comma-separated list of tests to exclude.',
+        help="Comma-separated list of tests to exclude.",
     )
     optional.add_argument(
-        '-k',
-        '--checksum',
-        dest='checksum',
-        default='sha256',
-        choices=['md5', 'sha1', 'sha224', 'sha256', 'sha384', 'sha512'],
-        help='Algorithm used for checksum',
+        "-k",
+        "--checksum",
+        dest="checksum",
+        default="sha256",
+        choices=["md5", "sha1", "sha224", "sha256", "sha384", "sha512"],
+        help="Algorithm used for checksum",
     )
 
 
 def _make_log_dir():
-    ''' Create the log dir, unless it's already there. '''
+    """ Create the log dir, unless it's already there. """
     try:
         os.makedirs(os.path.dirname(SESSION_LOG))
     except OSError as exc:
         if exc.errno == errno.EEXIST:
             pass
         else:
-            raise ReviewError('Cannot create log directory: ' + SESSION_LOG)
+            raise ReviewError("Cannot create log directory: " + SESSION_LOG)
 
 
 def _parse_plugins(args):
@@ -288,21 +288,21 @@ def _parse_plugins(args):
         args.plugins = {}
         return
     _dict = {}
-    for p in args.plugins_arg.split(','):
+    for p in args.plugins_arg.split(","):
         p = p.strip()
-        if ':' in p:
-            plugin, suffix = p.split(':')
-            _dict[plugin] = False if suffix == 'off' else True
+        if ":" in p:
+            plugin, suffix = p.split(":")
+            _dict[plugin] = False if suffix == "off" else True
         else:
             _dict[p] = True
     args.plugins = _dict
 
 
 class ColoredFormatter(logging.Formatter):
-    ''' Formatter usable for colorizing terminal output acccording to presets
-    '''
+    """ Formatter usable for colorizing terminal output acccording to presets
+    """
 
-    COLORS = {'WARNING': ansi.blue, 'CRITICAL': ansi.red, 'ERROR': ansi.red}
+    COLORS = {"WARNING": ansi.blue, "CRITICAL": ansi.red, "ERROR": ansi.red}
 
     def __init__(self, fmt=None, datefmt=None, use_color=True):
         logging.Formatter.__init__(self, fmt, datefmt)
@@ -312,7 +312,7 @@ class ColoredFormatter(logging.Formatter):
         lname = record.levelname
         ret = logging.Formatter.format(self, record)
         if not ret.startswith(lname):
-            ret = lname + ': ' + ret
+            ret = lname + ": " + ret
         if self.use_color and lname in self.COLORS:
             ret = self.COLORS[lname](ret)
         return ret
@@ -331,18 +331,18 @@ class _Settings(object):  # pylint: disable=R0902
     """
 
     class SettingsError(ReviewError):
-        ''' Illegal options from user. '''
+        """ Illegal options from user. """
 
         def __init__(self):
-            ReviewError.__init__(self, 'Bad options!!', 2, True)
+            ReviewError.__init__(self, "Bad options!!", 2, True)
 
-    defaults = {'bz_url': 'https://bugzilla.redhat.com'}
+    defaults = {"bz_url": "https://bugzilla.redhat.com"}
 
     def __init__(self):
-        '''Constructor of the Settings object.
+        """Constructor of the Settings object.
         This instanciate the Settings object and load into the _dict
         attributes the default configuration which each available option.
-        '''
+        """
         for key, value in self.defaults.items():
             setattr(self, key, value)
         self._dict = self.defaults
@@ -368,46 +368,46 @@ class _Settings(object):  # pylint: disable=R0902
         return self._dict.get(my_key)
 
     def _fix_mock_options(self):
-        '''
+        """
         Update resultdir, uniqueext and configdir from mock_options.
-        '''
+        """
         self.resultdir = None
         self.uniqueext = None
         self.configdir = None
         if not self.mock_options:
             return
-        m = re.search('--uniqueext=([^ ]+)', self.mock_options)
-        self.uniqueext = '-' + m.groups()[0] if m else None
-        m = re.search('--resultdir=([^ ]+)', self.mock_options)
+        m = re.search("--uniqueext=([^ ]+)", self.mock_options)
+        self.uniqueext = "-" + m.groups()[0] if m else None
+        m = re.search("--resultdir=([^ ]+)", self.mock_options)
         self.resultdir = m.groups()[0] if m else None
-        m = re.search('--configdir=([^ ]+)', self.mock_options)
+        m = re.search("--configdir=([^ ]+)", self.mock_options)
         self.configdir = m.groups()[0] if m else None
-        if 'no-cleanup-after' not in self.mock_options:
-            self.mock_options += ' --no-cleanup-after'
-        if 'no-cleanup-after' not in self.mock_options:
-            self.mock_options += ' --no-cleanup-after'
-        if not re.search('clean($|[ ])', self.mock_options):
-            self.mock_options += ' --no-clean'
+        if "no-cleanup-after" not in self.mock_options:
+            self.mock_options += " --no-cleanup-after"
+        if "no-cleanup-after" not in self.mock_options:
+            self.mock_options += " --no-cleanup-after"
+        if not re.search("clean($|[ ])", self.mock_options):
+            self.mock_options += " --no-clean"
 
     def init(self, force=False):
-        ''' Delayed setup, to be called when sys.argv is ok...'''
+        """ Delayed setup, to be called when sys.argv is ok..."""
 
         if self.init_done and not force:
             return
 
         self.do_logger_setup()
-        for opt in ['--assign', '--login', '--user', '-a', '-i', '-l']:
+        for opt in ["--assign", "--login", "--user", "-a", "-i", "-l"]:
             if opt in sys.argv:
                 print(self.BZ_OPTS_MESSAGE)
                 self.init_done = True
                 raise self.SettingsError()
         parser = argparse.ArgumentParser(
-            description='Review a package using Fedora Guidelines', add_help=False
+            description="Review a package using Fedora Guidelines", add_help=False
         )
 
-        mode = parser.add_argument_group('Operation mode - one is required')
+        mode = parser.add_argument_group("Operation mode - one is required")
         modes = mode.add_mutually_exclusive_group(required=True)
-        optionals = parser.add_argument_group('General options')
+        optionals = parser.add_argument_group("General options")
         _add_modes(modes)
         _add_optionals(optionals)
         try:
@@ -434,16 +434,16 @@ class _Settings(object):  # pylint: disable=R0902
 
     @property
     def current_bz_url(self):
-        ''' Effective value of --bz-url, not empty. '''
+        """ Effective value of --bz-url, not empty. """
         return self.other_bz if self.other_bz else self.bz_url
 
     def dump(self):
-        ''' Debug output of all settings. '''
+        """ Debug output of all settings. """
         if not self.log:
             return
         self.log.debug("Active settings after processing options")
         for k, v in vars(self).items():
-            if k in ['_dict', 'mock_config_options', 'log']:
+            if k in ["_dict", "mock_config_options", "log"]:
                 continue
             try:
                 self.log.debug("    " + k + ": " + v.__str__())
@@ -451,16 +451,16 @@ class _Settings(object):  # pylint: disable=R0902
                 self.log.debug("    %s: not printable", k)
 
     def do_logger_setup(self, lvl=None):
-        ''' Setup Python logging. lvl is a logging.* thing like
+        """ Setup Python logging. lvl is a logging.* thing like
         logging.DEBUG. If None, respects REVIEW_LOGLEVEL environment
         variable, defaulting to logging.INFO.
-        '''
+        """
         msg = None
         if not lvl:
-            if 'REVIEW_LOGLEVEL' in os.environ:
+            if "REVIEW_LOGLEVEL" in os.environ:
                 try:
                     # pylint: disable=eval-used
-                    lvl = eval('logging.' + os.environ['REVIEW_LOGLEVEL'].upper())
+                    lvl = eval("logging." + os.environ["REVIEW_LOGLEVEL"].upper())
                 except (ValueError, SyntaxError):
                     msg = "Cannot set loglevel from REVIEW_LOGLEVEL"
                     lvl = logging.INFO
@@ -471,21 +471,21 @@ class _Settings(object):  # pylint: disable=R0902
             _make_log_dir()
             logging.basicConfig(
                 level=logging.DEBUG,
-                format='%(asctime)s %(name)-12s' ' %(levelname)-8s %(message)s',
-                datefmt='%m-%d %H:%M',
+                format="%(asctime)s %(name)-12s" " %(levelname)-8s %(message)s",
+                datefmt="%m-%d %H:%M",
                 filename=SESSION_LOG,
-                filemode='w',
+                filemode="w",
             )
         self._log_config_done = True
 
         self.log_level = lvl
         if lvl == logging.DEBUG:
             self.verbose = True
-        self.log = logging.getLogger('')
+        self.log = logging.getLogger("")
         # define a Handler which writes INFO  or higher to sys.stderr
         console = logging.StreamHandler()
         console.setLevel(lvl)
-        formatter = ColoredFormatter('%(message)s', "%H:%M:%S", self.use_colors)
+        formatter = ColoredFormatter("%(message)s", "%H:%M:%S", self.use_colors)
         console.setFormatter(formatter)
         if self._con_handler:
             self.log.removeHandler(self._con_handler)
@@ -497,7 +497,7 @@ class _Settings(object):  # pylint: disable=R0902
         return True
 
     def get_logger(self):
-        ''' Return the application logger instance. '''
+        """ Return the application logger instance. """
         if not self.log:
             self.do_logger_setup()
         return self.log

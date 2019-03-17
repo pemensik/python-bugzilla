@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
 
-'''
+"""
 Ocaml specifics checks, https://docs.fedoraproject.org/en-US/packaging-guidelines/OCaml/
-'''
+"""
 
 from FedoraReview import CheckBase, RegistryBase
 
 
 class Registry(RegistryBase):
-    ''' Register all checks in this file in group 'ocaml' '''
+    """ Register all checks in this file in group 'ocaml' """
 
-    group = 'Ocaml'
+    group = "Ocaml"
 
     def is_applicable(self):
         """ Check if the tests are applicable, here it checks whether
@@ -30,13 +30,13 @@ class OcamlCheckBase(CheckBase):
 
 
 class OcamlCheckStaticLibs(OcamlCheckBase):
-    ''' Disable static lib checking, ocaml has an exception. '''
+    """ Disable static lib checking, ocaml has an exception. """
 
     def __init__(self, checks):
         OcamlCheckBase.__init__(self, checks)
         self.automatic = True
-        self.text = 'This should never happen'
-        self.deprecates.append('CheckStaticLibs')
+        self.text = "This should never happen"
+        self.deprecates.append("CheckStaticLibs")
 
     def run_on_applicable(self):
         self.set_passed(self.PASS)

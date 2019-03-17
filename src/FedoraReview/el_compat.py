@@ -15,11 +15,11 @@
 #    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 
-'''  EL6+ compatibility layer '''
+"""  EL6+ compatibility layer """
 
 import sys
 
-if sys.version < '2.7':
+if sys.version < "2.7":
 
     def check_output(*popenargs, **kwargs):
         """Run command with arguments and return its output as a byte

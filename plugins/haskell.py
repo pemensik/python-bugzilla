@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
 
-'''
+"""
 Haskell specifics checks, https://docs.fedoraproject.org/en-US/packaging-guidelines/Haskell/
-'''
+"""
 
 from FedoraReview import CheckBase, RegistryBase
 
 
 class Registry(RegistryBase):
-    ''' Register all checks in this file in group 'Haskell' '''
+    """ Register all checks in this file in group 'Haskell' """
 
-    group = 'Haskell'
+    group = "Haskell"
 
     def is_applicable(self):
         """ Check if the tests are applicable, here it checks whether
@@ -19,7 +19,7 @@ class Registry(RegistryBase):
         if self.is_user_enabled():
             return self.user_enabled_value()
         return self.checks.spec.name.startswith("ghc-") or bool(
-            self.checks.spec.find_re('%cabal')
+            self.checks.spec.find_re("%cabal")
         )
 
 
@@ -31,14 +31,14 @@ class HaskellCheckBase(CheckBase):
 
 
 class HaskellCheckStaticLibs(HaskellCheckBase):
-    ''' Disable static lib checking, haskell has an exception. '''
+    """ Disable static lib checking, haskell has an exception. """
 
     # TBD: checks that libraries provides themselves as -devel.
 
     def __init__(self, checks):
         HaskellCheckBase.__init__(self, checks)
-        self.text = 'This should never happen'
-        self.deprecates.append('CheckStaticLibs')
+        self.text = "This should never happen"
+        self.deprecates.append("CheckStaticLibs")
         self.automatic = True
 
     def run_on_applicable(self):

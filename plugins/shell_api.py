@@ -15,10 +15,10 @@
 #    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 
-'''
+"""
 Plugin module acting as an interface between, simple, shell-based plugins
 and the regular python plugins.
-'''
+"""
 
 import logging  # pylint: disable=W0611
 import os
@@ -147,10 +147,10 @@ function attach()
 
 """
 
-ENV_PATH = 'review-env.sh'
+ENV_PATH = "review-env.sh"
 
-_TAGS = ['name', 'version', 'release', 'group', 'license', 'url']
-_SECTIONS = ['prep', 'build', 'install', 'check']
+_TAGS = ["name", "version", "release", "group", "license", "url"]
+_SECTIONS = ["prep", "build", "install", "check"]
 
 _PASS = 80
 _FAIL = 81
@@ -159,143 +159,143 @@ _NOT_APPLICABLE = 83
 
 
 def _find_value(line, key):
-    ''' Locate tag like @tag:, return value or None. '''
-    key = '@' + key + ':'
+    """ Locate tag like @tag:, return value or None. """
+    key = "@" + key + ":"
     if key in line:
-        return re.sub('.*' + key, '', line).strip()
+        return re.sub(".*" + key, "", line).strip()
     return None
 
 
 def _quote(s):
-    ''' Fix string to be included within '' '''
+    """ Fix string to be included within '' """
     return s.replace("'", "'\\''")
 
 
 def _settings_generator():
-    ''' Bash code defining FR_SETTINGS, reflecting Settings. '''
-    body = 'declare -A FR_SETTINGS \n'
+    """ Bash code defining FR_SETTINGS, reflecting Settings. """
+    body = "declare -A FR_SETTINGS \n"
     for key in Settings.__dict__.keys():
-        if key.startswith('_'):
+        if key.startswith("_"):
             continue
         value = Settings.__dict__[key]
         if not value:
-            value = ''
+            value = ""
         if isinstance(value, str):
-            value = value.replace('"', r'\"')
+            value = value.replace('"', r"\"")
         body += 'FR_SETTINGS[{}]="{}"\n'.format(key, value)
     return body
 
 
 def _source_generator(spec):
-    ''' Bash code defining the %sourceX items. '''
-    body = ''
+    """ Bash code defining the %sourceX items. """
+    body = ""
     for tag, path in spec.sources_by_tag.items():
-        body += 'export ' + tag + '="' + path + '"\n'
+        body += "export " + tag + '="' + path + '"\n'
     return body
 
 
 def _patch_generator(spec):
-    ''' Bash code defining the %patchX items. '''
-    body = ''
+    """ Bash code defining the %patchX items. """
+    body = ""
     for tag, path in spec.patches_by_tag.items():
-        body += 'export ' + tag + '="' + path + '"\n'
+        body += "export " + tag + '="' + path + '"\n'
     return body
 
 
 def _files_generator(spec):
-    ''' Bash code defining FR_FILES,reflecting %files. '''
-    body = 'declare -A FR_FILES\n'
+    """ Bash code defining FR_FILES,reflecting %files. """
+    body = "declare -A FR_FILES\n"
     for pkg in spec.packages:
-        item = _quote('\n'.join(spec.get_files(pkg)))
+        item = _quote("\n".join(spec.get_files(pkg)))
         body += """FR_FILES[{}]='{}'\n""".format(pkg, item)
     return body
 
 
 def _description_generator(spec):
-    '''
+    """
     Bash code defining FR_DESCRIPTION,reflecting %description.
-    '''
-    body = 'declare -A FR_DESCRIPTION\n'
+    """
+    body = "declare -A FR_DESCRIPTION\n"
     for pkg in spec.packages:
-        section = spec.get_section('%description', pkg)
+        section = spec.get_section("%description", pkg)
         if section:
-            item = _quote('\n'.join(section))
+            item = _quote("\n".join(section))
             body += """FR_DESCRIPTION[{}]='{}'\n""".format(pkg, item)
     return body
 
 
 def _flags_generator(flags):
-    ''' Bash code defining FR_FLAGS,reflecting checks.flags. '''
-    body = 'declare -A FR_FLAGS\n'
+    """ Bash code defining FR_FLAGS,reflecting checks.flags. """
+    body = "declare -A FR_FLAGS\n"
     for flag in flags.values():
         body += """FR_FLAGS[{}]='{}'\n""".format(flag.name, str(flag))
     return body
 
 
 def _write_section(spec, env, s):
-    ''' Substitute a spec section into env.'''
-    body = ''
-    section = '%' + s.strip()
+    """ Substitute a spec section into env."""
+    body = ""
+    section = "%" + s.strip()
     lines = spec.get_section(section)
     if lines:
-        body += _quote('\n'.join(lines))
+        body += _quote("\n".join(lines))
     body = "'" + body + "'"
     if len(body) < 5:
-        body = ''
-    env = env.replace('@' + s + '@', body)
+        body = ""
+    env = env.replace("@" + s + "@", body)
     return env
 
 
 def _write_tag(spec, env, tag):
-    ''' Substitute a spec tag into env. '''
-    value = spec.expand_tag(tag.upper()).decode('utf-8')
+    """ Substitute a spec tag into env. """
+    value = spec.expand_tag(tag.upper()).decode("utf-8")
     if value:
-        env = env.replace('@' + tag + '@', value)
+        env = env.replace("@" + tag + "@", value)
     else:
-        env = env.replace('@' + tag + '@', '""')
+        env = env.replace("@" + tag + "@", '""')
     return env
 
 
 def _create_env(checks):
-    ''' Create the review-env.sh file. '''
+    """ Create the review-env.sh file. """
 
     env = ENVIRON_TEMPLATE
-    env = env.replace('FR_SETTINGS_generator', _settings_generator())
-    env = env.replace('@review_dir@', ReviewDirs.root)
+    env = env.replace("FR_SETTINGS_generator", _settings_generator())
+    env = env.replace("@review_dir@", ReviewDirs.root)
     for tag in _TAGS:
         env = _write_tag(checks.spec, env, tag)
-    env = env.replace('FR_SOURCE_generator', _source_generator(checks.spec))
-    env = env.replace('FR_PATCH_generator', _patch_generator(checks.spec))
+    env = env.replace("FR_SOURCE_generator", _source_generator(checks.spec))
+    env = env.replace("FR_PATCH_generator", _patch_generator(checks.spec))
     for s in _SECTIONS:
         env = _write_section(checks.spec, env, s)
-    env = env.replace('FR_FILES_generator', _files_generator(checks.spec))
-    env = env.replace('FR_FLAGS_generator', _flags_generator(checks.flags))
-    env = env.replace('FR_DESCRIPTION_generator', _description_generator(checks.spec))
-    with open(ENV_PATH, 'w') as f:
+    env = env.replace("FR_FILES_generator", _files_generator(checks.spec))
+    env = env.replace("FR_FLAGS_generator", _flags_generator(checks.flags))
+    env = env.replace("FR_DESCRIPTION_generator", _description_generator(checks.spec))
+    with open(ENV_PATH, "w") as f:
         f.write(env)
-    attach_path = os.path.join(ReviewDirs.root, '.attachments')
+    attach_path = os.path.join(ReviewDirs.root, ".attachments")
     if os.path.exists(attach_path):
         shutil.rmtree(attach_path)
     os.makedirs(attach_path)
 
 
 class Registry(AbstractRegistry):
-    ''' Registers all script plugins. '''
+    """ Registers all script plugins. """
 
     # pylint: disable=R0201
 
-    group = 'Shell-api'
+    group = "Shell-api"
 
     class CreateEnvCheck(GenericCheck):
-        ''' Create the review-env.sh file in review dir. No output. '''
+        """ Create the review-env.sh file in review dir. No output. """
 
-        group = 'Generic'
+        group = "Generic"
 
         def __init__(self, checks, registry):
             GenericCheck.__init__(self, checks, __file__)
-            self.text = 'Create review-env.sh'
+            self.text = "Create review-env.sh"
             self.automatic = True
-            self.type = 'EXTRA'
+            self.type = "EXTRA"
             self.registry = registry
 
         def run(self):
@@ -303,7 +303,7 @@ class Registry(AbstractRegistry):
             self.set_passed(self.NA)
 
         def is_applicable(self):
-            '''' Always True, we want this to happen. '''
+            """' Always True, we want this to happen. """
             return True
 
     def __init__(self, checks):
@@ -316,31 +316,31 @@ class Registry(AbstractRegistry):
         return True
 
     def is_user_enabled(self):
-        ''' Not modifiable.... '''
+        """ Not modifiable.... """
         return False
 
     def user_enabled_value(self):
-        ''' The actual value set if is_user_enabled() is True '''
+        """ The actual value set if is_user_enabled() is True """
         self.log.warning("shell-api: illegal user_enabled_value() call")
         return True
 
     def register(self, plugin):
-        ''' Return all available scripts as ShellCheck instances. '''
+        """ Return all available scripts as ShellCheck instances. """
 
         def _get_plugin_dirs():
-            ''' Return list of dirs to scan for scripts. '''
+            """ Return list of dirs to scan for scripts. """
             dir_list = []
             plugindir = os.path.realpath(os.path.dirname(__file__))
-            plugindir = os.path.join(plugindir, '../scripts')
+            plugindir = os.path.join(plugindir, "../scripts")
             plugindir = os.path.normpath(plugindir)
             dir_list.append(plugindir)
-            dir_list.append(os.path.join(XdgDirs.app_datadir, 'scripts'))
+            dir_list.append(os.path.join(XdgDirs.app_datadir, "scripts"))
             return dir_list
 
         dirs = _get_plugin_dirs()
         my_checks = [self.CreateEnvCheck(self.checks, self)]
         for d in dirs:
-            for f in glob(os.path.join(d, '*.sh')):
+            for f in glob(os.path.join(d, "*.sh")):
                 my_checks.append(ShellCheck(self, f))
         return my_checks
 
@@ -348,22 +348,22 @@ class Registry(AbstractRegistry):
 class ShellCheck(GenericCheck):
     """ A single test  defined by a shell plugin. """
 
-    DEFAULT_GROUP = 'Generic'
-    DEFAULT_TYPE = 'MUST'
-    implementation = 'script'
+    DEFAULT_GROUP = "Generic"
+    DEFAULT_TYPE = "MUST"
+    implementation = "script"
 
     def __init__(self, registry, path):
         GenericCheck.__init__(self, registry.checks, path)
         for tag in _TAGS:
             try:
-                setattr(self, tag, tag + ': undefined')
+                setattr(self, tag, tag + ": undefined")
             except AttributeError:
                 pass
         self.type = self.DEFAULT_TYPE
         self.group = self.DEFAULT_GROUP
-        self.needs = ['CreateEnvCheck']
+        self.needs = ["CreateEnvCheck"]
         self.deprecates = []
-        self.text = ''
+        self.text = ""
         self.registry = registry
         self._name = None
         self._parse(path)
@@ -371,32 +371,32 @@ class ShellCheck(GenericCheck):
     groups = property(lambda self: self.registry.checks.groups)
 
     def _parse_attributes(self, lines):
-        ''' Parse all tags and populate attributes. '''
+        """ Parse all tags and populate attributes. """
 
         for line in lines:
-            for attr in ['group', 'url', 'type']:
+            for attr in ["group", "url", "type"]:
                 value = _find_value(line, attr)
                 if value:
                     setattr(self, attr, value)
-            text = _find_value(line, 'register-flag')
+            text = _find_value(line, "register-flag")
             if text:
                 (name, doc) = text.split(None, 1)
                 self.checks.flags.add(self.registry.Flag(name, doc, self.defined_in))
-            text = _find_value(line, 'set-flag')
+            text = _find_value(line, "set-flag")
             if text:
                 (flag, value) = text.split(None, 2)
                 self.checks.flags[flag].value = value
-            text = _find_value(line, 'text')
+            text = _find_value(line, "text")
             if text:
                 if self.text:
-                    self.text += ' '
+                    self.text += " "
                 self.text += text
-            victims = _find_value(line, 'deprecates')
+            victims = _find_value(line, "deprecates")
             if victims:
-                self.deprecates = victims.replace(',', ' ').split()
-            needed = _find_value(line, 'needs')
+                self.deprecates = victims.replace(",", " ").split()
+            needed = _find_value(line, "needs")
             if needed:
-                self.needs.extend(needed.replace(',', ' ').split())
+                self.needs.extend(needed.replace(",", " ").split())
 
     def _parse(self, path):
         """
@@ -414,7 +414,7 @@ class ShellCheck(GenericCheck):
         with open(path) as f:
             lines = f.readlines()
         for line in lines:
-            name = _find_value(line, 'name')
+            name = _find_value(line, "name")
             if name:
                 break
         if not name:
@@ -423,10 +423,10 @@ class ShellCheck(GenericCheck):
         self._parse_attributes(lines)
 
     def _do_run(self, cmd):
-        '''
+        """
         Actually invoke the external script, returning
         (retcode, stdout, stderr)
-        '''
+        """
         p = Popen(cmd, shell=True, stdout=PIPE, stderr=PIPE, universal_newlines=True)
         try:
             stdout, stderr = p.communicate()
@@ -434,29 +434,29 @@ class ShellCheck(GenericCheck):
             self.log.warning("Cannot execute " + cmd)
             self.log.debug("Cannot execute " + cmd, exc_info=True)
             return -1, None, None
-        stdout = None if stdout == '' else stdout
-        stderr = None if stderr == '' else stderr
+        stdout = None if stdout == "" else stdout
+        stderr = None if stderr == "" else stderr
         return p.returncode, stdout, stderr
 
     @property
     def name(self):  # pylint: disable=E0202
-        ''' Check's name. '''
+        """ Check's name. """
         return self._name
 
     def _get_attachments(self):
-        ''' Pick up shell-script attachments from .attachments. '''
+        """ Pick up shell-script attachments from .attachments. """
         attachments = []
-        for path in glob(os.path.join(ReviewDirs.root, '.attachments', '*;*;*')):
+        for path in glob(os.path.join(ReviewDirs.root, ".attachments", "*;*;*")):
             with open(path) as f:
                 body = f.read(8192)
-            sort_hint, header = os.path.basename(path).split(';')[:2]
+            sort_hint, header = os.path.basename(path).split(";")[:2]
             try:
                 sort_hint = int(sort_hint)
             except ValueError:
                 self.log.warning(
-                    'Cannot decode attachment sorting hint: '
+                    "Cannot decode attachment sorting hint: "
                     + sort_hint
-                    + ', defaulting to 7'
+                    + ", defaulting to 7"
                 )
                 sort_hint = 7
             a = self.Attachment(header, body, sort_hint)
@@ -465,32 +465,32 @@ class ShellCheck(GenericCheck):
         return attachments
 
     def _handle_log_messages(self):
-        ''' Handle log messages from plugin. '''
-        logfile = os.path.join(ReviewDirs.root, '.log')
+        """ Handle log messages from plugin. """
+        logfile = os.path.join(ReviewDirs.root, ".log")
         if not os.path.exists(logfile):
             return
         with open(logfile) as f:
             for line in f.readlines():
                 try:
-                    tag, msg = line.split(':')
+                    tag, msg = line.split(":")
                     # pylint: disable=eval-used
-                    level = eval('logging.' + tag.upper())
+                    level = eval("logging." + tag.upper())
                 except (ValueError, AttributeError):
                     self.log.error("Malformed plugin log: " + line)
                 self.log.log(level, msg)
         os.unlink(logfile)
 
     def is_applicable(self):
-        ''' Return is_applicable() for proper group. '''
+        """ Return is_applicable() for proper group. """
         return self.groups[self.group].is_applicable()
 
     def run(self):
-        ''' Run the check. '''
+        """ Run the check. """
         if self.is_run:
             return
         if self.group not in self.groups:
             self.set_passed(self.PENDING, "Test run failed: illegal group")
-            self.log.warning('Illegal group %s in %s' % (self.group, self.defined_in))
+            self.log.warning("Illegal group %s in %s" % (self.group, self.defined_in))
             return
         if not self.groups[self.group].is_applicable():
             self.set_passed(self.NA)
@@ -511,14 +511,14 @@ class ShellCheck(GenericCheck):
             self.set_passed(self.NA, stdout)
         else:
             self.log.warning(
-                'Illegal return from %s, code %d, output: %s'
+                "Illegal return from %s, code %d, output: %s"
                 % (
                     self.defined_in,
                     retval,
-                    'stdout:' + str(stdout) + ' stderr:' + str(stderr),
+                    "stdout:" + str(stdout) + " stderr:" + str(stderr),
                 )
             )
-            self.set_passed(self.PENDING, 'Test run failed')
+            self.set_passed(self.PENDING, "Test run failed")
 
 
 # vim: set expandtab ts=4 sw=4:

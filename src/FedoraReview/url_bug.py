@@ -13,10 +13,10 @@
 #    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 # (C) 2011 - Tim Lauridsen <timlau@@fedoraproject.org>
-'''
+"""
 Tools handling resources identified with an url (download only).
 No xmlrpc involved, for better or worse.
-'''
+"""
 import os.path
 from six.moves.urllib.request import urlretrieve
 
@@ -36,48 +36,48 @@ class UrlBug(AbstractBug):
         AbstractBug.__init__(self)
         self.check_options()
         self.bug_url = url
-        if not url.startswith('http'):
+        if not url.startswith("http"):
             self.bug_url = os.path.normpath(self.bug_url)
 
     def _find_urls_by_ending(self, pattern):
         """ Locate url based on links ending in .src.rpm and .spec.
         """
-        if self.bug_url.startswith('file://'):
-            tmpfile = self.bug_url.replace('file://', '')
+        if self.bug_url.startswith("file://"):
+            tmpfile = self.bug_url.replace("file://", "")
         else:
             tmpfile = urlretrieve(self.bug_url)[0]
         soup = BeautifulSoup(open(tmpfile), features="lxml")
-        links = soup.findAll('a')
-        hrefs = [l.get('href') for l in links if l.get('href')]
+        links = soup.findAll("a")
+        hrefs = [l.get("href") for l in links if l.get("href")]
         found = []
         for href in reversed(hrefs):
-            href = href.encode('ascii', 'ignore').decode('ascii')
-            if '?' in href:
-                href = href[0 : href.find('?')]
-            if not href.startswith(('http://', 'https://')):
-                href = self.bug_url + '/' + href
+            href = href.encode("ascii", "ignore").decode("ascii")
+            if "?" in href:
+                href = href[0 : href.find("?")]
+            if not href.startswith(("http://", "https://")):
+                href = self.bug_url + "/" + href
             if href.endswith(pattern):
                 found.append(href)
         return found
 
     def find_srpm_url(self):
-        urls = self._find_urls_by_ending('.src.rpm')
+        urls = self._find_urls_by_ending(".src.rpm")
         if not urls:
-            raise self.BugError('Cannot find source rpm URL')
+            raise self.BugError("Cannot find source rpm URL")
         self.srpm_url = urls[0]
 
     def find_spec_url(self):
-        urls = self._find_urls_by_ending('.spec')
+        urls = self._find_urls_by_ending(".spec")
         if not urls:
-            raise self.BugError('Cannot find spec file URL')
+            raise self.BugError("Cannot find spec file URL")
         self.spec_url = urls[0]
 
     def get_location(self):
         return self.bug_url
 
     def check_options(self):  # pylint: disable=R0201
-        ''' Raise error if Settings  combination is invalid. '''
-        AbstractBug.do_check_options('--url', ['prebuilt', 'other_bz'])
+        """ Raise error if Settings  combination is invalid. """
+        AbstractBug.do_check_options("--url", ["prebuilt", "other_bz"])
 
 
 # vim: set expandtab ts=4 sw=4:

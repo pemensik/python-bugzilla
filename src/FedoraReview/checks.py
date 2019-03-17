@@ -16,9 +16,9 @@
 #
 # (C) 2011 - Tim Lauridsen <timlau@fedoraproject.org>
 
-'''
+"""
 This module contains misc helper funtions and classes
-'''
+"""
 
 import os
 import sys
@@ -37,8 +37,8 @@ from .reports import write_xml_report, write_template
 
 
 _BATCH_EXCLUDED = (
-    'CheckBuild,CheckPackageInstalls,CheckRpmlintInstalled,'
-    'CheckNoNameConflict,CheckInitDeps,CheckRpmlint'
+    "CheckBuild,CheckPackageInstalls,CheckRpmlintInstalled,"
+    "CheckNoNameConflict,CheckInitDeps,CheckRpmlint"
 )
 
 
@@ -63,7 +63,7 @@ class _CheckDict(dict):
 
     def __setitem__(self, key, value):
         def log_duplicate(first, second):
-            ''' Log warning for duplicate test. '''
+            """ Log warning for duplicate test. """
             self.log.warning(
                 "Duplicate checks %s in %s, %s in %s",
                 first.name,
@@ -85,19 +85,19 @@ class _CheckDict(dict):
             self[key] = other[key]
 
     def add(self, check):
-        ''' As list.add(). '''
+        """ As list.add(). """
         self[check.name] = check
 
     def extend(self, checks):
-        ''' As list.extend() '''
+        """ As list.extend() """
         for c in checks:
             self.add(c)
 
     def set_single_check(self, check_name):
-        ''' Remove all checks besides check_name and it's deps. '''
+        """ Remove all checks besides check_name and it's deps. """
 
         def reap_needed(node):
-            ''' Collect all deps into needed. '''
+            """ Collect all deps into needed. """
             needed.append(node)
             node.result = None
             for n in node.needs:
@@ -107,13 +107,13 @@ class _CheckDict(dict):
         reap_needed(self[check_name])
         self.clear()
         self.extend(needed)
-        delattr(self[check_name], 'result')
+        delattr(self[check_name], "result")
 
     def fix_deprecations(self, key):
-        ''' Remove deprecated tests, needs Registry.is_applicable(). '''
+        """ Remove deprecated tests, needs Registry.is_applicable(). """
 
         def log_kill(victim, killer):
-            ''' Log test skipped due to deprecation. '''
+            """ Log test skipped due to deprecation. """
             self.log.debug(
                 "Skipping %s in %s, deprecated by %s in %s",
                 victim.name,
@@ -134,22 +134,22 @@ class _CheckDict(dict):
 
 
 class _Flags(dict):
-    ''' A dict storing Flag  entries with some added behaviour. '''
+    """ A dict storing Flag  entries with some added behaviour. """
 
     def __init__(self):
         dict.__init__(self)
 
     def add(self, flag):
-        ''' As list.add(). '''
+        """ As list.add(). """
         self[flag.name] = flag
 
     def update(self, optarg):
-        '''
+        """
         Try to update a flag with command line setting.
         Raises KeyError if flag not registered.
-        '''
-        if '=' in optarg:
-            key, value = optarg.split('=')
+        """
+        if "=" in optarg:
+            key, value = optarg.split("=")
             self[key].value = value
         else:
             self[optarg].set_active()
@@ -163,12 +163,12 @@ class _ChecksLoader(object):
     """
 
     class Data(object):
-        ''' Simple DataSource stuff container. '''
+        """ Simple DataSource stuff container. """
 
         pass
 
     def __init__(self):
-        ''' Create a Checks, load checkdict. '''
+        """ Create a Checks, load checkdict. """
         self.log = Settings.get_logger()
         self.checkdict = None
         self.flags = _Flags()
@@ -179,21 +179,21 @@ class _ChecksLoader(object):
         elif Settings.exclude:
             self.exclude_checks(Settings.exclude)
         self._update_flags()
-        if self.flags['BATCH']:
+        if self.flags["BATCH"]:
             self.exclude_checks(_BATCH_EXCLUDED)
 
     def _update_flags(self):
-        ''' Update registered flags with user -D settings. '''
+        """ Update registered flags with user -D settings. """
         for flag_opt in Settings.flags:
             try:
-                if '=' not in flag_opt:
+                if "=" not in flag_opt:
                     key = flag_opt
                     self.flags[flag_opt].activate()
                 else:
-                    key, value = flag_opt.split('=')
+                    key, value = flag_opt.split("=")
                     self.flags[key].value = value
             except KeyError:
-                raise ReviewError(key + ': No such flag')
+                raise ReviewError(key + ": No such flag")
 
     def _load_checks(self):
         """
@@ -207,9 +207,9 @@ class _ChecksLoader(object):
         appdir = os.path.realpath(os.path.join(os.path.dirname(__file__)))
         sys.path.insert(0, appdir)
         sys.path.insert(0, XdgDirs.app_datadir)
-        plugins = load('plugins')
+        plugins = load("plugins")
         for plugin in sorted(plugins, key=lambda p: len(p.__name__)):
-            if plugin.__name__ == 'plugins.plugins':
+            if plugin.__name__ == "plugins.plugins":
                 continue
             registry = plugin.Registry(self)
             tests = registry.register(plugin)
@@ -222,8 +222,8 @@ class _ChecksLoader(object):
         sys.path.remove(appdir)
 
     def exclude_checks(self, exclude_arg):
-        ''' Mark all checks in exclude_arg (string) as already done. '''
-        for c in [l.strip() for l in exclude_arg.split(',')]:
+        """ Mark all checks in exclude_arg (string) as already done. """
+        for c in [l.strip() for l in exclude_arg.split(",")]:
             if c in self.checkdict:
                 # Mark check as run, don't delete it. We want
                 # checks depending on this to run.
@@ -233,31 +233,31 @@ class _ChecksLoader(object):
                 self.log.warn("I can't remove check: %s", c)
 
     def set_single_check(self, check):
-        ''' Remove all checks but arg and it's deps. '''
+        """ Remove all checks but arg and it's deps. """
         self.checkdict.set_single_check(check)
         self.checkdict[check].needs = []
 
     def get_checks(self):
-        ''' Return the Checkdict instance holding all checks. '''
+        """ Return the Checkdict instance holding all checks. """
         return self.checkdict
 
-    def get_plugins(self, state='true_or_false'):
-        ''' Return list of groups (i. e., plugins) being active/passive. '''
+    def get_plugins(self, state="true_or_false"):
+        """ Return list of groups (i. e., plugins) being active/passive. """
         plugins = []
         for p in self.groups.keys():
-            if state != 'true_or_false':
+            if state != "true_or_false":
                 r = self.groups[p]
                 if r.is_user_enabled():
                     if r.user_enabled_value() != state:
                         continue
                 elif not bool(r.is_applicable()) == state:
                     continue
-            plugins.append(p.split('.')[0] if '.' in p else p)
+            plugins.append(p.split(".")[0] if "." in p else p)
         return list(set(plugins))
 
 
 class ChecksLister(_ChecksLoader):
-    ''' A class only exporting get_checks() and checkdict. '''
+    """ A class only exporting get_checks() and checkdict. """
 
     def __init__(self):
         self.spec = None
@@ -270,12 +270,12 @@ class ChecksLister(_ChecksLoader):
 
 
 class Checks(_ChecksLoader):
-    ''' Interface class to run checks.  '''
+    """ Interface class to run checks.  """
 
     def __init__(self, spec_file, srpm_file):
-        ''' Create a Checks set. srpm_file and spec_file are required,
+        """ Create a Checks set. srpm_file and spec_file are required,
         unless invoked from ChecksLister.
-        '''
+        """
         _ChecksLoader.__init__(self)
         self.spec = SpecFile(spec_file, self.flags)
         self.srpm = SRPMFile(srpm_file)
@@ -292,10 +292,10 @@ class Checks(_ChecksLoader):
 
     @staticmethod
     def _write_testdata(results):
-        ''' Write hidden file usable when writing tests. '''
-        with open('.testlog.txt', 'w') as f:
+        """ Write hidden file usable when writing tests. """
+        with open(".testlog.txt", "w") as f:
             for r in results:
-                f.write('\n' + 24 * ' ' + "('{}', '{}'),".format(r.state, r.name))
+                f.write("\n" + 24 * " " + "('{}', '{}'),".format(r.state, r.name))
 
     def _ready_to_run(self, name):
         """
@@ -312,8 +312,8 @@ class Checks(_ChecksLoader):
             return False
         for dep in check.needs:
             if dep not in self.checkdict:
-                self.log.warning('%s depends on deprecated %s', name, dep)
-                self.log.warning('Removing %s, cannot resolve deps', name)
+                self.log.warning("%s depends on deprecated %s", name, dep)
+                self.log.warning("Removing %s, cannot resolve deps", name)
                 del self.checkdict[name]
                 return True
             elif not self.checkdict[dep].is_run:
@@ -321,7 +321,7 @@ class Checks(_ChecksLoader):
         return True
 
     def deprecate(self):
-        ''' Mark all deprecated tests as run. '''
+        """ Mark all deprecated tests as run. """
         allkeys = list(self.checkdict.keys())
         for c in allkeys:
             if c not in self.checkdict:
@@ -330,7 +330,7 @@ class Checks(_ChecksLoader):
                 self.checkdict.fix_deprecations(c)
 
     def _get_ready_to_run(self):
-        ''' Return checks ready to run, deprecating checks first. '''
+        """ Return checks ready to run, deprecating checks first. """
         names = self.checkdict.keys()
         tests_to_run = (n for n in names if self._ready_to_run(n))
         return sorted(
@@ -338,32 +338,32 @@ class Checks(_ChecksLoader):
         )
 
     def is_external_plugin_installed(self, group_name):
-        ''' Return True if external plugin install for given group. '''
+        """ Return True if external plugin install for given group. """
         for reg_group, registry in self.groups.items():
-            basename = reg_group.split('.')[0]
+            basename = reg_group.split(".")[0]
             if basename == group_name and registry.external_plugin:
                 return True
         return False
 
     def run_checks(self, output=sys.stdout, writedown=True):
-        ''' Run all checks. '''
+        """ Run all checks. """
 
         def run_check(name):
             """ Run check. Update results, attachments and issues. """
             check = self.checkdict[name]
             if check.is_run:
                 return
-            self.log.debug('Running check: %s', name)
+            self.log.debug("Running check: %s", name)
             check.run()
             now = time.time()
-            self.log.debug('    %s completed: %.3f seconds', name, now - self._clock)
+            self.log.debug("    %s completed: %.3f seconds", name, now - self._clock)
             self._clock = now
             attachments.extend(check.attachments)
             result = check.result
             if not result:
                 return
             results.append(result)
-            if result.type == 'MUST' and result.result == "fail":
+            if result.type == "MUST" and result.result == "fail":
                 issues.append(result)
 
         issues = []
@@ -383,13 +383,13 @@ class Checks(_ChecksLoader):
             tests_to_run = self._get_ready_to_run()
 
         if writedown:
-            key_getter = attrgetter('group', 'type', 'name')
+            key_getter = attrgetter("group", "type", "name")
             write_template(output, sorted(results, key=key_getter), issues, attachments)
             write_xml_report(self.spec, results)
         else:
-            with open('.testlog.txt', 'w') as f:
+            with open(".testlog.txt", "w") as f:
                 for r in results:
-                    f.write('\n' + 24 * ' ' + "('{}', '{}'),".format(r.state, r.name))
+                    f.write("\n" + 24 * " " + "('{}', '{}'),".format(r.state, r.name))
 
 
 # vim: set expandtab ts=4 sw=4:
