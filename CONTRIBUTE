@@ -7,12 +7,11 @@ Basic Rules
 
 * 4-space indentation
 * No whitespace at the end of the lines
-* Keep the 80 line length limit
+* Use black to determine code formatting
+  https://black.readthedocs.io/
 * Run pylint to see potential issues:
     - $ export PYTHONPATH=src
-    - $ pylint --rcfile=pylint.conf src/FedoraReview plugins > pylint.log
-* Run pycodestyle to see basic formatting rules:
-    - $ pycodestyle --config pycodestyle.conf src/FedoraReview plugins > pycodestyle.log
+    - $ pylint --rcfile=pylint.conf src/FedoraReview plugins
 * Be sensible, ask if you are unsure
 
 
