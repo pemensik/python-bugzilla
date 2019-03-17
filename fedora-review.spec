@@ -13,8 +13,8 @@
 %global     build_nr %(echo "${BUILD_NUMBER:+.}${BUILD_NUMBER:-%%{nil\\}}")
 
 Name:       fedora-review
-Version:    0.6.1
-Release:    5%{?build_nr}%{?git_tag}%{?dist}
+Version:    0.7.0
+Release:    1%{?build_nr}%{?git_tag}%{?dist}
 Summary:    Review tool for fedora rpm packages
 
 License:    GPLv2+
@@ -41,7 +41,7 @@ Requires:       python3-rpm
 Requires:       %{_bindir}/licensecheck
 Requires:       dnf-plugins-core
 
-# Let's be consistent with the name used on fedorahosted
+# Let's be consistent with the name used on pagure.io
 Provides:       FedoraReview = %{version}-%{release}
 
 Provides:       %{name}-php-phpci = %{version}-%{release}
@@ -145,6 +145,28 @@ mock --quiet -r fedora-28-i386 --uniqueext=hugo --init
 
 
 %changelog
+* Sun Mar 17 2019 Neal Gompa <ngompa13@gmail.com> - 0.7.0-1
+- New upstream release 0.7.0
+- Switch to Python 3
+
+* Thu Jan 31 2019 Fedora Release Engineering <releng@fedoraproject.org> - 0.6.1-11
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_30_Mass_Rebuild
+
+* Fri Jul 13 2018 Fedora Release Engineering <releng@fedoraproject.org> - 0.6.1-10
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_29_Mass_Rebuild
+
+* Thu Mar 01 2018 Iryna Shcherbina <ishcherb@redhat.com> - 0.6.1-9
+- Update Python 2 dependency declarations to new packaging standards
+  (See https://fedoraproject.org/wiki/FinalizingFedoraSwitchtoPython3)
+
+* Wed Feb 07 2018 Fedora Release Engineering <releng@fedoraproject.org> - 0.6.1-8
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_28_Mass_Rebuild
+
+* Wed Jul 26 2017 Fedora Release Engineering <releng@fedoraproject.org> - 0.6.1-7
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_27_Mass_Rebuild
+
+* Mon Jun 05 2017 Bjรถrn Esser <besser82@fedoraproject.org> - 0.6.1-6
+- Fix shebangs in %%{_bindir}
 
 * Fri Jun 02 2017 Björn Esser <besser82@fedoraproject.org> - 0.6.1-5
 - Add mock-option '--no-bootstrap-chroot' to defaults, if mock >= 1.4.1
