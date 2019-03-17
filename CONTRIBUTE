@@ -9,9 +9,10 @@ Basic Rules
 * No whitespace at the end of the lines
 * Use black to determine code formatting
   https://black.readthedocs.io/
-* Run pylint to see potential issues:
+* Run make pycodestyle or make flake8 to see more errors
+* Run pylint to see potential issues (currently broken):
     - $ export PYTHONPATH=src
-    - $ pylint --rcfile=pylint.conf src/FedoraReview plugins
+    - $ make pylint
 * Be sensible, ask if you are unsure
 
 
