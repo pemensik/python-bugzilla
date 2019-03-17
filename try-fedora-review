@@ -30,23 +30,6 @@ except ImportError:
 
 from FedoraReview.review_helper import ReviewHelper
 
-cmd = [
-    "git",
-    "--git-dir",
-    os.path.join(main_dir, ".git"),
-    "rev-parse",
-    "--abbrev-ref",
-    "HEAD",
-]
-cur_branch = check_output(cmd).strip()
-if cur_branch == "master":
-    print(
-        "\033[91mYou are running fedora-review from 'master' branch. This "
-        "is probably not what you want to do. Master branch is equal to "
-        "latest stable release. For development/bugreporting use "
-        "'devel' branch. See CONTRIBUTE file for more details\033[0m"
-    )
-
 review = ReviewHelper()
 rc = review.run()
 sys.exit(rc)
