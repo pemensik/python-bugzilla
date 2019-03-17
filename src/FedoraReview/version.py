@@ -34,7 +34,7 @@ def _setup():
         line = check_output(
             ["git", "log", "--pretty=format:%h %ci", "-1"], universal_newlines=True
         )
-    except:
+    except Exception:
         raise VersionError("No version file and git not available.")
     words = line.split()
     commit = words.pop(0)
@@ -43,7 +43,7 @@ def _setup():
     try:
         with open("version.tmpl") as f:
             template = f.read()
-    except:
+    except IOError:
         raise VersionError("Cannot read version.tmpl")
 
     template = template.replace("@date@", date)
@@ -53,7 +53,7 @@ def _setup():
     try:
         with open("version", "w") as f:
             f.write(template)
-    except:
+    except IOError:
         raise VersionError("Cannot write to version file")
 
 

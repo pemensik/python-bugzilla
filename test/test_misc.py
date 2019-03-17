@@ -61,7 +61,7 @@ class TestMisc(FR_TestCase):
     """ Low-level, true unit tests. """
 
     def setUp(self):
-        if not srcpath.PLUGIN_PATH in sys.path:
+        if srcpath.PLUGIN_PATH not in sys.path:
             sys.path.append(srcpath.PLUGIN_PATH)
         sys.argv = ["fedora-review", "-b", "1"]
         Settings.init(True)
@@ -497,7 +497,7 @@ class TestMisc(FR_TestCase):
 
         def fix_usr_link(path):
             """ Convert absolute paths to /usr/path. """
-            if not "/" in path:
+            if "/" not in path:
                 return path
             lead = path.split("/")[1]
             if lead in ["bin", "sbin", "lib", "lib64"]:
@@ -811,24 +811,24 @@ class TestMisc(FR_TestCase):
                 return "foo"
 
         c = TestCheck("a-sourcefile")
-        l = _CheckDict()
+        checkdict = _CheckDict()
         l.add(c)
-        self.assertEqual(len(l), 1)
-        self.assertEqual(c.checkdict, l)
+        self.assertEqual(len(checkdict), 1)
+        self.assertEqual(c.checkdict, checkdict)
         c1 = TestCheck("sourcefile-1")
         c1.name = "test1"
         c2 = TestCheck("sourcefile-2")
         c2.name = "test2"
-        l.extend([c1, c2])
-        self.assertEqual(len(l), 3)
-        self.assertEqual(l["test1"].name, c1.name)
-        self.assertEqual(l["test2"].name, c2.name)
-        self.assertEqual(l["test1"], c1)
-        self.assertEqual(l["test2"], c2)
-        self.assertEqual(l["test2"].checkdict, l)
-        l.set_single_check("test1")
-        self.assertEqual(len(l), 1)
-        self.assertEqual(l["test1"], c1)
+        checkdict.extend([c1, c2])
+        self.assertEqual(len(checkdict), 3)
+        self.assertEqual(checkdict["test1"].name, c1.name)
+        self.assertEqual(checkdict["test2"].name, c2.name)
+        self.assertEqual(checkdict["test1"], c1)
+        self.assertEqual(checkdict["test2"], c2)
+        self.assertEqual(checkdict["test2"].checkdict, checkdict)
+        checkdict.set_single_check("test1")
+        self.assertEqual(len(checkdict), checkdict)
+        self.assertEqual(checkdict["test1"], c1)
 
     def test_1_unversioned_so(self):
         """ Handling unversioned-sofile, expected to fail. """

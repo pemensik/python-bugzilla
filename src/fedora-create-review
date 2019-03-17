@@ -48,7 +48,7 @@ srcdir = os.path.join(here, "FedoraReview")
 if os.path.exists(srcdir):
     sys.path.insert(0, srcdir)
 
-from FedoraReview import create_review
+from FedoraReview import create_review  # noqa
 
 try:
     create_review.ReviewRequest().main()

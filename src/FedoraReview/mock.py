@@ -535,16 +535,16 @@ class _Mock(HelpersMixin):
         def filter_output(output):
             """ Return part of output to be displayed. """
             lines = output.split("\n")
-            l = ""
-            while not l.startswith("rpmlint:") and lines:
-                l = lines.pop(0)
+            line = ""
+            while not line.startswith("rpmlint:") and lines:
+                line = lines.pop(0)
             text = ""
-            for l in lines:
-                if l.startswith("<mock-"):
-                    l = l[l.find("#") :]
-                if l.startswith("rpmlint-done:"):
+            for line in lines:
+                if line.startswith("<mock-"):
+                    line = line[line.find("#") :]
+                if line.startswith("rpmlint-done:"):
                     break
-                text += l + "\n"
+                text += line + "\n"
             return text
 
         error = self.install(["rpmlint"])

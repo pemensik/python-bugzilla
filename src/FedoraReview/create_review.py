@@ -315,7 +315,7 @@ class ReviewRequest(object):
             # pylint: disable=bare-except
             try:
                 self.username = read_fas_user()
-            except:
+            except Exception:
                 self.log.debug("Could not determine FAS username")
                 self.username = input("FAS username: ")
 

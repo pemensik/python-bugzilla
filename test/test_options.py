@@ -122,7 +122,7 @@ class TestOptions(FR_TestCase):
             def write(self, message):
                 self.lines.append(message)
 
-        if not srcpath.PLUGIN_PATH in sys.path:
+        if srcpath.PLUGIN_PATH not in sys.path:
             sys.path.append(srcpath.PLUGIN_PATH)
         from FedoraReview.review_helper import ReviewHelper
 

@@ -1012,9 +1012,9 @@ class CheckNoConfigInUsr(GenericCheckBase):
         for pkg in self.spec.packages:
             for line in self.spec.get_files(pkg):
                 if line.startswith("%config"):
-                    l = line.replace("%config", "")
-                    l = l.replace("(noreplace)", "").strip()
-                    if l.startswith("/usr"):
+                    line_ = line.replace("%config", "")
+                    line_ = line_.replace("(noreplace)", "").strip()
+                    if line_.startswith("/usr"):
                         passed = False
                         extra += line
 

@@ -412,7 +412,7 @@ class _Settings(object):  # pylint: disable=R0902
         _add_optionals(optionals)
         try:
             args = parser.parse_args()
-        except:
+        except Exception:  # TODO check what this actually raises, probably nothing
             raise self.SettingsError()
         _parse_plugins(args)
         self.add_args(args)

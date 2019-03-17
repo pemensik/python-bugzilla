@@ -87,7 +87,7 @@ class CheckPythonX_Site(PythonCheckBase):
     %{python2_sitearch}/*
     %{python_sitelib}/*
     %{python_sitearch}/*
-    
+
     https://pagure.io/packaging-committee/issue/782
 
     """

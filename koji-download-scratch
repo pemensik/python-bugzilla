@@ -37,7 +37,7 @@ srcdir = os.path.join(here, "src", "FedoraReview")
 if os.path.exists(srcdir):
     sys.path.insert(0, srcdir)
 
-import download_scratch
+import download_scratch  # noqa
 
 print("Warning: download-scratch is deprecated, use koji(1) instead.")
 try:

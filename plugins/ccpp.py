@@ -342,7 +342,7 @@ class CheckGccBuildRequires(CCppCheckBase):
     def run_on_applicable(self):
         """ Run the check """
         br = self.spec.build_requires
-        if not "gcc" in br and not "gcc-c++" in br and not "clang" in br:
+        if "gcc" not in br and "gcc-c++" not in br and "clang" not in br:
             self.set_passed(
                 self.FAIL, "No gcc, gcc-c++ or clang found in BuildRequires"
             )

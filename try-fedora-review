@@ -28,7 +28,7 @@ try:
 except ImportError:
     from FedoraReview.el_compat import check_output
 
-from FedoraReview.review_helper import ReviewHelper
+from FedoraReview.review_helper import ReviewHelper  # noqa
 
 review = ReviewHelper()
 rc = review.run()

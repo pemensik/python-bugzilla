@@ -200,7 +200,7 @@ class AbstractBug(HelpersMixin):
                 self.log.info("  --> Spec url: %s", self.spec_url)
         except ReviewError as fre:
             raise fre
-        except:
+        except Exception:
             self.log.debug("url_bug link parse error", exc_info=True)
             self.log.error("Cannot find usable urls here")
             return False

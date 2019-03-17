@@ -88,7 +88,7 @@ class CoprBug(UrlBug):
             self.log.info("  --> RPM urls: %s", " ".join(self.rpm_urls))
         except ReviewError as fre:
             raise fre
-        except:
+        except Exception:
             self.log.debug("build link parse error", exc_info=True)
             self.log.error("Cannot find usable urls here.")
             return False

@@ -20,6 +20,6 @@ if os.path.exists("version"):
     os.remove("version")
 
 sys.path.insert(0, os.getcwd())
-import version
+import version  # noqa
 
 sys.exit(0)

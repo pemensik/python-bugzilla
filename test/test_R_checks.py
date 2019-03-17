@@ -43,7 +43,7 @@ class TestRChecks(FR_TestCase):
     R_TEST_SRC = FR_TestCase.BASE_URL + "Rdummypkg_1.0.tar.gz"
 
     def setUp(self):
-        if not srcpath.PLUGIN_PATH in sys.path:
+        if srcpath.PLUGIN_PATH not in sys.path:
             sys.path.append(srcpath.PLUGIN_PATH)
         self.startdir = os.getcwd()
 
