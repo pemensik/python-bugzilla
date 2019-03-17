@@ -78,7 +78,7 @@ class SRPMFile(HelpersMixin):
         )
         if not rv:
             self.log.debug(
-                "Cannot unpack %s, so probably not an " "archive. Copying instead",
+                "Cannot unpack %s, so probably not an archive. Copying instead",
                 self.filename,
             )
             shutil.copy(os.path.join(self._unpacked_src, self.filename), extract_dir)

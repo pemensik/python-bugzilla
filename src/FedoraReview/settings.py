@@ -99,7 +99,7 @@ def _add_modes(modes):
         default=None,
         dest="url",
         metavar="<url>",
-        help="Use another bugzilla, using complete" " url to bug page.",
+        help="Use another bugzilla, using complete url to bug page.",
     )
     modes.add_argument(
         "--copr-build",
@@ -160,7 +160,7 @@ def _add_optionals(optional):
         "--cache",
         action="store_true",
         dest="cache",
-        help="Do not redownload files from bugzilla," " use the ones in the cache.",
+        help="Do not redownload files from bugzilla, use the ones in the cache.",
     )
     optional.add_argument(
         "-D",
@@ -169,7 +169,7 @@ def _add_optionals(optional):
         action="append",
         dest="flags",
         default=[],
-        help="Define a flag like --define EPEL7 or " " -D EPEL7=1",
+        help="Define a flag like --define EPEL7 or  -D EPEL7=1",
     )
     optional.add_argument(
         "-L",
@@ -230,13 +230,13 @@ def _add_optionals(optional):
         action="store_true",
         dest="prebuilt",
         default=False,
-        help="When using -n <name>, use" " prebuilt rpms in current directory.",
+        help="When using -n <name>, use prebuilt rpms in current directory.",
     )
     optional.add_argument(
         "-s",
         "--single",
         metavar="<test>",
-        help="Single test to run, as named by " "--display-checks.",
+        help="Single test to run, as named by --display-checks.",
     )
     optional.add_argument(
         "-r",
@@ -244,7 +244,7 @@ def _add_optionals(optional):
         action="store_true",
         dest="rpm_spec",
         default=False,
-        help="Take spec file from srpm instead of separate" "url.",
+        help="Take spec file from srpm instead of separate url.",
     )
     optional.add_argument(
         "-v",
@@ -471,7 +471,7 @@ class _Settings(object):  # pylint: disable=R0902
             _make_log_dir()
             logging.basicConfig(
                 level=logging.DEBUG,
-                format="%(asctime)s %(name)-12s" " %(levelname)-8s %(message)s",
+                format="%(asctime)s %(name)-12s %(levelname)-8s %(message)s",
                 datefmt="%m-%d %H:%M",
                 filename=SESSION_LOG,
                 filemode="w",

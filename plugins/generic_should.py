@@ -60,7 +60,7 @@ class CheckBuildInMock(GenericShouldCheckBase):
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
-        self.url = "https://fedoraproject.org/wiki/" "PackageMaintainers/MockTricks"
+        self.url = "https://fedoraproject.org/wiki/PackageMaintainers/MockTricks"
         self.text = "Reviewer should test that the package builds in mock."
         self.automatic = True
         self.type = "SHOULD"
@@ -167,7 +167,7 @@ class CheckFileRequires(GenericShouldCheckBase):
             "/packaging-guidelines/#_file_and_directory_dependencies"
         )
         self.text = (
-            "No file requires outside of" " /etc, /bin, /sbin, /usr/bin, /usr/sbin."
+            "No file requires outside of /etc, /bin, /sbin, /usr/bin, /usr/sbin."
         )
         self.automatic = True
         self.type = "SHOULD"
@@ -222,7 +222,7 @@ class CheckFinalRequiresProvides(GenericShouldCheckBase):
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
         self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/"
-        self.text = "Final provides and requires are sane" " (see attachments)."
+        self.text = "Final provides and requires are sane (see attachments)."
         self.automatic = False
         self.type = "SHOULD"
 
@@ -253,7 +253,7 @@ class CheckFullVerReqSub(GenericShouldCheckBase):
             "https://docs.fedoraproject.org/en-US"
             "/packaging-guidelines/#_requiring_base_package"
         )
-        self.text = "Fully versioned dependency in subpackages" " if applicable."
+        self.text = "Fully versioned dependency in subpackages if applicable."
         self.automatic = True
         self.type = "SHOULD"
 
@@ -294,7 +294,7 @@ class CheckIllegalSpecTags(GenericShouldCheckBase):
             "/packaging-guidelines/#_tags_and_sections"
         )
         self.text = (
-            "Packager, Vendor, PreReq, Copyright tags should not be " "in spec file"
+            "Packager, Vendor, PreReq, Copyright tags should not be in spec file"
         )
         self.automatic = True
         self.type = "SHOULD"
@@ -340,7 +340,7 @@ class CheckLicenseUpstream(GenericShouldCheckBase):
             "/packaging-guidelines/LicensingGuidelines/#_license_text"
         )
         self.text = (
-            "Package does not include license text files" " separate from upstream."
+            "Package does not include license text files separate from upstream."
         )
         self.automatic = False
         self.type = "SHOULD"
@@ -356,7 +356,7 @@ class CheckManPages(GenericShouldCheckBase):
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
         self.url = (
-            "https://docs.fedoraproject.org/en-US" "/packaging-guidelines/#_manpages"
+            "https://docs.fedoraproject.org/en-US/packaging-guidelines/#_manpages"
         )
         self.text = "Man pages included for all executables."
         self.automatic = False
@@ -480,7 +480,7 @@ class CheckScriptletSanity(GenericShouldCheckBase):
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
         self.url = (
-            "https://docs.fedoraproject.org/en-US" "/packaging-guidelines/#_scriptlets"
+            "https://docs.fedoraproject.org/en-US/packaging-guidelines/#_scriptlets"
         )
         self.text = "Scriptlets must be sane, if used."
         self.automatic = False
@@ -655,7 +655,7 @@ class CheckTestSuites(GenericShouldCheckBase):
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
         self.url = (
-            "https://docs.fedoraproject.org/en-US" "/packaging-guidelines/#_test_suites"
+            "https://docs.fedoraproject.org/en-US/packaging-guidelines/#_test_suites"
         )
         self.text = "%check is present and all tests pass."
         self.automatic = False
@@ -668,10 +668,10 @@ class CheckTimeStamps(GenericShouldCheckBase):
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
         self.url = (
-            "https://docs.fedoraproject.org/en-US" "/packaging-guidelines/#_timestamps"
+            "https://docs.fedoraproject.org/en-US/packaging-guidelines/#_timestamps"
         )
         self.text = (
-            "Packages should try to preserve timestamps of" " original installed files."
+            "Packages should try to preserve timestamps of original installed files."
         )
         self.automatic = False
         self.type = "SHOULD"
@@ -686,7 +686,7 @@ class CheckUseGlobal(GenericShouldCheckBase):
             "https://docs.fedoraproject.org/en-US"
             "/packaging-guidelines/#_global_preferred_over_define"
         )
-        self.text = "Spec use %global instead of %define unless" " justified."
+        self.text = "Spec use %global instead of %define unless justified."
         self.automatic = True
         self.type = "SHOULD"
 
@@ -711,7 +711,7 @@ class CheckTmpfiles(GenericShouldCheckBase):
             "https://docs.fedoraproject.org/en-US/packaging-guidelines/Tmpfiles.d/"
         )
         self.text = (
-            "Files in /run, var/run and /var/lock uses tmpfiles.d" " when appropriate"
+            "Files in /run, var/run and /var/lock uses tmpfiles.d when appropriate"
         )
         self.automatic = True
         self.type = "SHOULD"
@@ -756,7 +756,7 @@ class CheckSourceDownloads(GenericShouldCheckBase):
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
         self.url = (
-            "https://docs.fedoraproject.org/en-US" "/packaging-guidelines/SourceURL/"
+            "https://docs.fedoraproject.org/en-US/packaging-guidelines/SourceURL/"
         )
         self.text = "Sources can be downloaded from URI in Source: tag"
         self.automatic = True
@@ -781,7 +781,7 @@ class CheckUpdateMimeDatabase(GenericShouldCheckBase):
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
-        self.url = "https://fedoraproject.org/wiki/EPEL" ":Packaging#mimeinfo"
+        self.url = "https://fedoraproject.org/wiki/EPEL:Packaging#mimeinfo"
         self.text = (
             "update-mime-database is invoked in %posttrans and"
             " %postun if package stores mime configuration"

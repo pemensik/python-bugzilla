@@ -348,7 +348,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(os.path.exists(source.filename))
         self.assertEqual(
             source.check_source_checksum(),
-            "7ef644ee4eafa62cfa773cad4056cdcea592e27dacd5ae" "b4e8b11f51f5bf60d3",
+            "7ef644ee4eafa62cfa773cad4056cdcea592e27dacd5aeb4e8b11f51f5bf60d3",
         )
         source.extract()
         self.assertTrue(

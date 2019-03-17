@@ -77,7 +77,7 @@ def _get_tag_from_flags(self, flags):
         return flags["DISTTAG"].value
     self.log.warning("No disttag found in prebuilt packages")
     self.log.info(
-        "Use --define DISTTAG to set proper dist." " e. g. --define DISTTAG fc21."
+        "Use --define DISTTAG to set proper dist. e. g. --define DISTTAG fc21."
     )
     raise ReviewError(
         "No disttag in package and no DISTTAG flag."
@@ -253,7 +253,7 @@ class _Mock(HelpersMixin):
             self.log.debug("_topdir: %s", str(self._topdir))
         except (CalledProcessError, OSError):
             self.log.info(
-                "Cannot evaluate %topdir in mock, using" " hardcoded /builddir/build"
+                "Cannot evaluate %topdir in mock, using hardcoded /builddir/build"
             )
             self._topdir = "/builddir/build"
 

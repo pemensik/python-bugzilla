@@ -51,7 +51,7 @@ def _download_scratch_rpms(parser, task_ids, opts):
 
     if not os.access(os.getcwd(), os.R_OK | os.W_OK | os.X_OK):
         raise IOError(
-            "Insufficient permissons for current directory." " Aborting download"
+            "Insufficient permissons for current directory. Aborting download"
         )
     session = koji.ClientSession(opts.huburl)
     for task_id in task_ids:

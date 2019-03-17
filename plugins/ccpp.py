@@ -95,10 +95,10 @@ class CheckLDConfig(CCppCheckBase):
                 self.set_passed(self.PASS)
         else:
             self.url = (
-                "https://fedoraproject.org/wiki/Changes/" "Removing_ldconfig_scriptlets"
+                "https://fedoraproject.org/wiki/Changes/Removing_ldconfig_scriptlets"
             )
             self.text = (
-                "ldconfig not called in %post and %postun " "for Fedora 28 and later."
+                "ldconfig not called in %post and %postun for Fedora 28 and later."
             )
             if bad_pkgs:
                 self.set_passed(
@@ -174,7 +174,7 @@ class CheckSoFiles(CCppCheckBase):
             "/packaging-guidelines/#_devel_packages"
         )
         self.text = (
-            "Development (unversioned) .so files " "in -devel subpackage, if present."
+            "Development (unversioned) .so files in -devel subpackage, if present."
         )
         self.automatic = True
         self.type = "MUST"
@@ -301,7 +301,7 @@ class CheckBundledGnulib(CCppCheckBase):
                 break
         else:
             self.set_passed(
-                self.FAIL, "Bundled gnulib but no " "Provides: bundled(gnulib)"
+                self.FAIL, "Bundled gnulib but no Provides: bundled(gnulib)"
             )
 
 
@@ -330,7 +330,7 @@ class CheckGccBuildRequires(CCppCheckBase):
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
         self.url = (
-            "https://docs.fedoraproject.org/en-US/packaging-guidelines" "/C_and_C++/"
+            "https://docs.fedoraproject.org/en-US/packaging-guidelines/C_and_C++/"
         )
         self.text = (
             "If your application is a C or C++ application you must "
@@ -344,7 +344,7 @@ class CheckGccBuildRequires(CCppCheckBase):
         br = self.spec.build_requires
         if not "gcc" in br and not "gcc-c++" in br and not "clang" in br:
             self.set_passed(
-                self.FAIL, "No gcc, gcc-c++ or clang found in " "BuildRequires"
+                self.FAIL, "No gcc, gcc-c++ or clang found in BuildRequires"
             )
             return
         self.set_passed(self.PASS)

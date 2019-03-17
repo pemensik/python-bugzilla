@@ -251,7 +251,7 @@ class ReviewHelper(object):
         except:
             self.log.debug("Exception down the road...", exc_info=True)
             self.log.error(
-                "Exception down the road..." "(logs in %s)", Settings.session_log
+                "Exception down the road... (logs in %s)", Settings.session_log
             )
             rcode = 1
         self.log.debug("Report completed:  %.3f seconds", time.time() - started_at)

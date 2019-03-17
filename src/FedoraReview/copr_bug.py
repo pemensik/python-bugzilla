@@ -139,7 +139,7 @@ class CoprBug(UrlBug):
         build_data = get_build_data(build_id)
 
         if build_data["status"] != "succeeded":
-            self.log.error("Build did not succeeded in all its chroots." "Exiting.")
+            self.log.error("Build did not succeeded in all its chroots.Exiting.")
             sys.exit(1)
 
         required_chroot = "fedora-rawhide-" + platform.machine()

@@ -68,7 +68,7 @@ class TestBugzilla(FR_TestCase):
         )
         self.assertEqual(
             self.bug.spec_url,
-            "http://timlau.fedorapeople.org/files/test/" "review-test/python-test.spec",
+            "http://timlau.fedorapeople.org/files/test/review-test/python-test.spec",
         )
 
         cd = os.path.abspath("./srpm")

@@ -72,7 +72,7 @@ class CheckPythonRequires(PythonCheckBase):
         rr = self.spec.get_requires()
 
         if regex.search("\n".join(br)) or regex.search("\n".join(rr)):
-            self.set_passed(self.FAIL, "Unversionned Python dependency " "found.")
+            self.set_passed(self.FAIL, "Unversionned Python dependency found.")
             return
         self.set_passed(self.PASS)
 

@@ -140,7 +140,7 @@ class RubyCheckBuildArchitecture(RubyCheckBase):
         if _has_extension(self):
             self.set_passed(
                 "noarch" not in arch,
-                "Package with binary extension can't be built" " as noarch.",
+                "Package with binary extension can't be built as noarch.",
             )
         else:
             self.set_passed("noarch" in arch)
@@ -153,9 +153,9 @@ class RubyCheckPlatformSpecificFilePlacement(RubyCheckBase):
     def __init__(self, base):
         RubyCheckBase.__init__(self, base)
         self.url = _gl_fmt_uri(
-            {"section": "Ruby_packages_with_binary_content." "2Fshared_libraries"}
+            {"section": "Ruby_packages_with_binary_content.2Fshared_libraries"}
         )
-        self.text = "Platform specific files must be located under " "/usr/lib[64]"
+        self.text = "Platform specific files must be located under /usr/lib[64]"
         self.automatic = True
 
     def is_applicable(self):

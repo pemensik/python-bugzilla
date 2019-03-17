@@ -38,7 +38,7 @@ class RCheckBase(CheckBase):
         "experiment/src/contrib/PACKAGES",
         "https://www.bioconductor.org/packages/release/data/"
         "annotation/src/contrib/PACKAGES",
-        "https://www.bioconductor.org/packages/release/bioc/" "src/contrib/PACKAGES",
+        "https://www.bioconductor.org/packages/release/bioc/src/contrib/PACKAGES",
         "https://cran.r-project.org/src/contrib/PACKAGES",
         "https://r-forge.r-project.org/src/contrib/PACKAGES",
     ]
@@ -221,7 +221,7 @@ class RCheckInstallSection(RCheckBase):
                 b_dir = True
             if (
                 rpm.expandMacro(
-                    "test -d %{packname}/src && " "(cd %{packname}/src; rm -f *.o *.so)"
+                    "test -d %{packname}/src && (cd %{packname}/src; rm -f *.o *.so)"
                 )
                 in line
             ):
@@ -240,15 +240,15 @@ class RCheckInstallSection(RCheckBase):
         else:
             cmt = ""
             if not b_dir:
-                cmt += "Package doesn't have the standard " "directory creation.\n"
+                cmt += "Package doesn't have the standard directory creation.\n"
             if not b_test:
-                cmt += "Package doesn't have the standard " "removal of *.o and *.so.\n"
+                cmt += "Package doesn't have the standard removal of *.o and *.so.\n"
             if not b_rm:
                 cmt += (
-                    "Package doesn't have the standard " "removal of the R.css file\n"
+                    "Package doesn't have the standard removal of the R.css file\n"
                 )
             if not b_install:
-                cmt += "Package doesn't have the standard " "R CMD INSTALL function\n"
+                cmt += "Package doesn't have the standard R CMD INSTALL function\n"
             self.set_passed(self.FAIL, cmt)
 
 

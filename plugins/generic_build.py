@@ -271,7 +271,7 @@ class CheckPackageInstalls(BuildCheckBase):
                 bad_ones = list(set(bad_ones))
                 self.set_passed(self.FAIL, "--no-build: package(s) not installed")
                 self.log.info(
-                    "Packages required by --no-build are" " not installed: %s",
+                    "Packages required by --no-build are not installed: %s",
                     ", ".join(bad_ones),
                 )
             return
@@ -298,7 +298,7 @@ class CheckRpmlintInstalled(BuildCheckBase):
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
         self.url = (
-            "https://docs.fedoraproject.org/en-US" "/packaging-guidelines/#_use_rpmlint"
+            "https://docs.fedoraproject.org/en-US/packaging-guidelines/#_use_rpmlint"
         )
         self.text = "Rpmlint is run on all installed packages."
         self.automatic = True
@@ -335,7 +335,7 @@ class CheckRpmlintDebuginfo(BuildCheckBase):
     def __init__(self, base):
         BuildCheckBase.__init__(self, base)
         self.url = (
-            "https://docs.fedoraproject.org/en-US" "/packaging-guidelines/#_use_rpmlint"
+            "https://docs.fedoraproject.org/en-US/packaging-guidelines/#_use_rpmlint"
         )
         self.text = "Rpmlint is run on debuginfo package(s)."
         self.automatic = True
