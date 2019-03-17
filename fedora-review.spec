@@ -84,7 +84,7 @@ Tests are packaged separately due to space concerns.
 
 
 %prep
-%autosetup -p 1
+%autosetup -p1
 
 
 %build
@@ -101,7 +101,7 @@ bash < restore-links.sh
 rm restore-links.sh remember-links
 cd ..
 cp -ar test "%{buildroot}%{_datadir}/%{name}"
-cp -a pep8.conf pylint.conf "%{buildroot}%{_datadir}/%{name}"
+cp -a pycodestyle.conf pylint.conf "%{buildroot}%{_datadir}/%{name}"
 
 # Fix shebangs in %%{_bindir}.
 chmod -c 0755 %{buildroot}%{_bindir}/*
@@ -113,9 +113,8 @@ pathfix.py -pni "%{__python3} %{py3_shbang_opts}" %{buildroot}%{python3_sitelib}
 cd test
 export REVIEW_LOGLEVEL=warning
 export MAKE_RELEASE=1
-mock --quiet -r fedora-25-i386 --init
-mock --quiet -r fedora-26-i386 --init
-mock --quiet -r fedora-26-i386 --uniqueext=hugo --init
+mock --quiet -r fedora-28-i386 --init
+mock --quiet -r fedora-28-i386 --uniqueext=hugo --init
 %{__python3} -m unittest discover -f
 %endif
 

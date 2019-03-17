@@ -39,7 +39,7 @@ STARTDIR = os.getcwd()
 
 VERSION = '0.6.1'
 
-RELEASE = '26'
+RELEASE = '28'
 
 try:
     urlopen('http://bugzilla.redhat.com')

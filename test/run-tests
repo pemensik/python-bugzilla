@@ -68,15 +68,15 @@ logfile="$PWD/dist/build.log"
     PYTHONPATH=src ./update-version || :
     cd test
         export REVIEW_LOGLEVEL=${REVIEW_LOGLEVEL:-warning}
-        for root in '-' fedora-26-i386 fedora-26-i386 \
-                    "fedora-26-i386 --uniqueext=hugo"
+        for root in '-' fedora-28-i386 fedora-28-i386 \
+                    "fedora-28-i386 --uniqueext=hugo"
         do
             init_mockroot $root
         done
 
         echo "Running tests:"
         ln -sf ../fedorareviewenv .
-        PYTHONPATH=../src:virtualenv/lib/python2.7/site-packages \
+        PYTHONPATH=../src:./fedorareviewenv/lib/python3.*/site-packages:./fedorareviewenv/lib64/python3.*/sitepackages \
         nosetests -x --nocapture -e init_test -e init_opt_test --cover-erase \
             --cover-package=plugins,FedoraReview \
             ${REVIEW_NOSEWITH:- --with-xunit --with-xcoverage} \
@@ -92,8 +92,8 @@ logfile="$PWD/dist/build.log"
             --msg-template=\"$MSG_TEMPLATE\" \
             src plugins
         echo
-        echo '---- pep8 ----'
-        pep8 --config pep8.conf src/FedoraReview plugins
+        echo '---- pycodestyle ----'
+        pycodestyle-3 --config pycodestyle.conf src/FedoraReview plugins
     fi
     exit $status
 } 2>&1 ) & > $logfile
