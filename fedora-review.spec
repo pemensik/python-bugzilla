@@ -165,7 +165,7 @@ mock --quiet -r fedora-28-i386 --uniqueext=hugo --init
 * Wed Jul 26 2017 Fedora Release Engineering <releng@fedoraproject.org> - 0.6.1-7
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_27_Mass_Rebuild
 
-* Mon Jun 05 2017 Bjรถrn Esser <besser82@fedoraproject.org> - 0.6.1-6
+* Mon Jun 05 2017 Björn Esser <besser82@fedoraproject.org> - 0.6.1-6
 - Fix shebangs in %%{_bindir}
 
 * Fri Jun 02 2017 Björn Esser <besser82@fedoraproject.org> - 0.6.1-5
