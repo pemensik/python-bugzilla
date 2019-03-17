@@ -36,7 +36,7 @@ Download
 
 Clone the source using:
 
-    $ git clone -b devel https://pagure.io/FedoraReview.git
+    $ git clone https://pagure.io/FedoraReview.git
 
 Dependencies
 ------------
