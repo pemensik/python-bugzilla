@@ -161,13 +161,13 @@ class RCheckLatestVersionIsPackaged(RCheckBase):
     def run_on_applicable(self):
         """ Run the check """
         cur_version = self.spec.expand_tag('Version').decode('utf-8')
-        up_version = self.get_upstream_r_package_version().decode('utf-8')
+        up_version = self.get_upstream_r_package_version()
         if up_version is None:
             self.set_passed(
                 self.PENDING,
                 'The package does not come from one of the standard sources')
             return
-        up_version = up_version.replace('-', '.')
+        up_version = up_version.replace(b'-', b'.').decode('utf-8')
 
         self.set_passed(
             up_version == cur_version,
