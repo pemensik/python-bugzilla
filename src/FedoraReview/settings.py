@@ -183,6 +183,7 @@ def _add_optionals(optional):
         "-m",
         "--mock-config",
         metavar="<config>",
+        default='default',
         dest="mock_config",
         help="Configuration to use for the mock build,"
         " defaults to 'default' i. e.,"
