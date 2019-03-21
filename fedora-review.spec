@@ -39,7 +39,9 @@ Requires:       python3-rpm
 # licensecheck used to be in rpmdevtools, moved to devscripts later
 # this is compatible with both situations without ifdefs
 Requires:       %{_bindir}/licensecheck
-Requires:       dnf-plugins-core
+# We require DNF and the repoquery command
+Requires:       dnf
+Requires:       dnf-command(repoquery)
 
 # Let's be consistent with the name used on pagure.io
 Provides:       FedoraReview = %{version}-%{release}
