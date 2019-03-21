@@ -13,7 +13,7 @@
 %global     build_nr %(echo "${BUILD_NUMBER:+.}${BUILD_NUMBER:-%%{nil\\}}")
 
 Name:       fedora-review
-Version:    0.7.0
+Version:    0.7.1
 Release:    1%{?build_nr}%{?git_tag}%{?dist}
 Summary:    Review tool for fedora rpm packages
 
@@ -147,6 +147,9 @@ mock --quiet -r fedora-28-i386 --uniqueext=hugo --init
 
 
 %changelog
+* Thu Mar 21 2019 Neal Gompa <ngompa13@gmail.com> - 0.7.1-1
+- New upstream release 0.7.1
+
 * Sun Mar 17 2019 Neal Gompa <ngompa13@gmail.com> - 0.7.0-1
 - New upstream release 0.7.0
 - Switch to Python 3

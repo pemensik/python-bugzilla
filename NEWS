@@ -1,3 +1,10 @@
+0.7.1
+=====
+- spec: require specifically 'dnf repoquery' subcommand
+- FedoraReview code is now styled and formatted using black
+- flake8 and pycodestyle are usable checks now
+- Add default value for mock_config variable (#346)
+
 0.7.0
 =====
 - FedoraReview has been ported to Python 3.
