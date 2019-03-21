@@ -31,6 +31,8 @@ import subprocess
 import sys
 
 from packaging import version
+from dnf.rpm import basearch
+from hawkey import detect_arch
 
 from . import ansi
 from .review_error import ReviewError
@@ -183,11 +185,11 @@ def _add_optionals(optional):
         "-m",
         "--mock-config",
         metavar="<config>",
-        default='default',
+        default='fedora-rawhide-' + basearch(detect_arch()),
         dest="mock_config",
         help="Configuration to use for the mock build,"
-        " defaults to 'default' i. e.,"
-        " /etc/mock/default.cfg",
+        " defaults to 'fedora-rawhide-" + basearch(detect_arch()) + "' i. e.,"
+        " /etc/mock/fedora-rawhide-" + basearch(detect_arch()) + ".cfg",
     )
     optional.add_argument(
         "--no-report", action="store_true", help="Do not print review report."
