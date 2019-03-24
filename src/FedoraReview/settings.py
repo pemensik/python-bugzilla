@@ -462,9 +462,9 @@ class _Settings(object):  # pylint: disable=R0902
         if not lvl:
             if "REVIEW_LOGLEVEL" in os.environ:
                 try:
-                    # pylint: disable=eval-used
-                    lvl = eval("logging." + os.environ["REVIEW_LOGLEVEL"].upper())
-                except (ValueError, SyntaxError):
+                    lvl = os.environ["REVIEW_LOGLEVEL"].upper()
+                    lvl = getattr(logging, lvl)
+                except AttributeError:
                     msg = "Cannot set loglevel from REVIEW_LOGLEVEL"
                     lvl = logging.INFO
             else:

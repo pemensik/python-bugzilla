@@ -20,7 +20,7 @@ Plugin module acting as an interface between, simple, shell-based plugins
 and the regular python plugins.
 """
 
-import logging  # pylint: disable=W0611
+import logging
 import os
 import os.path
 import re
@@ -473,8 +473,7 @@ class ShellCheck(GenericCheck):
             for line in f.readlines():
                 try:
                     tag, msg = line.split(":")
-                    # pylint: disable=eval-used
-                    level = eval("logging." + tag.upper())
+                    level = getattr(logging, tag.upper())
                 except (ValueError, AttributeError):
                     self.log.error("Malformed plugin log: " + line)
                 self.log.log(level, msg)
