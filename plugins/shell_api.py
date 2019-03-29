@@ -248,9 +248,9 @@ def _write_section(spec, env, s):
 
 def _write_tag(spec, env, tag):
     """ Substitute a spec tag into env. """
-    value = spec.expand_tag(tag.upper()).decode("utf-8")
+    value = spec.expand_tag(tag.upper())
     if value:
-        env = env.replace("@" + tag + "@", value)
+        env = env.replace("@" + tag + "@", value.decode("utf-8"))
     else:
         env = env.replace("@" + tag + "@", '""')
     return env
