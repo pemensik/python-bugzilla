@@ -1,3 +1,10 @@
+0.7.2
+=====
+- Instead of bending linters to allow eval, stop using eval
+- Set default mock config as fedora-rawhide-$arch
+- Fix CreateEnvCheck: AttributeError (#352)
+- Add the missing logging import back (#349)
+
 0.7.1
 =====
 - spec: require specifically 'dnf repoquery' subcommand
