@@ -79,10 +79,12 @@ class TestMisc(FR_TestCase):
         if os.path.exists(vers_path):
             os.unlink(vers_path)
         import FedoraReview.version
+
         try:
             reload(FedoraReview.version)
         except NameError:
             from importlib import reload
+
             reload(FedoraReview.version)
 
         self.assertTrue(os.path.exists(vers_path))

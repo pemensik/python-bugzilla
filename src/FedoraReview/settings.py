@@ -185,7 +185,7 @@ def _add_optionals(optional):
         "-m",
         "--mock-config",
         metavar="<config>",
-        default='fedora-rawhide-' + basearch(detect_arch()),
+        default="fedora-rawhide-" + basearch(detect_arch()),
         dest="mock_config",
         help="Configuration to use for the mock build,"
         " defaults to 'fedora-rawhide-" + basearch(detect_arch()) + "' i. e.,"
