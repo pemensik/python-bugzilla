@@ -150,7 +150,7 @@ class CheckBuildCompilerFlags(GenericCheckBase):
 
     def run(self):
         archs = self.checks.spec.expand_tag("BuildArchs")
-        if len(archs) == 1 and archs[0].lower() == b"noarch":
+        if len(archs) == 1 and archs[0].decode("utf-8").lower() == "noarch":
             self.set_passed(self.NA)
             return
         self.set_passed(self.PENDING)

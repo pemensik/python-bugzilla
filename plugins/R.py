@@ -168,7 +168,7 @@ class RCheckLatestVersionIsPackaged(RCheckBase):
                 "The package does not come from one of the standard sources",
             )
             return
-        up_version = up_version.replace(b"-", b".").decode("utf-8")
+        up_version = up_version.decode("utf-8").replace("-", ".")
 
         self.set_passed(
             up_version == cur_version,

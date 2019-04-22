@@ -309,7 +309,7 @@ class SpecFile(object):
             return self._parse_files(pkg_name)
         if files is None:
             return None
-        return [l for l in [f.decode("utf-8").strip() for f in files.split(b"\n")] if l]
+        return [l for l in [f.strip() for f in files.decode("utf-8").split("\n")] if l]
 
     def get_section(self, section, raw=False):
         """

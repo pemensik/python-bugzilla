@@ -87,7 +87,7 @@ class RpmFile(object):
     def header_to_str(self, tag):
         """ Convert header in a string, to cope with API changes in F18"""
         if isinstance(self.header[tag], (dict, list)):
-            return b" ".join(self.header[tag]).decode("utf-8")
+            return " ".join(i.decode("utf-8") for i in self.header[tag])
         elif self.header[tag]:
             return self.header[tag].decode("utf-8")
         else:
