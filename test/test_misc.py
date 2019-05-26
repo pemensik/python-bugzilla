@@ -515,13 +515,11 @@ class TestMisc(FR_TestCase):
         self.assertEqual(spec.version, "1.0")
         dist = Mock.get_macro("%dist", None, {})
         self.assertEqual(spec.release, "1" + dist)
-        self.assertEqual(spec.expand_tag("Release").decode("utf-8"), "1" + dist)
-        self.assertEqual(spec.expand_tag("License").decode("utf-8"), "GPLv2+")
-        self.assertEqual(
-            spec.expand_tag("Group").decode("utf-8"), "Development/Languages"
-        )
+        self.assertEqual(spec.expand_tag("Release"), "1" + dist)
+        self.assertEqual(spec.expand_tag("License"), "GPLv2+")
+        self.assertEqual(spec.expand_tag("Group"), "Development/Languages")
         # Test rpm value not there
-        self.assertEqual(spec.expand_tag("PreReq").decode("utf-8"), None)
+        self.assertEqual(spec.expand_tag("PreReq"), None)
         # Test get sections
         expected = ["rm -rf $RPM_BUILD_ROOT"]
         self.assertEqual(spec.get_section("%clean"), expected)

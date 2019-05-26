@@ -150,7 +150,7 @@ class CheckBuildCompilerFlags(GenericCheckBase):
 
     def run(self):
         archs = self.checks.spec.expand_tag("BuildArchs")
-        if len(archs) == 1 and archs[0].decode("utf-8").lower() == "noarch":
+        if len(archs) == 1 and archs[0].lower() == "noarch":
             self.set_passed(self.NA)
             return
         self.set_passed(self.PENDING)
@@ -344,9 +344,9 @@ class CheckDescMacros(GenericCheckBase):
     def run(self):
         bad_tags = []
         for pkg_name in self.spec.packages:
-            if "%" in self.spec.expand_tag("Summary", pkg_name).decode("utf-8"):
+            if "%" in self.spec.expand_tag("Summary", pkg_name):
                 bad_tags.append(pkg_name + " (summary)")
-            if "%" in self.spec.expand_tag("Description", pkg_name).decode("utf-8"):
+            if "%" in self.spec.expand_tag("Description", pkg_name):
                 bad_tags.append(pkg_name + " (description)")
         if bad_tags:
             self.set_passed(self.PENDING, "Macros in: " + ", ".join(bad_tags))
@@ -677,11 +677,7 @@ class CheckLicenseField(GenericCheckBase):
             return "UNKNOWN" not in _license and "GENERATED" not in _license
 
         files_by_license = {}
-        raw_file = BytesIO(raw_text.encode("utf-8"))
-        while True:
-            line = raw_file.readline().decode("utf-8")
-            if not line:
-                break
+        for line in raw_text.splitlines():
             try:
                 file_, license_ = line.split(":")
             except ValueError:
@@ -937,7 +933,7 @@ class CheckMultipleLicenses(GenericCheckBase):
         self.type = "MUST"
 
     def is_applicable(self):
-        license_ = self.spec.expand_tag("License").decode("utf-8").lower().split()
+        license_ = self.spec.expand_tag("License").lower().split()
         return "and" in license_ or "or" in license_
 
 

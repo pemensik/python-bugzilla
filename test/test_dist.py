@@ -36,7 +36,7 @@ from fr_testcase import FR_TestCase, RELEASE
 
 def _proper_dist_os():
     """ Return true if we can create a dist on this OS. """
-    uname_r = check_output(["uname", "-r"]).decode("utf-8")
+    uname_r = check_output(["uname", "-r"], encoding="utf-8")
     if "el6" in uname_r:
         return False
     return True

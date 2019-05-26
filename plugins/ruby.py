@@ -136,7 +136,7 @@ class RubyCheckBuildArchitecture(RubyCheckBase):
         self.automatic = True
 
     def run_on_applicable(self):
-        arch = self.spec.expand_tag("arch").decode("utf-8")
+        arch = self.spec.expand_tag("arch")
         if _has_extension(self):
             self.set_passed(
                 "noarch" not in arch,

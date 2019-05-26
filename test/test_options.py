@@ -163,8 +163,7 @@ class TestOptions(FR_TestCase):
     def test_version(self):
         """ test --version option. """
         cmd = srcpath.REVIEW_PATH + " --version"
-        output = check_output(cmd, shell=True)
-        output = output.decode("utf-8")
+        output = check_output(cmd, shell=True, encoding="utf-8")
         self.assertIn("fedora-review", output)
         self.assertIn(VERSION, output)
 

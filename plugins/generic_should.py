@@ -263,7 +263,7 @@ class CheckFullVerReqSub(GenericShouldCheckBase):
         if len(self.spec.packages) == 1:
             self.set_passed(self.NA)
             return
-        if len(archs) == 1 and archs[0].decode("utf-8").lower() == "noarch":
+        if len(archs) == 1 and archs[0].lower() == "noarch":
             isa = ""
         else:
             isa = Mock.get_macro("%_isa", self.spec, self.flags)
@@ -305,7 +305,7 @@ class CheckIllegalSpecTags(GenericShouldCheckBase):
         for tag in ("Packager", "Vendor", "PreReq", "Copyright"):
             if not self.spec.find_re(r"^\s*" + tag + r"\s*:"):
                 continue
-            value = self.spec.expand_tag(tag).decode("utf-8")
+            value = self.spec.expand_tag(tag)
             if value:
                 passed = False
                 output += "Found : {}: {}\n".format(tag, value)
@@ -639,7 +639,7 @@ class CheckSupportAllArchs(GenericShouldCheckBase):
         build_ok = self.checks.checkdict["CheckBuild"].is_passed
 
         arch = self.spec.expand_tag("BuildArch")
-        noarch = arch and arch[0].decode("utf-8").lower() == "noarch"
+        noarch = arch and arch[0].lower() == "noarch"
         one_arch = self.spec.expand_tag("ExclusiveArch")
         if build_ok and (one_arch or noarch):
             self.set_passed(self.PASS)
