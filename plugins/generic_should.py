@@ -546,6 +546,91 @@ class CheckSourceUrl(GenericShouldCheckBase):
             self.set_passed(self.FAIL, output)
 
 
+class CheckSourceVerification(GenericShouldCheckBase):
+    """
+    Packages should verify signatures on source files if the upstream project
+    publishes signatures.
+    """
+
+    def __init__(self, base):
+        GenericShouldCheckBase.__init__(self, base)
+        self.url = (
+            "https://docs.fedoraproject.org/en-US/packaging-guidelines/"
+            "#_source_file_verification"
+        )
+        self.text = (
+            "Sources are verified with gpgverify first in %prep if upstream "
+            "publishes signatures."
+        )
+        self.type = "SHOULD"
+        self.automatic = True
+
+    def run(self):
+        # Search for occurrences of gpgverify in the whole spec except the
+        # changelog. This searches in the raw text, so it sees the SOURCEn
+        # macros.
+        hits_in_spec = self.spec.find_all_re(re.compile(r"%\{?gpgverify\}? "),
+                                             skip_changelog=True)
+
+        # Count the occurrences of gpgverify in the prep section, and check
+        # whether anything other than comments occurs before them. This
+        # searches in the macro-expanded text, so there's no need to look for
+        # "%dnl".
+        count_in_prep = 0
+        other_seen = False
+        other_before = False
+        command_pattern = re.compile(r"/gpgverify ")
+        comment_pattern = re.compile(r"^[ \t]*#")
+        for line in self.spec.get_section("prep"):
+            if comment_pattern.match(line) is None:
+                if command_pattern.search(line) is None:
+                    other_seen = True
+                else:
+                    count_in_prep += 1
+                    if other_seen:
+                        other_before = True
+        found_in_prep = count_in_prep > 0
+        found_elsewhere = len(hits_in_spec) > count_in_prep
+
+        # Find any source files that aren't passed to gpgverify.
+        unverified_source_numbers = []
+        if found_in_prep:
+            verified_source_numbers = set()
+            source_macro_pattern = re.compile(r"%\{?SOURCE(\d+)(\W|$)")
+            for line in hits_in_spec:
+                for match in source_macro_pattern.finditer(line):
+                    verified_source_numbers.add(int(match.group(1)))
+            digits_pattern = re.compile(r"\d+")
+            # get_all apparently returns the sources in reverse order, so
+            # reverse them back.
+            for source_tag in reversed(self.sources.get_all()):
+                number = int(digits_pattern.search(source_tag).group(0))
+                if not number in verified_source_numbers:
+                    unverified_source_numbers.append(repr(number))
+
+        # Report.
+        if (found_in_prep and not found_elsewhere and not other_before and
+            len(unverified_source_numbers) == 0):
+            self.set_passed(self.PASS)
+        else:
+            notes = []
+            if other_before:
+                notes.append("gpgverify is not the first command in %prep.")
+            if found_elsewhere:
+                notes.append("gpgverify occurs outside of %prep.")
+            elif not found_in_prep:
+                notes.append("gpgverify is not used.")
+            if len(unverified_source_numbers) == 1:
+                notes.append("Source " + unverified_source_numbers[0] +
+                             " is not passed to gpgverify.")
+            elif len(unverified_source_numbers) > 1:
+                listtext = (", ".join(unverified_source_numbers[0:-1]) +
+                            " and " + unverified_source_numbers[-1])
+                notes.append("Sources " + listtext +
+                             " are not passed to gpgverify.")
+            self.set_passed(self.PENDING, " ".join(notes))
+
+
 class CheckSpecAsInSRPM(GenericShouldCheckBase):
     """
     Not in guidelines, buth the spec in the spec URL should
