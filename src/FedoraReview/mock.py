@@ -175,15 +175,10 @@ class _Mock(HelpersMixin):
         config_opts = {}
         with open(path) as f:
             content = f.read()
-            content = re.sub(
-                r"include\((.*)\)", r"exec(open(\g<1>).read(), {}, locals())", content
-            )
-            content = [
-                line
-                for line in content.splitlines()
-                if line.find("config_opts['root']") >= 0
-            ]
-            config = compile(content[0], path, "exec")
+            content = re.sub(r'include\((.*)\)',
+                             r'exec(open(\g<1>).read(), {}, locals())',
+                             content)
+            config = compile(content, path, 'exec')
         exec(config)
         self.mock_root = config_opts["root"]
         if Settings.uniqueext:
