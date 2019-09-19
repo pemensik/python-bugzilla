@@ -1,3 +1,12 @@
+0.7.3
+=====
+- Blacken the codebase
+- Fix typo in man page
+- Deal with RPM header API change for Python 3 (#356)
+- Revert "Fix bug in which mock.py fails to parse the config file" (#359)
+- Add _setup_default_config_opts to initialize default config_opts (#307)
+- Added a check for source file verification
+
 0.7.2
 =====
 - Instead of bending linters to allow eval, stop using eval
