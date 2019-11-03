@@ -56,7 +56,7 @@ class FR_TestCase(unittest.TestCase):
     """ Common base class for all tests. """
 
     BUILDROOT = "fedora-%s-i386" % RELEASE
-    BASE_URL = "https://fedorahosted.org/releases/F/e/FedoraReview/"
+    BASE_URL = "https://releases.pagure.org/FedoraReview/"
 
     @staticmethod
     def abs_file_url(path):

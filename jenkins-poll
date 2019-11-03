@@ -7,7 +7,7 @@
 
 api_base='http://cloud.fedoraproject.org'
 branches='&branches=devel'
-repo_url='http://git.fedorahosted.org/git/FedoraReview.git'
+repo_url='https://pagure.io/FedoraReview.git'
 
 reply=$( wget -qO - \
          "$api_base/git/notifyCommit?url=$repo_url$branches" )
