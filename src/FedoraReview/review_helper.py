@@ -158,7 +158,7 @@ class ReviewHelper(object):
                     if checks == []:
                         continue
                     print("Group: " + group)
-                    for c in sorted(checks):
+                    for c in sorted(checks, key=lambda c: int(c.sort_key)):
                         print("    {}: {}".format(c.name, c.text))
                 print()
 
