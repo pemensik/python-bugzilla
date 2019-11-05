@@ -248,6 +248,8 @@ class ReviewHelper(object):
                     msg += " (logs in " + Settings.session_log + ")"
                 self.log.error(msg)
             rcode = err.exitcode
+        except SystemExit:
+            pass
         except BaseException:
             self.log.debug("Exception down the road...", exc_info=True)
             self.log.error(
