@@ -68,7 +68,7 @@ def _get_tag(paths):
     releases = [r.rsplit(".", 2)[0] for r in releases]
     if not len(set(releases)) == 1:
         return ""
-    match = re.search("(fc|el)[0-9][0-9]", releases[0])
+    match = re.search("(fc|el)[0-9][0-9]?", releases[0])
     return match.group() if match else ""
 
 
