@@ -23,6 +23,7 @@ Source0:    https://releases.pagure.org/FedoraReview/%{name}-%{version}%{?git_ta
 
 BuildArch:  noarch
 
+BuildRequires:  mock >= 1.4.16
 BuildRequires:  python3-beautifulsoup4
 BuildRequires:  python3-bugzilla
 BuildRequires:  python3-packaging
@@ -42,6 +43,8 @@ Requires:       %{_bindir}/licensecheck
 # We require DNF and the repoquery command
 Requires:       dnf
 Requires:       dnf-command(repoquery)
+# Ugh, we now require mock since we import modules from it...
+Requires:       mock >= 1.4.16
 
 # Let's be consistent with the name used on pagure.io
 Provides:       FedoraReview = %{version}-%{release}
