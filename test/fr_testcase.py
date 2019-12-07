@@ -37,7 +37,7 @@ from FedoraReview.review_helper import ReviewHelper
 
 STARTDIR = os.getcwd()
 
-VERSION = "0.7.3"
+VERSION = "0.7.4"
 
 RELEASE = "28"
 

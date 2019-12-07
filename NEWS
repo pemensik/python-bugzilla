@@ -1,3 +1,12 @@
+0.7.4
+=====
+- Handle `SystemExit` error separately from `BaseException`
+- Use `sort_key` attribute for sorting checks in `--display-checks`
+- Fix some URLs that were still pointing for old site
+- Directly call util.update_config_from_file
+- Remove _setup_default_config_opts not in use since previous commit
+- Mock: fix dist tag detection for el7/8
+
 0.7.3
 =====
 - Blacken the codebase
