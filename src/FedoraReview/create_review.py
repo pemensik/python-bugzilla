@@ -49,8 +49,7 @@ from bugzilla.rhbugzilla import RHBugzilla
 
 SETTINGS_FILE = os.path.join(os.environ["HOME"], ".config", "fedora-create-review")
 
-BUG_COMMENT = """
-Spec URL: %s
+BUG_COMMENT = """Spec URL: %s
 SRPM URL: %s
 
 Description:
