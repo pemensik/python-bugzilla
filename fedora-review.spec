@@ -13,7 +13,7 @@
 %global     build_nr %(echo "${BUILD_NUMBER:+.}${BUILD_NUMBER:-%%{nil\\}}")
 
 Name:       fedora-review
-Version:    0.7.4
+Version:    0.7.5
 Release:    1%{?build_nr}%{?git_tag}%{?dist}
 Summary:    Review tool for fedora rpm packages
 
@@ -150,6 +150,9 @@ mock --quiet -r fedora-28-i386 --uniqueext=hugo --init
 
 
 %changelog
+* Sun Feb 16 2020 Neal Gompa <ngompa13@gmail.com> - 0.7.5-1
+- New upstream release 0.7.5
+
 * Sat Dec 07 2019 Neal Gompa <ngompa13@gmail.com> - 0.7.4-1
 - New upstream release 0.7.4
 
