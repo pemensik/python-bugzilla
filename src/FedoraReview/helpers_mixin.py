@@ -23,7 +23,7 @@ Tools for helping Fedora package reviewers
 import logging
 import os.path
 import re
-from six.moves.urllib.request import FancyURLopener
+import urllib
 from subprocess import Popen, PIPE
 import hashlib
 
@@ -83,7 +83,7 @@ class HelpersMixin(object):
 
             socket.setdefaulttimeout(30)
 
-            istream = FancyURLopener().open(url)
+            istream = urllib.request.urlopen(url)
             if istream.getcode() and istream.getcode() != 200:
                 raise DownloadError(istream.getcode(), url)
             with open(path, "wb") as ostream:
