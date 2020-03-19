@@ -550,9 +550,9 @@ class _Mock(HelpersMixin):
         names = [r.rsplit("-", 2)[0] for r in basenames]
         rpm_names = " ".join(list(set(names)))
 
-        config = ""
+        config = "--enable-network"
         if Settings.mock_config:
-            config = "-r " + Settings.mock_config
+            config += " -r " + Settings.mock_config
         script = script.replace("@config@", config)
         script = script.replace("@rpm_names@", rpm_names)
         ok, output = _run_script(script)
