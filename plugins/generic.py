@@ -2128,7 +2128,11 @@ class CheckIfDepsDeprecated(GenericCheckBase):
                         break
             if requires_to_process:
                 pkgs.extend(deps.resolve(requires_to_process))
-            return set(pkgs)
+            pkgs = set(pkgs)
+            # Dirty workaround for pytest https://pagure.io/FedoraReview/issue/392
+            if "python3-pytest" in pkgs and "python3-pytest4" in pkgs:
+                pkgs.remove("python3-pytest4")
+            return pkgs
 
         pkg_deps = set()
         pkg_list = set()
