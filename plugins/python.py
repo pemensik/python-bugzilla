@@ -85,8 +85,6 @@ class CheckPythonX_Site(PythonCheckBase):
     %{python3_sitearch}/*
     %{python2_sitelib}/*
     %{python2_sitearch}/*
-    %{python_sitelib}/*
-    %{python_sitearch}/*
 
     https://pagure.io/packaging-committee/issue/782
 
@@ -104,11 +102,7 @@ class CheckPythonX_Site(PythonCheckBase):
     def run_on_applicable(self):
         has_python_site = False
         python_sitelib = re.compile(
-            rpm.expandMacro(r"^%{python_sitelib}\/\*$")
-            + "|"
-            + rpm.expandMacro(r"^%{python_sitearch}\/\*$")
-            + "|"
-            + rpm.expandMacro(r"^%{python2_sitelib}\/\*$")
+            rpm.expandMacro(r"^%{python2_sitelib}\/\*$")
             + "|"
             + rpm.expandMacro(r"^%{python2_sitearch}\/\*$")
             + "|"
