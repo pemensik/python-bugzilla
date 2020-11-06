@@ -1,0 +1,30 @@
+#!/usr/bin/python -tt
+# -*- coding: utf-8 -*-
+# vim: set expandtab: ts=4:sw=4:
+#
+# Script to run a fedora-create-review installation from wherever it is
+# located. Primarily intended to be able to run a test version
+# in parallel with the official one.
+#
+# Usage:
+#     $ ln -s $PWD/try-fedora-create-review ~/bin
+#     $ try-fedora-create-review <args>
+#
+# (C) 2011 - Alec Leamas
+
+from __future__ import print_function
+import os
+import os.path
+import sys
+
+main_dir = os.path.dirname(os.path.realpath(__file__))
+
+pkg_dir = os.path.join(main_dir, "src")
+sys.path.insert(0, pkg_dir)
+
+from FedoraReview import create_review  # noqa
+
+try:
+    create_review.ReviewRequest().main()
+except Exception as err:
+    print(err)
