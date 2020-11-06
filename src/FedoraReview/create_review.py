@@ -54,6 +54,8 @@ SRPM URL: %s
 
 Description:
 %s
+
+Fedora Account System Username: %s
 """
 
 # Initial simple logging stuff
@@ -217,7 +219,7 @@ class ReviewRequest(object):
                 review_type, self.info["name"], self.info["summary"]
             ),
             "comment": BUG_COMMENT
-            % (self.info["specurl"], self.info["srpmurl"], self.info["description"]),
+            % (self.info["specurl"], self.info["srpmurl"], self.info["description"], self.username),
             "rep_platform": "Unspecified",
             "bug_severity": "unspecified",
             "op_sys": "Unspecified",
