@@ -244,10 +244,11 @@ class ReviewRequest(object):
             return self.create_review_request(rename_request)
         return bug
 
-    def do_scratch_build(self, target="rawhide"):
-        """ Starts a scratch build on koji. """
-        print("Starting scratch build")
-        cmd = ["koji", "build", "--scratch", target, self.srpmfile]
+    def run_command(self, cmd):
+        """ Run a command and return the output
+
+        :arg cmd, the command to run
+        """
         self.log.debug(cmd)
         try:
             proc = Popen(
@@ -259,7 +260,14 @@ class ReviewRequest(object):
             output = proc.communicate()[0]
         except OSError as err:
             print("OSError : %s" % str(err))
+
         return (output, proc.returncode)
+
+    def do_scratch_build(self, target="rawhide"):
+        """ Starts a scratch build on koji. """
+        print("Starting scratch build")
+        cmd = ["koji", "build", "--scratch", target, self.srpmfile]
+        return run_command(cmd)
 
     def fill_urls(self):
         """ Fill the spec and src.rpm urls into the info table using the
@@ -388,18 +396,7 @@ class ReviewRequest(object):
             self.srpmfile,
             self.username + "@" + self.settings.upload_target,
         ]
-        self.log.debug(cmd)
-        try:
-            proc = Popen(
-                cmd,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                universal_newlines=True,
-            )
-            output = proc.communicate()[0]
-        except OSError as err:
-            print("OSError : %s" % str(err))
-        return (output, proc.returncode)
+        return self.run_command(cmd)
 
 
 def setup_parser():
