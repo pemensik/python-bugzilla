@@ -140,9 +140,9 @@ class Settings(object):
         attributes the default configuration with each available option.
         """
         self._dict = {
-                "bugzilla_api_key": "",
-                "bugzilla_username": "",
-                "upload_target": self.upload_target,
+            "bugzilla_api_key": "",
+            "bugzilla_username": "",
+            "upload_target": self.upload_target,
         }
         self.load_config(SETTINGS_FILE, "fedora-create-review")
 
@@ -219,7 +219,12 @@ class ReviewRequest(object):
                 review_type, self.info["name"], self.info["summary"]
             ),
             "comment": BUG_COMMENT
-            % (self.info["specurl"], self.info["srpmurl"], self.info["description"], self.username),
+            % (
+                self.info["specurl"],
+                self.info["srpmurl"],
+                self.info["description"],
+                self.username,
+            ),
             "rep_platform": "Unspecified",
             "bug_severity": "unspecified",
             "op_sys": "Unspecified",
@@ -251,12 +256,7 @@ class ReviewRequest(object):
         """
         self.log.debug(cmd)
         try:
-            proc = Popen(
-                cmd,
-                stdout=stdout,
-                stderr=stderr,
-                universal_newlines=True,
-            )
+            proc = Popen(cmd, stdout=stdout, stderr=stderr, universal_newlines=True,)
             output = proc.communicate()[0]
         except OSError as err:
             print("OSError : %s" % str(err))
@@ -307,7 +307,7 @@ class ReviewRequest(object):
             "short_desc_type": "allwordssubstr",
             "query_format": "advanced",
             "component": "Package Review",
-		}
+        }
         if self.settings.bugzilla_api_key:
             query["api_key"] = self.settings.bugzilla_api_key
         bugbz = self.bzclient.query(query)
@@ -351,7 +351,9 @@ class ReviewRequest(object):
                 self.username = input("FAS username: ")
 
         if self.settings.bugzilla_api_key:
-            self.bzclient = RHBugzilla(url="%s/xmlrpc.cgi" % bzurl, api_key=self.settings.bugzilla_api_key)
+            self.bzclient = RHBugzilla(
+                url="%s/xmlrpc.cgi" % bzurl, api_key=self.settings.bugzilla_api_key
+            )
         else:
             self.bzclient = RHBugzilla(url="%s/xmlrpc.cgi" % bzurl)
         self.srpmfile = os.path.expanduser(args.srpmfile)
