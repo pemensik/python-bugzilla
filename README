@@ -13,6 +13,15 @@ Like:
 - Generate review template with both manual & automated checks serving
   as a starting point for the review work.
 
+Another tool (fedora-create-review) is also included to automate the
+process of submitting a review request for a new package.
+
+It will:
+- starts a scratch build on koji
+- upload SRPM & SPEC onto fedorapeople
+- create the review request on bugzilla
+- and add a comment with a link to the scratch build on koji
+
 Contacts
 --------
 
@@ -63,6 +72,9 @@ After downloading (above) use try-fedora-review:
 
 To run from any directory, install try-fedora-review according to
 instructions in that script. update-version only needs to run once.
+
+A similar tool (try-fedora-create-review) is provided to do the same
+for fedora-create-review.
 
 
 Usage
