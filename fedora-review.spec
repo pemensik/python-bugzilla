@@ -27,6 +27,7 @@ BuildRequires:  mock >= 1.4.16
 BuildRequires:  python3-beautifulsoup4
 BuildRequires:  python3-bugzilla
 BuildRequires:  python3-packaging
+BuildRequires:  python3-urlgrabber
 BuildRequires:  python3-straight-plugin
 BuildRequires:  python3-devel
 BuildRequires:  python3-rpm
@@ -35,6 +36,7 @@ Requires:       fedora-packager
 Requires:       python3-beautifulsoup4
 Requires:       python3-bugzilla
 Requires:       python3-packaging
+Requires:       python3-urlgrabber
 Requires:       python3-straight-plugin
 Requires:       python3-rpm
 # licensecheck used to be in rpmdevtools, moved to devscripts later
