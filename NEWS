@@ -1,3 +1,13 @@
+0.7.6
+=====
+- Several improvements to fedora-create-review
+- Remove %{python_sitelib} and %{python_sitearch} in CheckPythonX_Site (#395)
+- Dirty workaround for pytest (#392)
+- Enable network for URL checks when running rpmlint on binary rpms
+- Use urllib instead of FancyURLopener
+- Escape $ in CheckCleanBuildroot.run regex
+- Fix html unescaped urls
+
 0.7.5
 =====
 - spec: Add mock as a dependency since we import stuff from it
