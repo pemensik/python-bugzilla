@@ -133,6 +133,9 @@ class Settings(object):
 
     # upload target
     upload_target = "@username@.fedorapeople.org:public_html/"
+    # bugzilla settings
+    bugzilla_api_key = ""
+    bugzilla_username = ""
 
     def __init__(self):
         """Constructor of the Settings object.
@@ -140,8 +143,8 @@ class Settings(object):
         attributes the default configuration with each available option.
         """
         self._dict = {
-            "bugzilla_api_key": "",
-            "bugzilla_username": "",
+            "bugzilla_api_key": self.bugzilla_api_key,
+            "bugzilla_username": self.bugzilla_username,
             "upload_target": self.upload_target,
         }
         self.load_config(SETTINGS_FILE, "fedora-create-review")
