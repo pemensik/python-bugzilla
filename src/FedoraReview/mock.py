@@ -27,6 +27,7 @@ import re
 import shlex
 from sysconfig import get_paths
 import mockbuild.util
+import mockbuild.config
 
 from glob import glob
 from subprocess import call, Popen, PIPE, STDOUT, CalledProcessError
@@ -177,7 +178,7 @@ class _Mock(HelpersMixin):
         # we need disable trace from mock.util to avoid a lot of spurious
         # messages which are send to stdout
         logging.getLogger("trace").propagate = 0
-        config_opts = mockbuild.util.load_config(mockdir, config, None, "unknown",  get_paths()['purelib'])
+        config_opts = mockbuild.config.load_config(mockdir, config, None, "unknown",  get_paths()['purelib'])
         config_opts['__jinja_expand'] = True
         self.mock_root = config_opts["root"]
         if Settings.uniqueext:
