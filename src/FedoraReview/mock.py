@@ -515,9 +515,8 @@ class _Mock(HelpersMixin):
         if hasattr(Settings, "mock_config") and Settings.mock_config:
             cmd.extend(["-r", Settings.mock_config])
         for option in shlex.split(self.get_mock_options()):
-            if option.startswith("--uniqueext"):
-                cmd.append(option)
-            if option.startswith("--configdir"):
+            allowed_options = ("--uniqueext", "--configdir", "--disable-plugin")
+            if option.startswith(allowed_options):
                 cmd.append(option)
         cmd.append("--init")
         self._run_cmd(cmd, "Init")
@@ -554,6 +553,7 @@ class _Mock(HelpersMixin):
         config = "--enable-network"
         if Settings.mock_config:
             config += " -r " + Settings.mock_config
+            config += " " + self.get_mock_options()
         script = script.replace("@config@", config)
         script = script.replace("@rpm_names@", rpm_names)
         ok, output = _run_script(script)

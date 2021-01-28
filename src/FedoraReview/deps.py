@@ -18,6 +18,7 @@
 """ Interface to package dependencies. """
 
 import subprocess
+import shlex
 
 try:
     from subprocess import check_output  # pylint: disable=E0611
@@ -33,7 +34,17 @@ def init():
     # Might be solvable, see
     # https://bugs.launchpad.net/ubuntu/+source/packagekit/+bug/1008106
     try:
-        check_output(["mock", "-r", Settings.mock_config, "-qn", "install", "dnf"])
+        check_output(
+            [
+                "mock",
+                "-r",
+                Settings.mock_config,
+                *shlex.split(Settings.mock_options),
+                "-qn",
+                "install",
+                "dnf"
+            ]
+        )
     except subprocess.CalledProcessError:
         Settings.get_logger().warning("Cannot install dnf, trouble ahead")
     try:
@@ -42,6 +53,7 @@ def init():
                 "mock",
                 "-r",
                 Settings.mock_config,
+                *shlex.split(Settings.mock_options),
                 "-qn",
                 "--enable-network",
                 "shell",
@@ -64,6 +76,7 @@ def list_deps(pkgs):
         "mock",
         "-r",
         Settings.mock_config,
+        *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
         "shell",
@@ -97,6 +110,7 @@ def list_provides(pkgs):
         "mock",
         "-r",
         Settings.mock_config,
+        *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
         "shell",
@@ -139,6 +153,7 @@ def resolve_one(req):
         "mock",
         "-r",
         Settings.mock_config,
+        *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
         "shell",
@@ -207,6 +222,7 @@ def list_owners(paths):
                 "mock",
                 "-r",
                 Settings.mock_config,
+                *shlex.split(Settings.mock_options),
                 "-qn",
                 "--enable-network",
                 "shell",
@@ -231,6 +247,7 @@ def list_owners(paths):
             "mock",
             "-r",
             Settings.mock_config,
+            *shlex.split(Settings.mock_options),
             "-qn",
             "--enable-network",
             "shell",
@@ -262,6 +279,7 @@ def list_paths(pkgs):
         "mock",
         "-r",
         Settings.mock_config,
+        *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
         "shell",
