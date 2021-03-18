@@ -26,7 +26,6 @@ import os.path
 import re
 import shlex
 from sysconfig import get_paths
-import mockbuild.util
 import mockbuild.config
 
 from glob import glob
