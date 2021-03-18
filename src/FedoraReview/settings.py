@@ -74,8 +74,6 @@ def _check_mock_ver():
 def _mock_options_default():
     """ Returns the default mock options """
     mock_opts = "--no-cleanup-after --no-clean"
-    if version.parse(_check_mock_ver()) >= version.parse("1.4.1"):
-        mock_opts = "--no-bootstrap-chroot %s" % mock_opts
     return mock_opts
 
 
