@@ -142,7 +142,7 @@ def resolve_one(req):
         "-qn",
         "--enable-network",
         "shell",
-        'dnf repoquery -C --whatprovides "' + req + '"',
+        'dnf repoquery -q -C --whatprovides "' + req + '"',
     ]
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
 
