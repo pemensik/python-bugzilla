@@ -109,20 +109,6 @@ class RubyCheckNotRequiresRubyAbi(RubyCheckBase):
         self.set_passed("ruby(abi)" not in br)
 
 
-class RubyCheckRequiresRubyRelease(RubyCheckBase):
-    """ Check if package requires ruby(release) """
-
-    def __init__(self, base):
-        RubyCheckBase.__init__(self, base)
-        self.url = _gl_fmt_uri({"section": "Ruby_Compatibility"})
-        self.text = "Package contains Requires: ruby(release)."
-        self.automatic = True
-
-    def run_on_applicable(self):
-        br = self.spec.get_requires()
-        self.set_passed("ruby(release)" in br)
-
-
 class RubyCheckBuildArchitecture(RubyCheckBase):
     """ Check if package is noarch """
 
@@ -210,6 +196,20 @@ class RubyCheckTestsNotRunByRake(RubyCheckBase):
         self.set_passed(rc)
 
 
+class RubyCheckRequiresRubyRelease(NonGemCheckBase):
+    """ Check if non-gem package requires ruby(release) """
+
+    def __init__(self, base):
+        NonGemCheckBase.__init__(self, base)
+        self.url = _gl_fmt_uri({"section": "Ruby_Compatibility"})
+        self.text = "Non-gem package contains Requires: ruby(release)."
+        self.automatic = True
+
+    def run_on_applicable(self):
+        br = self.spec.get_requires()
+        self.set_passed("ruby(release)" in br)
+
+
 class NonGemCheckUsesMacros(NonGemCheckBase):
     """ Check if spec files uses proper macros instead of hardcoding """
 
@@ -245,6 +245,20 @@ class NonGemCheckFilePlacement(NonGemCheckBase):
             "%{ruby_vendorlibdir}."
         )
         self.automatic = False
+
+
+class RubyCheckNotRequiresRubyRelease(GemCheckBase):
+    """ Check if gem package does not require ruby(release) """
+
+    def __init__(self, base):
+        GemCheckBase.__init__(self, base)
+        self.url = _gl_fmt_uri({"section": "Ruby_Compatibility"})
+        self.text = "Gem package does not contain Requires: ruby(release)."
+        self.automatic = True
+
+    def run_on_applicable(self):
+        br = self.spec.get_requires()
+        self.set_passed("ruby(release)" not in br)
 
 
 class GemCheckFilePlacement(GemCheckBase):
