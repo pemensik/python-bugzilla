@@ -424,7 +424,7 @@ class CheckDevelFilesInDevel(GenericCheckBase):
 
 
 class CheckDistTag(GenericCheckBase):
-    """ Disttag %{?dist} is present in Release: """
+    """ Disttag %{?dist} is present in Release:, if %autorelease is not used """
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -435,7 +435,7 @@ class CheckDistTag(GenericCheckBase):
 
     def run(self):
         rel_tags = self.spec.find_all_re(r"^Release\s*:")
-        found = in_list("%{?dist}", rel_tags)
+        found = in_list("%{?dist}", rel_tags) or in_list("%autorelease", rel_tags)
         if len(rel_tags) > 1:
             self.set_passed(found, "Multiple Release: tags found")
         elif not rel_tags:
