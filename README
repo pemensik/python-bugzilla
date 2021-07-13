@@ -13,8 +13,11 @@ Like:
 - Generate review template with both manual & automated checks serving
   as a starting point for the review work.
 
-Another tool (fedora-create-review) is also included to automate the
-process of submitting a review request for a new package.
+fedora-create-review: automate the process of submitting a review request
+---------------------------------------------------------------------
+
+Another tool included, is fedora-create-review. fedora-create-review is a tool
+to automate the process of submitting a review request for a new package.
 
 It will:
 - starts a scratch build on koji
