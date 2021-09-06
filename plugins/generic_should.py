@@ -679,28 +679,6 @@ class CheckSpecAsInSRPM(GenericShouldCheckBase):
         return
 
 
-class CheckSpecDescTranslation(GenericShouldCheckBase):
-    """
-    The description and summary sections in the package spec file
-    should contain translations for supported Non-English languages,
-    if available.
-    """
-
-    def __init__(self, base):
-        GenericShouldCheckBase.__init__(self, base)
-        self.url = (
-            "https://docs.fedoraproject.org/en-US"
-            "/packaging-guidelines/#_summary_and_description"
-        )
-        self.text = (
-            "Description and summary sections in the"
-            " package spec file contains translations"
-            " for supported Non-English languages, if available."
-        )
-        self.automatic = False
-        self.type = "SHOULD"
-
-
 class CheckSupportAllArchs(GenericShouldCheckBase):
     """
     The package should compile and build into binary rpms on
