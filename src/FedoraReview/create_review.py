@@ -455,7 +455,12 @@ def setup_parser():
     """
     Set the command line arguments.
     """
-    parser = argparse.ArgumentParser(prog="fedora-create-review")
+    parser = argparse.ArgumentParser(
+        prog="fedora-create-review",
+        description="Create a new Fedora package review ticket",
+        epilog="Please see `man fedora-create-review` for more information, such as how to use the configuration file.\n\n Please file bugs, feature requests, and pull requests at https://pagure.io/FedoraReview/."
+
+    )
     # General connection options
     parser.add_argument("specfile", help="Path to the spec file")
     parser.add_argument("srpmfile", help="Path to the src.rpm file")
