@@ -64,11 +64,17 @@ class BuildCheckBase(CheckBase):
 
         arg: filenames, list of filenames to run rpmlint on
         """
+
+        # Commented out: gives unused-rpmlintrc-filter error
+        """
         rpmlint_cfg = tempfile.NamedTemporaryFile(delete=False)
         rpmlint_cfg.write(b'addFilter("unknown-key")')
         rpmlint_cfg.close()
 
-        cmd = "rpmlint -f " + rpmlint_cfg.name + " " + " ".join(filenames)
+        cmd = "rpmlint --rpmlintrc " + rpmlint_cfg.name + " " + " ".join(filenames)
+        """
+
+        cmd = "rpmlint  " + " ".join(filenames)
         out = "Checking: "
         sep = "\n" + " " * len(out)
         out += sep.join([os.path.basename(f) for f in filenames])
@@ -76,7 +82,9 @@ class BuildCheckBase(CheckBase):
         out += self._run_cmd(cmd)
         out += "\n"
 
+        """
         os.unlink(rpmlint_cfg.name)
+        """
 
         with open("rpmlint.txt", "w") as f:
             f.write(out)

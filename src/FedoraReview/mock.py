@@ -44,7 +44,7 @@ from .review_error import ReviewError
 
 _RPMLINT_SCRIPT = (
     " mock  @config@ --chroot "
-    """ "echo 'rpmlint:'; rpmlint @rpm_names@; echo 'rpmlint-done:'" """
+    """ "echo 'rpmlint:'; rpmlint --installed @rpm_names@; echo 'rpmlint-done:'" """
 )
 
 
