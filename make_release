@@ -141,7 +141,7 @@ if [[ "$1" = '-b' || "$1" = '-q' ]]; then
     exit 0
 fi
 
-read -i 'n' -e -p "Do you want to upload file $source0 to fedorahosted? (y/n): "
+read -i 'n' -e -p "Do you want to upload file $source0 to fedorahosted? (y/N): "
 if [ "$REPLY" = "y" ];then
     scp "dist/$source0" fedorahosted.org:FedoraReview
     git tag $__version__
