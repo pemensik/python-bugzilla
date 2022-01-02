@@ -349,8 +349,8 @@ class ReviewRequest(object):
             print("\t", bug.url)
 
         if bugbz:
-            usr_inp = input("Do you want to proceed anyway? [Y/n]")
-            if usr_inp == "" or usr_inp.lower().startswith("n"):
+            usr_inp = input("Do you want to proceed anyway? [y/N]")
+            if not usr_inp.lower().startswith("y"):
                 raise FedoraCreateReviewError()
 
     def login_bz(self):
