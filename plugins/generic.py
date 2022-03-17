@@ -288,11 +288,11 @@ class CheckDaemonCompileFlags(GenericCheckBase):
 
         if not extra:
             self.set_passed(self.NA)
-        elif self.spec.find_re(r"[^# ]*%global\s+_hardened_build\s+1"):
-            self.set_passed(self.PASS, extra)
-        else:
-            extra += " and not %global _hardened_build"
+        elif self.spec.find_re(r"[^# ]*%undefine\s+_hardened_build"):
+            extra += " and %undefine _hardened_build"
             self.set_passed(self.FAIL, extra)
+        else:
+            self.set_passed(self.PASS, extra)
 
 
 class CheckDefattr(GenericCheckBase):
