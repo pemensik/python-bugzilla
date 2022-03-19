@@ -21,7 +21,6 @@ Spec file management.
 
 import re
 import sys
-from six.moves.urllib.parse import unquote
 
 import rpm
 
@@ -168,7 +167,9 @@ class SpecFile(object):
                 continue
             tag = srctype + str(num)
             try:
-                result[tag] = self.spec.sourceHeader.format(unquote(url))
+                # '%' has special meaning both in urls and Python format strings.
+                escaped = url.replace("%", "%%")
+                result[tag] = self.spec.sourceHeader.format(escaped)
             except Exception:
                 raise SpecParseReviewError("Cannot parse %s url %s" % (tag, url))
         return result
