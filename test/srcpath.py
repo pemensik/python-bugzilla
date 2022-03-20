@@ -20,14 +20,14 @@
 import os
 import sys
 
-from distutils.sysconfig import get_python_lib
+from sysconfig import get_path
 
 if os.path.exists("../src"):
     SRC_PATH = os.path.abspath("../src")
     REVIEW_PATH = os.path.abspath("../src/fedora-review")
     PLUGIN_PATH = os.path.abspath("..")
 else:
-    SRC_PATH = os.path.join(get_python_lib(), "FedoraReview")
+    SRC_PATH = os.path.join(get_path("purelib"), "FedoraReview")
     PLUGIN_PATH = SRC_PATH
     REVIEW_PATH = "/usr/bin/fedora-review"
 assert os.path.exists(SRC_PATH), "Can't find src path"

@@ -1,5 +1,5 @@
-# sitelib for noarch packages, sitearch for others (remove the unneeded one)
-%{!?python_sitelib: %global python_sitelib %(%{__python} -c "from distutils.sysconfig import get_python_lib; print(get_python_lib())")}
+# sitelib for noarch packages
+%{!?python_sitelib: %global python_sitelib %(%{__python} -c "from sysconfig import get_path; print(get_path("purelib"))")}
 
 %undefine _hardened_build
 
