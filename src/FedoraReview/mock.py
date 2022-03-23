@@ -174,6 +174,9 @@ class _Mock(HelpersMixin):
         # messages which are send to stdout
         logging.getLogger("trace").propagate = 0
         config_opts = mockbuild.config.simple_load_config(config)
+        # tmpfs plugin needs to be disabled, otherwise the chroot will be wiped after the build
+        # and we are going to work there
+        config_opts['plugin_conf']['tmpfs_enable'] = False
         self.mock_root = config_opts["root"]
         if Settings.uniqueext:
             self.mock_root += Settings.uniqueext
