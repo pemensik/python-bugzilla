@@ -167,18 +167,13 @@ class _Mock(HelpersMixin):
         config = "default"
         if Settings.mock_config:
             config = Settings.mock_config
-        mockdir = Settings.configdir if Settings.configdir else "/etc/mock"
-        path = (
-            os.path.join(mockdir, config + ".cfg")
-            if not config.endswith(".cfg")
-            else os.path.join(mockdir, config)
-        )
+        if Settings.configdir:
+            mockbuild.constants.MOCKCONFDIR = Settings.configdir
 
         # we need disable trace from mock.util to avoid a lot of spurious
         # messages which are send to stdout
         logging.getLogger("trace").propagate = 0
-        config_opts = mockbuild.config.load_config(mockdir, config, None, "unknown",  get_paths()['purelib'])
-        config_opts['__jinja_expand'] = True
+        config_opts = mockbuild.config.simple_load_config(config)
         self.mock_root = config_opts["root"]
         if Settings.uniqueext:
             self.mock_root += Settings.uniqueext
