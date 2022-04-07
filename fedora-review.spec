@@ -24,6 +24,7 @@ Source0:    https://releases.pagure.org/FedoraReview/%{name}-%{version}%{?git_ta
 BuildArch:  noarch
 
 BuildRequires:  mock >= 3.0
+BuildRequires:  python3-setuptools
 BuildRequires:  python3-beautifulsoup4
 BuildRequires:  python3-bugzilla
 BuildRequires:  python3-packaging
