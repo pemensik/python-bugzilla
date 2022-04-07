@@ -1,3 +1,31 @@
+0.8.0
+=====
+- spec: Add build dependency to setuptools
+- More correct "mock failed" error message
+- disable mock's tmpfs plugin
+- fix loading config file of Mock
+- Migrate away from distutils
+- Retain url encoding when parsing specfile Source urls
+- Remove CheckSpecDescTranslation
+- Fix hardened build check
+- docs: tweak usage docs for fedora-create-review
+- docs: add config info for fedora-create-review
+- Fix prompt for existing reviews
+- Fix default SSH upload target
+- Fix capitalization of yes/no prompts
+- Revert a temporary fix for mock >= 1.4.1 of 2017
+- mockbuild.util was replaced by mockbuild.config
+- Fix CheckOwnDirs recursion through subpackages
+- Allow saying 'gem install' in a Ruby spec comment
+- Fix ruby check for 'ruby(release)'
+- Properly propagate mock options to all calls
+- Allow using Release: %autorelease
+- Silence dnf repoquery output when resolving dependencies
+- Remove CheckInfoInstall.
+- Add fix for rhbz#1903589
+- create-review: ensure optional keys are initialized in Settings
+- spec: Add urlgrabber as a dependency
+
 0.7.6
 =====
 - Several improvements to fedora-create-review
