@@ -243,16 +243,13 @@ class ReviewRequest(object):
                 + "\n\n This is a Rename request for the former package '%s'"
                 % rename_request
             )
-        if self.settings.bugzilla_api_key:
-            data["api_key"] = self.settings.bugzilla_api_key
         self.log.debug("bz.createbug(%s)", data)
         try:
             bug = self.bzclient.createbug(**data)
             bug.refresh()
         except Fault as ex:
             print(ex)
-            self.login_bz()
-            return self.create_review_request(rename_request)
+            raise("Fail to create Bugzilla bug")
         return bug
 
     def run_command(self, cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE):
@@ -338,8 +335,6 @@ class ReviewRequest(object):
             "query_format": "advanced",
             "component": "Package Review",
         }
-        if self.settings.bugzilla_api_key:
-            query["api_key"] = self.settings.bugzilla_api_key
         bugbz = self.bzclient.query(query)
 
         if bugbz:
@@ -385,7 +380,9 @@ class ReviewRequest(object):
                 url="%s/xmlrpc.cgi" % bzurl, api_key=self.settings.bugzilla_api_key
             )
         else:
-            self.bzclient = RHBugzilla(url="%s/xmlrpc.cgi" % bzurl)
+            print("Could not find Bugzilla API Key. To create a new API Key: https://bugzilla.redhat.com/userprefs.cgi?tab=apikey")
+            self.settings.bugzilla_api_key = input("Bugzilla API Key: ")
+            self.bzclient = RHBugzilla(url="%s/xmlrpc.cgi" % bzurl, api_key=self.settings.bugzilla_api_key)
         self.srpmfile = os.path.expanduser(args.srpmfile)
         self.specfile = os.path.expanduser(args.specfile)
         self.spec = rpm.spec(self.specfile)
