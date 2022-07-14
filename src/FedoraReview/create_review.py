@@ -121,6 +121,21 @@ def add_comment_build(output_build, bug):
     bug.addcomment(comment)
 
 
+def add_comment_copr_build(output_build, bug):
+    """ Retrieve the link to the Copr build from the output of the
+    copr-cli command and add a comment with this link on the review
+    request.
+    """
+    print("Adding comment about the Copr build")
+    url = None
+    for line in output_build.split("\n"):
+        if "https://copr.fedorainfracloud.org" in line:
+            url = line.strip()
+            break
+    comment = "This package built on Copr and review templates: %s" % url
+    bug.addcomment(comment)
+
+
 class FedoraCreateReviewError(Exception):
     """ Generic Exception class used for the exception thrown in this
     project. """
@@ -283,6 +298,47 @@ class ReviewRequest(object):
             return self.run_command(cmd)
         else:
             raise FedoraCreateReviewError("Failed to acquire a valid Kerberos ticket")
+    
+    def check_copr_config(self):
+        """ Check if Copr config file exists. """
+        cmd = ["copr-cli", "whoami"]
+        output, returncode = self.run_command(cmd)
+        prompt = "Log into the Copr web interface and get your API token at the https://copr.fedorainfracloud.org/api/\n"
+        prompt += "Save your token to ~/.config/copr"
+        if returncode != 0:
+            raise FedoraCreateReviewError("Failed to read Copr config: \n" + output + "\n" + prompt)
+        if "None" in output:
+            raise FedoraCreateReviewError("Failed to read Copr config: \n" + prompt)
+
+    def check_copr_proj_exist(self, proj):
+        """ Check if a Copr project already exists. """
+        cmd = ["copr-cli", "list"]
+        output, returncode = self.run_command(cmd)
+        if returncode != 0:
+            raise FedoraCreateReviewError("Failed to get all Copr projects: \n" + output)
+        return f"Name: {proj}" in output
+
+    def create_copr_project(self, proj, chroots):
+        """ Create a new Copr project. """
+        if len(chroots) == 0:
+            raise FedoraCreateReviewError("Failed to create Copr project without chroots, use '--chroot chroot' to specify chroots.")
+        cmd = ["copr-cli", "create", proj, "--fedora-review"]
+        for chroot in chroots:
+            cmd.append("--chroot")
+            cmd.append(chroot)
+        output, returncode = self.run_command(cmd)
+        if returncode != 0:
+            raise FedoraCreateReviewError(f"Failed to create Copr project {proj} with chroots {chroots}: \n" + output)
+        print(f"Create Copr project {proj} with chroots {chroots}")
+
+    def do_copr_build(self, proj, chroots):
+        """ Starts a build on Copr. """
+        self.check_copr_config()
+        if not self.check_copr_proj_exist(proj=proj):
+            self.create_copr_project(proj=proj, chroots=chroots)
+        print("Starting Copr build")
+        cmd = ["copr-cli", "build", proj, self.srpmfile]
+        return self.run_command(cmd)
 
     def _expand_placeholders(self, uri):
         """Fill in placeholders."""
@@ -390,6 +446,10 @@ class ReviewRequest(object):
             (output_build, returncode) = self.do_scratch_build(target=args.koji_target)
             if returncode != 0:
                 raise FedoraCreateReviewError("Koji build error: \n " + output_build)
+        if args.copr_proj is not None:
+            (output_copr_build, returncode) = self.do_copr_build(proj=args.copr_proj, chroots=args.chroots)
+            if returncode != 0:
+                raise FedoraCreateReviewError("Copr build error: \n " + output_copr_build)
         self.info["summary"] = self.retrieve_summary()
         self.info["description"] = self.retrieve_description()
         self.info["name"] = self.retrieve_name()
@@ -401,6 +461,8 @@ class ReviewRequest(object):
         bug = self.create_review_request(args.rename_request)
         if not args.no_build:
             add_comment_build(output_build, bug)
+        if args.copr_proj is not None:
+            add_comment_copr_build(output_copr_build, bug)
         print("Review created at: {}/show_bug.cgi?id={}".format(bzurl, bug.id))
         print(bug)
 
@@ -469,6 +531,18 @@ def setup_parser():
         "--koji-target",
         default="rawhide",
         help="Target for the koji scratch build (default: rawhide)",
+    )
+    parser.add_argument(
+        "--copr",
+        dest="copr_proj",
+        help="Copr project to build, can be an existing one or a new one"
+    )
+    parser.add_argument(
+        "--chroot",
+        dest="chroots",
+        action="append",
+        default=[],
+        help="Chroots for creating new Copr project"
     )
     parser.add_argument(
         "--test",
