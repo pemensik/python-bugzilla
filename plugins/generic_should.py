@@ -581,7 +581,7 @@ class CheckSourceVerification(GenericShouldCheckBase):
         other_before = False
         command_pattern = re.compile(r"/gpgverify ")
         comment_pattern = re.compile(r"^[ \t]*#")
-        for line in self.spec.get_section("prep"):
+        for line in self.spec.get_section("prep") or []:
             if comment_pattern.match(line) is None:
                 if command_pattern.search(line) is None:
                     other_seen = True
