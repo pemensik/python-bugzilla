@@ -22,7 +22,6 @@ Tools for helping Fedora package reviewers
 
 import os.path
 import shutil
-
 from glob import glob
 from subprocess import call
 

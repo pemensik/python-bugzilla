@@ -5,11 +5,11 @@
 # pylint: disable=C0103
 
 
-import re
 import os
-from six.moves.urllib.request import urlopen
+import re
 
 import rpm
+from six.moves.urllib.request import urlopen
 
 from FedoraReview import CheckBase, RegistryBase
 

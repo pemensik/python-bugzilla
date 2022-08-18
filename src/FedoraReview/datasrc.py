@@ -21,7 +21,6 @@ a filelist.
 import os
 import os.path
 import re
-
 from abc import ABCMeta, abstractmethod
 from fnmatch import fnmatch
 from glob import glob

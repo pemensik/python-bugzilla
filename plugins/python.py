@@ -2,6 +2,7 @@
 """ Python package tests """
 
 import re
+
 import rpm
 
 from FedoraReview import CheckBase, RegistryBase

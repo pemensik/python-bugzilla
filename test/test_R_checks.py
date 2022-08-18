@@ -22,14 +22,14 @@ Unit checks for automatic test of fedora R review guidelines
 
 import os
 import sys
-import unittest2 as unittest
 
 import srcpath  # pylint: disable=W0611
+import unittest2 as unittest
+from fr_testcase import FAST_TEST, FR_TestCase
+
 from FedoraReview.checks import Checks
 from FedoraReview.name_bug import NameBug
 from FedoraReview.spec_file import SpecFile
-
-from fr_testcase import FR_TestCase, FAST_TEST
 
 
 class TestRChecks(FR_TestCase):

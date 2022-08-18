@@ -20,15 +20,15 @@
 Tools for helping Fedora package reviewers
 """
 
+import hashlib
 import logging
 import os.path
 import re
 import urllib
-from subprocess import Popen, PIPE
-import hashlib
+from subprocess import PIPE, Popen
 
-from .settings import Settings
 from .review_error import ReviewError
+from .settings import Settings
 
 
 class DownloadError(ReviewError):

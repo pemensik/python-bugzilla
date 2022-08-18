@@ -23,9 +23,9 @@ from glob import glob
 
 from six.moves.urllib.parse import urlparse
 
+from .abstract_bug import AbstractBug
 from .review_dirs import ReviewDirs
 from .settings import Settings
-from .abstract_bug import AbstractBug
 
 
 class NameBug(AbstractBug):

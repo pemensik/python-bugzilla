@@ -23,7 +23,6 @@
 import os.path
 import sys
 
-
 # Load from site lib
 from sysconfig import get_path
 

@@ -2,6 +2,7 @@
 """ Checks for ruby and rubygem packages."""
 
 import re
+
 import rpm
 
 from FedoraReview import CheckBase, Mock, RegistryBase

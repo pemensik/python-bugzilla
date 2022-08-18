@@ -20,6 +20,7 @@ Binary rpm file management.
 """
 
 import os
+
 import rpm
 
 from .mock import Mock

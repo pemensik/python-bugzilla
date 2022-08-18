@@ -20,14 +20,14 @@
 Tools for helping Fedora package reviewers
 """
 
-from .check_base import AbstractCheck, GenericCheck, CheckBase
+from .check_base import AbstractCheck, CheckBase, GenericCheck
 from .mock import Mock
-from .review_error import ReviewError
-from .review_dirs import ReviewDirs
 from .registry import AbstractRegistry, RegistryBase
+from .review_dirs import ReviewDirs
+from .review_error import ReviewError
 from .rpm_file import RpmFile
 from .settings import Settings
-from .version import __version__, BUILD_ID, BUILD_DATE, BUILD_FULL
+from .version import BUILD_DATE, BUILD_FULL, BUILD_ID, __version__
 from .xdg_dirs import XdgDirs
 
 # vim: set expandtab ts=4 sw=4:

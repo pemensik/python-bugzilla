@@ -3,7 +3,7 @@
 
 import re
 
-from FedoraReview import CheckBase, Mock, RpmFile, RegistryBase
+from FedoraReview import CheckBase, Mock, RegistryBase, RpmFile
 
 
 class Registry(RegistryBase):

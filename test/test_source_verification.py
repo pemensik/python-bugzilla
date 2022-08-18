@@ -19,14 +19,16 @@
 unit tests of CheckSourceVerification
 """
 
-import os, sys, logging
-import unittest2 as unittest
+import logging
+import os
+import sys
 from glob import glob
 
 import srcpath
-from FedoraReview.name_bug import NameBug
-
+import unittest2 as unittest
 from fr_testcase import FR_TestCase
+
+from FedoraReview.name_bug import NameBug
 
 
 class TestSourceVerification(FR_TestCase):

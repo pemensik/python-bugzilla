@@ -25,15 +25,13 @@ import os.path
 import re
 import sys
 
-import unittest2 as unittest
-
 import srcpath  # pylint: disable=W0611
-from FedoraReview.name_bug import NameBug
-from FedoraReview.spec_file import SpecFile
+import unittest2 as unittest
+from fr_testcase import FR_TestCase
 
 from FedoraReview import Mock, Settings
-
-from fr_testcase import FR_TestCase
+from FedoraReview.name_bug import NameBug
+from FedoraReview.spec_file import SpecFile
 
 
 class TestRegressions(FR_TestCase):

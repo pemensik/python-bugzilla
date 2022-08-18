@@ -18,9 +18,9 @@ Tools for helping Fedora package reviewers
 """
 import os.path
 
-from .url_bug import UrlBug
-from .settings import Settings
 from .abstract_bug import AbstractBug
+from .settings import Settings
+from .url_bug import UrlBug
 
 
 class BugzillaBug(UrlBug):

@@ -5,8 +5,8 @@ In any case, exec this file, providing symbols defined
 there on module level, redefining the 'unknown' defaults.
 """
 
-import os.path
 import os
+import os.path
 import socket
 
 try:

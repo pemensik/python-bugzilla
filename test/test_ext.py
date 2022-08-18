@@ -23,15 +23,14 @@ Unit tests for utilities
 
 import os
 import sys
-import unittest2 as unittest
-
 from subprocess import check_call
 
 import srcpath  # pylint: disable=W0611
+import unittest2 as unittest
+from fr_testcase import FR_TestCase
+
 from FedoraReview.checks import Checks
 from FedoraReview.name_bug import NameBug
-
-from fr_testcase import FR_TestCase
 
 
 class TestExt(FR_TestCase):

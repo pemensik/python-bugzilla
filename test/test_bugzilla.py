@@ -24,13 +24,12 @@ Unit tests for bugzilla bug handling
 import os
 import os.path
 import sys
-import unittest2 as unittest
 
 import srcpath  # pylint: disable=W0611
+import unittest2 as unittest
+from fr_testcase import NO_NET, FR_TestCase
 
 from FedoraReview.bugzilla_bug import BugzillaBug
-
-from fr_testcase import FR_TestCase, NO_NET
 
 
 class TestBugzilla(FR_TestCase):

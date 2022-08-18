@@ -20,17 +20,18 @@ Tool to generate review from a COPR build.
 
 from __future__ import print_function
 
-from six.moves.urllib.request import urlopen
 import json
-import sys
-import re
 import os
 import platform
+import re
+import sys
 
-from .url_bug import UrlBug
-from .review_error import ReviewError
+from six.moves.urllib.request import urlopen
+
 from .review_dirs import ReviewDirs
+from .review_error import ReviewError
 from .settings import Settings
+from .url_bug import UrlBug
 
 COPR_API_URL_TEMPLATE = "https://copr.fedoraproject.org/api/coprs/build/{}/"
 

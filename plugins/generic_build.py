@@ -34,11 +34,16 @@ import subprocess
 import sys
 import tempfile
 
-
 import FedoraReview.deps as deps
-from FedoraReview import CheckBase, Mock, ReviewDirs, Settings
-from FedoraReview import RegistryBase, ReviewError
-from FedoraReview.version import __version__, BUILD_ID, BUILD_DATE
+from FedoraReview import (
+    CheckBase,
+    Mock,
+    RegistryBase,
+    ReviewDirs,
+    ReviewError,
+    Settings,
+)
+from FedoraReview.version import BUILD_DATE, BUILD_ID, __version__
 
 
 class Registry(RegistryBase):

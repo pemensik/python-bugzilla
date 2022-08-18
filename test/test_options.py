@@ -24,25 +24,23 @@ Unit tests for bugzilla bug handling
 import os
 import os.path
 import sys
-
 from glob import glob
-import unittest2 as unittest
 
 import srcpath  # pylint: disable=W0611
+import unittest2 as unittest
 
 try:
     from subprocess import check_output
 except ImportError:
     from FedoraReview.el_compat import check_output
 
-from FedoraReview import Mock, Settings
+from fr_testcase import FAST_TEST, NO_NET, RELEASE, VERSION, FR_TestCase
 
-from FedoraReview.checks import Checks
+from FedoraReview import Mock, Settings
 from FedoraReview.bugzilla_bug import BugzillaBug
+from FedoraReview.checks import Checks
 from FedoraReview.name_bug import NameBug
 from FedoraReview.url_bug import UrlBug
-
-from fr_testcase import FR_TestCase, NO_NET, FAST_TEST, VERSION, RELEASE
 
 
 class TestOptions(FR_TestCase):

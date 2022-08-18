@@ -20,19 +20,20 @@
 
 
 from __future__ import print_function
+
 import argparse
+import errno
 import grp
 import logging
-import errno
 import os
 import os.path
 import re
 import subprocess
 import sys
 
-from packaging import version
 from dnf.rpm import basearch
 from hawkey import detect_arch
+from packaging import version
 
 from . import ansi
 from .review_error import ReviewError

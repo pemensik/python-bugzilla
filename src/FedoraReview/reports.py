@@ -21,14 +21,13 @@
 """ Functions to create the xml report. """
 
 import os.path
-import xml.etree.ElementTree as ET
 import xml.dom.minidom
-
+import xml.etree.ElementTree as ET
 from glob import glob
 
 from .review_dirs import ReviewDirs
 from .settings import Settings
-from .version import __version__, BUILD_FULL
+from .version import BUILD_FULL, __version__
 
 # pylint: disable=W0611
 try:

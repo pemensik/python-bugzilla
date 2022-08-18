@@ -25,7 +25,7 @@ import shutil
 
 from six.moves.urllib.parse import urlparse
 
-from .helpers_mixin import HelpersMixin, DownloadError
+from .helpers_mixin import DownloadError, HelpersMixin
 from .review_dirs import ReviewDirs
 from .review_error import ReviewError
 from .settings import Settings

@@ -19,10 +19,9 @@
 """ Autotools SHOULD checks, default Generic group. """
 
 import textwrap
-from subprocess import Popen, PIPE
+from subprocess import PIPE, Popen
 
 from FedoraReview import CheckBase, RegistryBase, ReviewDirs
-
 
 #######################################
 # STILL COMMONLY USED OBSOLETE MACROS #

@@ -17,8 +17,8 @@
 
 """ Interface to package dependencies. """
 
-import subprocess
 import shlex
+import subprocess
 
 try:
     from subprocess import check_output  # pylint: disable=E0611

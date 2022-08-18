@@ -21,10 +21,10 @@
 """ Basic definitions: AbstractCheck + descendants, TestResult.  """
 
 import re
-from six.moves import StringIO
-
 from abc import ABCMeta, abstractmethod
 from textwrap import TextWrapper
+
+from six.moves import StringIO
 
 from .helpers_mixin import HelpersMixin
 

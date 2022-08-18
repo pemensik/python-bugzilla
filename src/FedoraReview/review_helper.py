@@ -23,6 +23,7 @@ Tools for helping Fedora package reviewers
 """
 
 from __future__ import print_function
+
 import os.path
 import sys
 import time
@@ -31,16 +32,15 @@ from . import ansi
 from .bugzilla_bug import BugzillaBug
 from .check_base import SimpleTestResult
 from .checks import Checks, ChecksLister
+from .copr_bug import CoprBug
 from .mock import Mock
 from .name_bug import NameBug
+from .reports import write_xml_report
 from .review_dirs import ReviewDirs
 from .review_error import ReviewError, SpecParseReviewError
 from .settings import Settings
 from .url_bug import UrlBug
-from .copr_bug import CoprBug
-from .version import __version__, BUILD_FULL
-from .reports import write_xml_report
-
+from .version import BUILD_FULL, __version__
 
 _EXIT_MESSAGE = """\
 fedora-review is automated tool, but *YOU* are responsible for manually

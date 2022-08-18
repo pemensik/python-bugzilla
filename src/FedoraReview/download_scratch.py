@@ -4,9 +4,11 @@
 """ Download a scrath build from koji. """
 
 from __future__ import print_function
+
 import optparse
 import os
 import sys
+
 import koji
 import urlgrabber
 import urlgrabber.progress

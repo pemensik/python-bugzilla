@@ -31,21 +31,21 @@ The idea is:
 """
 
 from __future__ import print_function
+
 import argparse
 import getpass
 import logging
 import os
-import rpm
 import stat
 import subprocess
-from subprocess import Popen, check_output
 import sys
+from subprocess import Popen, check_output
 
+import rpm
 import six.moves.configparser
+from bugzilla.rhbugzilla import RHBugzilla
 from six.moves import input
 from six.moves.xmlrpc_client import Fault
-
-from bugzilla.rhbugzilla import RHBugzilla
 
 SETTINGS_FILE = os.path.join(os.environ["HOME"], ".config", "fedora-create-review")
 

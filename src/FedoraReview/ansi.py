@@ -16,8 +16,8 @@
 #
 
 """ ANSI colored terminal output support """
-import sys
 import curses
+import sys
 
 # pylint: disable=W1401
 # pylint: disable=bad-whitespace

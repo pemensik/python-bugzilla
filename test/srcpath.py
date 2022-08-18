@@ -19,7 +19,6 @@
 
 import os
 import sys
-
 from sysconfig import get_path
 
 if os.path.exists("../src"):

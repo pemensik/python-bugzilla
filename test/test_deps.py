@@ -22,12 +22,11 @@ Unit tests for bugzilla bug handling
 """
 
 
-import unittest2 as unittest
-
 import srcpath  # pylint: disable=W0611
-import FedoraReview.deps as deps
-
+import unittest2 as unittest
 from fr_testcase import FEDORA
+
+import FedoraReview.deps as deps
 
 DEPLIST_OK = {
     "bash",

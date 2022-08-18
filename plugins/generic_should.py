@@ -18,18 +18,16 @@
 
 """  Generic SHOULD  and EXTRA checks. """
 
-import os.path
 import os
+import os.path
 import re
-
 from glob import glob
-from subprocess import Popen, PIPE
+from subprocess import PIPE, Popen
 
 import rpm
 
-from FedoraReview import CheckBase, Mock, ReviewDirs
 from FedoraReview import ReviewError  # pylint: disable=W0611
-from FedoraReview import RegistryBase, Settings
+from FedoraReview import CheckBase, Mock, RegistryBase, ReviewDirs, Settings
 
 from .generic import in_list
 

@@ -23,18 +23,17 @@ This module contains misc helper funtions and classes
 import os
 import sys
 import time
-
 from operator import attrgetter
+
 from straight.plugin import load  # pylint: disable=F0401
 
-from .datasrc import RpmDataSource, BuildFilesSource, SourcesDataSource
-from .settings import Settings
-from .srpm_file import SRPMFile
-from .spec_file import SpecFile
+from .datasrc import BuildFilesSource, RpmDataSource, SourcesDataSource
+from .reports import write_template, write_xml_report
 from .review_error import ReviewError
+from .settings import Settings
+from .spec_file import SpecFile
+from .srpm_file import SRPMFile
 from .xdg_dirs import XdgDirs
-from .reports import write_xml_report, write_template
-
 
 _BATCH_EXCLUDED = (
     "CheckBuild,CheckPackageInstalls,CheckRpmlintInstalled,"

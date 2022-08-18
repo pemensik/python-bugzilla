@@ -23,16 +23,15 @@ import os
 import os.path
 import re
 from glob import glob
-from six import BytesIO
-from subprocess import Popen, PIPE, CalledProcessError
+from subprocess import PIPE, CalledProcessError, Popen
 
 import rpm
-from FedoraReview.el_compat import check_output
-from FedoraReview import CheckBase, Mock, ReviewDirs
-from FedoraReview import ReviewError  # pylint: disable=W0611
-from FedoraReview import RegistryBase, Settings
+from six import BytesIO
 
 import FedoraReview.deps as deps
+from FedoraReview import ReviewError  # pylint: disable=W0611
+from FedoraReview import CheckBase, Mock, RegistryBase, ReviewDirs, Settings
+from FedoraReview.el_compat import check_output
 
 _DIR_SORT_KEY = "30"
 _LICENSE_SORT_KEY = "20"
@@ -1558,6 +1557,7 @@ class CheckNoNameConflict(GenericCheckBase):
 
     def run(self):
         import json
+
         import pycurl
         from six.moves.urllib.parse import urlencode
 

@@ -24,10 +24,10 @@ import sys
 
 import rpm
 
+from .mock import Mock
 from .review_error import ReviewError, SpecParseReviewError
 from .rpm_compat import spec
 from .settings import Settings
-from .mock import Mock
 
 
 def _lines_in_string(s, raw):

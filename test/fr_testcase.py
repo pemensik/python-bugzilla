@@ -21,16 +21,17 @@ Base class for FedoraReview tests
 """
 
 from __future__ import print_function
+
 import os
 import os.path
 import shutil
 import subprocess
 import sys
-import unittest2 as unittest
-
-from six.moves.urllib.request import urlopen
 
 import srcpath  # pylint: disable=W0611
+import unittest2 as unittest
+from six.moves.urllib.request import urlopen
+
 from FedoraReview import Mock, ReviewDirs, Settings
 from FedoraReview.checks import Checks
 from FedoraReview.review_helper import ReviewHelper

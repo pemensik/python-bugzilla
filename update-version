@@ -7,8 +7,9 @@
 #    $ ln -s ../../update-version post-commit
 
 from __future__ import print_function
-import os.path
+
 import os
+import os.path
 import sys
 
 here = os.path.dirname(os.path.realpath(__file__))

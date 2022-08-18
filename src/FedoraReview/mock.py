@@ -25,11 +25,11 @@ import os
 import os.path
 import re
 import shlex
-from sysconfig import get_paths
-import mockbuild.config
-
 from glob import glob
-from subprocess import call, Popen, PIPE, STDOUT, CalledProcessError
+from subprocess import PIPE, STDOUT, CalledProcessError, Popen, call
+from sysconfig import get_paths
+
+import mockbuild.config
 
 try:
     from subprocess import check_output  # pylint: disable=E0611
@@ -38,9 +38,8 @@ except ImportError:
 
 from .helpers_mixin import HelpersMixin
 from .review_dirs import ReviewDirs
-from .settings import Settings
 from .review_error import ReviewError
-
+from .settings import Settings
 
 _RPMLINT_SCRIPT = (
     " mock  @config@ --chroot "

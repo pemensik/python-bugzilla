@@ -20,10 +20,9 @@ Test module registration support
 """
 import inspect
 
-
 from .review_error import ReviewError
 from .settings import Settings
-from .version import __version__, BUILD_ID
+from .version import BUILD_ID, __version__
 
 
 class _Flag(object):

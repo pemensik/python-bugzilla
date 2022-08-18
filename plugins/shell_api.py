@@ -25,13 +25,10 @@ import os
 import os.path
 import re
 import shutil
-
 from glob import glob
-from subprocess import Popen, PIPE
+from subprocess import PIPE, Popen
 
-from FedoraReview import AbstractRegistry, GenericCheck
-from FedoraReview import ReviewDirs, Settings, XdgDirs
-
+from FedoraReview import AbstractRegistry, GenericCheck, ReviewDirs, Settings, XdgDirs
 
 # pylint:  disable=W1401
 ENVIRON_TEMPLATE = """

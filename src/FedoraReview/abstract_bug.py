@@ -21,16 +21,16 @@ srpm and spec file given some kind of key when created.
 
 import os.path
 import tempfile
-
 from abc import ABCMeta, abstractmethod
 from glob import glob
+
 from six.moves.urllib.parse import urlparse
 
 from .helpers_mixin import HelpersMixin
+from .review_dirs import ReviewDirs
 from .review_error import ReviewError
 from .settings import Settings
 from .srpm_file import SRPMFile
-from .review_dirs import ReviewDirs
 
 
 class AbstractBug(HelpersMixin):

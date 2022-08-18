@@ -23,13 +23,14 @@ Unit tests for bugzilla bug handling
 
 import glob
 import logging
-import shutil
 import os
 import os.path
 import re
-import rpm
+import shutil
 import subprocess
 import sys
+
+import rpm
 import unittest2 as unittest
 
 try:
@@ -38,23 +39,20 @@ except ImportError:
     from FedoraReview.el_compat import check_output
 
 import srcpath  # pylint: disable=W0611
-from FedoraReview import Mock, ReviewDirs
-from FedoraReview import ReviewError, Settings
+from fr_testcase import FAST_TEST, NO_NET, RELEASE, VERSION, FR_TestCase
 
-from FedoraReview.checks import Checks
-from FedoraReview.datasrc import BuildFilesSource, RpmDataSource
+from FedoraReview import Mock, ReviewDirs, ReviewError, Settings
 from FedoraReview.bugzilla_bug import BugzillaBug
 from FedoraReview.check_base import AbstractCheck
-from FedoraReview.checks import _CheckDict
+from FedoraReview.checks import Checks, _CheckDict
+from FedoraReview.datasrc import BuildFilesSource, RpmDataSource
 from FedoraReview.helpers_mixin import HelpersMixin
 from FedoraReview.name_bug import NameBug
 from FedoraReview.review_helper import ReviewHelper
+from FedoraReview.rpm_file import RpmFile
 from FedoraReview.source import Source
 from FedoraReview.spec_file import SpecFile
-from FedoraReview.rpm_file import RpmFile
 from FedoraReview.srpm_file import SRPMFile
-
-from fr_testcase import FR_TestCase, FAST_TEST, NO_NET, VERSION, RELEASE
 
 
 class TestMisc(FR_TestCase):
@@ -186,9 +184,9 @@ class TestMisc(FR_TestCase):
         """test normally disabled checks"""
         # pylint: disable=F0401,R0201,C0111,W0613,W0201
 
-        from plugins.generic_should import CheckSourceComment
-        from plugins.generic import CheckDefattr
         from FedoraReview.datasrc import SourcesDataSource
+        from plugins.generic import CheckDefattr
+        from plugins.generic_should import CheckSourceComment
 
         class ChecksMockup(object):
             def __init__(self):

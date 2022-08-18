@@ -22,11 +22,10 @@ Unit checks for automatic test of fedora review guidelines
 """
 
 import sys
-import unittest2 as unittest
 
 import srcpath  # pylint: disable=W0611
-
-from fr_testcase import FR_TestCase, FEDORA
+import unittest2 as unittest
+from fr_testcase import FEDORA, FR_TestCase
 
 
 class Testspec(object):

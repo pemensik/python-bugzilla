@@ -21,17 +21,17 @@
 import os
 import os.path
 import sys
-import unittest2 as unittest
-
 from glob import glob
 from subprocess import check_call
+
+import unittest2 as unittest
 
 try:
     from subprocess import check_output
 except ImportError:
     from FedoraReview.el_compat import check_output
 
-from fr_testcase import FR_TestCase, RELEASE
+from fr_testcase import RELEASE, FR_TestCase
 
 
 def _proper_dist_os():

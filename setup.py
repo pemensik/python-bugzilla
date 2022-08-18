@@ -10,6 +10,7 @@ PKG_DIR = os.path.join(MAIN_DIR, "src")
 sys.path.insert(0, PKG_DIR)
 
 from setuptools import setup  # noqa
+
 from src.FedoraReview import __version__  # noqa
 
 
