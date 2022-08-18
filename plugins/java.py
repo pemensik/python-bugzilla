@@ -5,12 +5,12 @@ from FedoraReview import CheckBase, RegistryBase
 
 
 class Registry(RegistryBase):
-    """ Register all checks in this file in group 'Java'. """
+    """Register all checks in this file in group 'Java'."""
 
     group = "Java"
 
     def is_applicable(self):
-        """ Return True if this is a java package. """
+        """Return True if this is a java package."""
         if self.is_user_enabled():
             return self.user_enabled_value()
         rpms = self.checks.rpms
@@ -40,7 +40,7 @@ class CheckJavaPlugin(CheckBase):
         self.type = "MUST"
 
     def run_on_applicable(self):
-        """ Use the is_applicable() defined in main group: """
+        """Use the is_applicable() defined in main group:"""
         if self.checks.is_external_plugin_installed(self.registry.group):
             self.set_passed(self.NA)
         else:

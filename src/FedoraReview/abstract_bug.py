@@ -34,7 +34,7 @@ from .review_dirs import ReviewDirs
 
 
 class AbstractBug(HelpersMixin):
-    """ This class has an interesting name.
+    """This class has an interesting name.
     Anyway, defines an object which can determine URLs for spec
     and srpm given a key like a name, bug nr etc. Attributes:
      - srpm_url: valid after find_urls, possibly None
@@ -51,7 +51,7 @@ class AbstractBug(HelpersMixin):
     __metaclass__ = ABCMeta
 
     class BugError(ReviewError):
-        """ Generic error thrown in bugs, not showing logs. """
+        """Generic error thrown in bugs, not showing logs."""
 
         def __init__(self, what):
             ReviewError.__init__(self, what, 2)
@@ -68,17 +68,17 @@ class AbstractBug(HelpersMixin):
 
     @abstractmethod
     def find_spec_url(self):
-        """ Grab the spec url, update self.spec_url.  """
+        """Grab the spec url, update self.spec_url."""
         assert False
 
     @abstractmethod
     def find_srpm_url(self):
-        """ Grab the srpm url, update self.srpm_url.  """
+        """Grab the srpm url, update self.srpm_url."""
         assert False
 
     @abstractmethod
     def get_location(self):
-        """ Return visible label for source of srpm/spec """
+        """Return visible label for source of srpm/spec"""
         assert False
 
     def do_download_spec(self):
@@ -100,7 +100,7 @@ class AbstractBug(HelpersMixin):
         """
 
         def has_srpm():
-            """ Return true iff self.srpmfile is a valid path. """
+            """Return true iff self.srpmfile is a valid path."""
             return (
                 hasattr(self, "srpm_file")
                 and self.srpm_file
@@ -130,7 +130,7 @@ class AbstractBug(HelpersMixin):
         return True
 
     def is_downloaded(self):
-        """ Return true iff self.{specfile, srpmfile} are valid. """
+        """Return true iff self.{specfile, srpmfile} are valid."""
         ok = (
             self.spec_file
             and os.path.exists(self.spec_file)
@@ -140,7 +140,7 @@ class AbstractBug(HelpersMixin):
         return ok
 
     def _check_cache(self):
-        """ return True iff srpm and spec are in srpm dir . """
+        """return True iff srpm and spec are in srpm dir ."""
         name = self.get_name()
         assert name != "?"
         specs = glob(os.path.join(ReviewDirs.srpm, name + "*.spec"))
@@ -157,7 +157,7 @@ class AbstractBug(HelpersMixin):
         return False
 
     def download_files(self):
-        """ Download the spec file and srpm extracted from the bug
+        """Download the spec file and srpm extracted from the bug
         report.
         """
         if Settings.cache and self._check_cache():
@@ -172,7 +172,7 @@ class AbstractBug(HelpersMixin):
         return True
 
     def _get_spec_from_srpm(self):
-        """ Extract spec from srpm and update self.spec_url. """
+        """Extract spec from srpm and update self.spec_url."""
         path = urlparse(self.srpm_url).path
         name = os.path.basename(path).rsplit("-", 2)[0]
         ReviewDirs.workdir_setup(name, Settings.cache)
@@ -187,7 +187,7 @@ class AbstractBug(HelpersMixin):
         self.spec_url = "file://" + path
 
     def find_urls(self):
-        """ Retrieve the page and parse for srpm and spec url. """
+        """Retrieve the page and parse for srpm and spec url."""
         # pylint: disable=bare-except
         self.log.info("Getting .spec and .srpm Urls from : %s", self.get_location())
         try:
@@ -207,7 +207,7 @@ class AbstractBug(HelpersMixin):
         return True
 
     def get_name(self):
-        """ Return name of bug. """
+        """Return name of bug."""
         if self.spec_file:
             return os.path.basename(self.spec_file).rsplit(".", 1)[0]
         elif self.spec_url:
@@ -222,7 +222,7 @@ class AbstractBug(HelpersMixin):
         return "?"
 
     def get_dirname(self, prefix="review-"):
-        """ Return dirname to be used for this bug. """
+        """Return dirname to be used for this bug."""
         if self.get_name() != "?":
             return prefix + self.get_name()
 
@@ -236,7 +236,7 @@ class AbstractBug(HelpersMixin):
         """
 
         class SettingsError(ReviewError):
-            """ Thrown for invalid settings combinations. """
+            """Thrown for invalid settings combinations."""
 
             def __init__(self, what):
                 ReviewError.__init__(self, "Incompatible settings: " + what)

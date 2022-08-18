@@ -29,7 +29,7 @@ from .settings import Settings
 
 
 def init():
-    """ Setup module for subsequent calls. """
+    """Setup module for subsequent calls."""
     # pk.refresh_cache would be better, but requires privileges.
     # Might be solvable, see
     # https://bugs.launchpad.net/ubuntu/+source/packagekit/+bug/1008106
@@ -42,7 +42,7 @@ def init():
                 *shlex.split(Settings.mock_options),
                 "-qn",
                 "install",
-                "dnf"
+                "dnf",
             ]
         )
     except subprocess.CalledProcessError:
@@ -65,7 +65,7 @@ def init():
 
 
 def list_deps(pkgs):
-    """ Return list of all dependencies for named pkgs (scalar or list). """
+    """Return list of all dependencies for named pkgs (scalar or list)."""
 
     if not isinstance(pkgs, list):
         pkgs = [pkgs]
@@ -99,7 +99,7 @@ def list_deps(pkgs):
 
 
 def list_provides(pkgs):
-    """ Return list of all provides for named pkgs (scalar or list). """
+    """Return list of all provides for named pkgs (scalar or list)."""
 
     if not isinstance(pkgs, list):
         pkgs = [pkgs]
@@ -132,7 +132,7 @@ def list_provides(pkgs):
 
 
 def resolve(reqs):
-    """ Return the packages providing the reqs symbols. """
+    """Return the packages providing the reqs symbols."""
 
     if not isinstance(reqs, list):
         reqs = [reqs]
@@ -148,7 +148,7 @@ def resolve(reqs):
 
 
 def resolve_one(req):
-    """ Return the packages providing the req symbol. """
+    """Return the packages providing the req symbol."""
     cmd = [
         "mock",
         "-r",
@@ -183,7 +183,7 @@ def resolve_one(req):
 
 
 def list_dirs(pkg_filename):
-    """ Return list of directories in local pkg. """
+    """Return list of directories in local pkg."""
 
     cmd = ["rpm", "-ql", "--dump", "-p", pkg_filename]
     try:
@@ -208,7 +208,7 @@ def list_dirs(pkg_filename):
 
 
 def list_owners(paths):
-    """ Return list of packages owning paths (single path or list)."""
+    """Return list of packages owning paths (single path or list)."""
     if not paths:
         return []
     if not isinstance(paths, list):
@@ -269,7 +269,7 @@ def list_owners(paths):
 
 
 def list_paths(pkgs):
-    """ Return list of all files in pkgs (single name or list). """
+    """Return list of all files in pkgs (single name or list)."""
     if not pkgs:
         return []
     if not isinstance(pkgs, list):
@@ -296,7 +296,7 @@ def list_paths(pkgs):
 
 
 def listpaths(pkg_filename):
-    """ Return lists of files and dirs in local pkg. """
+    """Return lists of files and dirs in local pkg."""
 
     cmd = ["rpm", "-ql", "--dump", "--nosignature", "-p", pkg_filename]
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
@@ -325,14 +325,14 @@ def listpaths(pkg_filename):
 
 
 class Deps(object):
-    """ Models the dependencies. """
+    """Models the dependencies."""
 
     def list_owners(self, path):
-        """ Return possobly empty list of owners to path. """
+        """Return possobly empty list of owners to path."""
         pass
 
     def get_spec(self, pkg):
-        """ Return a Spec object for a given dependency pkg."""
+        """Return a Spec object for a given dependency pkg."""
         pass
 
 

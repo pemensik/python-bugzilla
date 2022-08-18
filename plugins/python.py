@@ -8,12 +8,12 @@ from FedoraReview import CheckBase, RegistryBase
 
 
 class Registry(RegistryBase):
-    """ Register all checks in this file in group 'Python' """
+    """Register all checks in this file in group 'Python'"""
 
     group = "Python"
 
     def is_applicable(self):
-        """ Return true if this is a python package. """
+        """Return true if this is a python package."""
         if self.is_user_enabled():
             return self.user_enabled_value()
         return self.checks.spec.name.startswith("python") or self.checks.rpms.find(
@@ -22,14 +22,14 @@ class Registry(RegistryBase):
 
 
 class PythonCheckBase(CheckBase):
-    """ Base class for all python  checks. """
+    """Base class for all python  checks."""
 
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
 
 
 class CheckPythonBuildRequires(PythonCheckBase):
-    """ Check if the BuildRequires have the mandatory elements. """
+    """Check if the BuildRequires have the mandatory elements."""
 
     def __init__(self, checks):
         PythonCheckBase.__init__(self, checks)
@@ -47,7 +47,7 @@ class CheckPythonBuildRequires(PythonCheckBase):
 
 
 class CheckPythonRequires(PythonCheckBase):
-    """ Check that there is no unversioned Python dependencies """
+    """Check that there is no unversioned Python dependencies"""
 
     def __init__(self, base):
         PythonCheckBase.__init__(self, base)
@@ -66,7 +66,7 @@ class CheckPythonRequires(PythonCheckBase):
         self.type = "MUST"
 
     def run_on_applicable(self):
-        """ Run the check """
+        """Run the check"""
         regex = re.compile("(^python-)|(-python$)|(-python-)", re.M)
         br = self.spec.build_requires
         rr = self.spec.get_requires()

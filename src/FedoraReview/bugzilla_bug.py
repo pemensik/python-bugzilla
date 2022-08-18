@@ -24,10 +24,10 @@ from .abstract_bug import AbstractBug
 
 
 class BugzillaBug(UrlBug):
-    """ Bugzilla handling, a special case of the url_bug case. """
+    """Bugzilla handling, a special case of the url_bug case."""
 
     def __init__(self, bug):
-        """ Constructor.
+        """Constructor.
         :arg bug, the bug number on bugzilla
         """
         self.check_options()
@@ -39,14 +39,14 @@ class BugzillaBug(UrlBug):
         return Settings.bug
 
     def get_dirname(self, prefix=""):
-        """ Return dirname to be used for this bug. """
+        """Return dirname to be used for this bug."""
         if self.get_name() != "?":
             return self.bug_num + "-" + self.get_name()
 
         return self.bug_num
 
     def check_options(self):  # pylint: disable=R0201
-        """ Raise SettingsError if Settings combinations is invalid. """
+        """Raise SettingsError if Settings combinations is invalid."""
         AbstractBug.do_check_options("--bug", ["prebuilt"])
 
 

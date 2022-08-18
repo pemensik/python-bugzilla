@@ -22,8 +22,8 @@ Tools for helping Fedora package reviewers
 
 
 class ReviewError(Exception):
-    """ General Error class for fedora-review. It always terminates
-        the session, possibly writing a message before exiting.
+    """General Error class for fedora-review. It always terminates
+    the session, possibly writing a message before exiting.
     """
 
     def __init__(self, value, exitcode=1, silent=False):
@@ -34,12 +34,12 @@ class ReviewError(Exception):
         self.show_logs = True
 
     def __str__(self):
-        """ Represent the error. """
+        """Represent the error."""
         return repr(self.value)
 
 
 class SpecParseReviewError(ReviewError):
-    """ Thrown at an early stage, no spec available. """
+    """Thrown at an early stage, no spec available."""
 
     pass
 

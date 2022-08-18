@@ -30,23 +30,23 @@ from fr_testcase import FR_TestCase
 
 
 class TestSourceVerification(FR_TestCase):
-    """ unit tests of CheckSourceVerification """
+    """unit tests of CheckSourceVerification"""
 
     def run_with_spec(self, spec_name):
-        """ runs the source verification check on the given test spec file """
+        """runs the source verification check on the given test spec file"""
 
         class DummyBug(NameBug):
-            """ allows the testcases to share a dummy source RPM package """
+            """allows the testcases to share a dummy source RPM package"""
 
             def find_srpm_url(self):
                 srpm = glob("dummy*.src.rpm")[0]
                 self.srpm_url = "file://" + os.path.abspath(srpm)
 
-        self.init_test("test_source_verification",
-                       argv=["--name", spec_name, "--prebuilt",
-                             "--define", "DISTTAG=fc30"])
-        return self.run_single_check(DummyBug(spec_name),
-                                     "CheckSourceVerification")
+        self.init_test(
+            "test_source_verification",
+            argv=["--name", spec_name, "--prebuilt", "--define", "DISTTAG=fc30"],
+        )
+        return self.run_single_check(DummyBug(spec_name), "CheckSourceVerification")
 
     def test_single_unverified(self):
         """
@@ -89,8 +89,9 @@ class TestSourceVerification(FR_TestCase):
 
         check = self.run_with_spec("one_verified_three_not")
         self.assertTrue(check.is_pending)
-        self.assertEqual(check.result.output_extra,
-                         "Sources 2, 3 and 4 are not passed to gpgverify.")
+        self.assertEqual(
+            check.result.output_extra, "Sources 2, 3 and 4 are not passed to gpgverify."
+        )
 
     def test_late_verification(self):
         """
@@ -100,8 +101,9 @@ class TestSourceVerification(FR_TestCase):
 
         check = self.run_with_spec("late_verification")
         self.assertTrue(check.is_pending)
-        self.assertEqual(check.result.output_extra,
-                         "gpgverify is not the first command in %prep.")
+        self.assertEqual(
+            check.result.output_extra, "gpgverify is not the first command in %prep."
+        )
 
     def test_two_verified_one_late_one_not(self):
         """
@@ -113,9 +115,11 @@ class TestSourceVerification(FR_TestCase):
 
         check = self.run_with_spec("two_verified_one_late_one_not")
         self.assertTrue(check.is_pending)
-        self.assertEqual(check.result.output_extra,
-                         "gpgverify is not the first command in %prep. " +
-                         "Source 3 is not passed to gpgverify.")
+        self.assertEqual(
+            check.result.output_extra,
+            "gpgverify is not the first command in %prep. "
+            + "Source 3 is not passed to gpgverify.",
+        )
 
     def test_misplaced_verification(self):
         """
@@ -126,8 +130,9 @@ class TestSourceVerification(FR_TestCase):
 
         check = self.run_with_spec("misplaced_verification")
         self.assertTrue(check.is_pending)
-        self.assertEqual(check.result.output_extra,
-                         "gpgverify occurs outside of %prep.")
+        self.assertEqual(
+            check.result.output_extra, "gpgverify occurs outside of %prep."
+        )
 
     def test_two_verified_one_misplaced(self):
         """
@@ -138,8 +143,9 @@ class TestSourceVerification(FR_TestCase):
 
         check = self.run_with_spec("two_verified_one_misplaced")
         self.assertTrue(check.is_pending)
-        self.assertEqual(check.result.output_extra,
-                         "gpgverify occurs outside of %prep.")
+        self.assertEqual(
+            check.result.output_extra, "gpgverify occurs outside of %prep."
+        )
 
 
 if __name__ == "__main__":
@@ -148,8 +154,7 @@ if __name__ == "__main__":
         for test in sys.argv[1:]:
             suite.addTest(TestSourceVerification(test))
     else:
-        suite = unittest.TestLoader().loadTestsFromTestCase(
-            TestSourceVerification)
+        suite = unittest.TestLoader().loadTestsFromTestCase(TestSourceVerification)
     unittest.TextTestRunner(verbosity=2).run(suite)
 
 # vim: set expandtab ts=4 sw=4:

@@ -16,7 +16,7 @@ HUBURL = "https://koji.fedoraproject.org/kojihub"
 
 
 def _do_download(task, session, opts):
-    """ Perform download of a single task. """
+    """Perform download of a single task."""
 
     if opts.arches:
         print(
@@ -46,8 +46,8 @@ def _do_download(task, session, opts):
 
 
 def _download_scratch_rpms(parser, task_ids, opts):
-    """ Given build id, tasks and CLI options download build results
-    to current dir. """
+    """Given build id, tasks and CLI options download build results
+    to current dir."""
 
     if not os.access(os.getcwd(), os.R_OK | os.W_OK | os.X_OK):
         raise IOError(
@@ -84,7 +84,7 @@ def _download_scratch_rpms(parser, task_ids, opts):
 
 
 def main():
-    """ Main public entry. """
+    """Main public entry."""
 
     usage = "usage: %prog [options] task-ID [task-ID...]"
     parser = optparse.OptionParser(usage=usage)

@@ -32,14 +32,14 @@ from .review_error import ReviewError
 
 
 class DownloadError(ReviewError):
-    """ Error in urlretrieve(). """
+    """Error in urlretrieve()."""
 
     def __init__(self, code, url):
         ReviewError.__init__(self, "Error {} downloading {}".format(code, url))
 
 
 class HelpersMixin(object):
-    """ Miscellaneous library support mixin class. """
+    """Miscellaneous library support mixin class."""
 
     def __init__(self):
         try:
@@ -48,7 +48,7 @@ class HelpersMixin(object):
             pass
 
     def _run_cmd(self, cmd, header="Run command"):
-        """ Run a command using using subprocess, return output. """
+        """Run a command using using subprocess, return output."""
         self.log.debug(header + ": " + cmd)
         cmd = cmd.split(" ")
         proc = Popen(cmd, stdout=PIPE, stderr=PIPE, universal_newlines=True)
@@ -62,7 +62,7 @@ class HelpersMixin(object):
 
     @staticmethod
     def _checksum(path):
-        """ get the checksum for a path using algorithm set by configuration
+        """get the checksum for a path using algorithm set by configuration
         (default: md5)
 
         :arg path: the path to get the the checksum for
@@ -76,7 +76,7 @@ class HelpersMixin(object):
 
     @staticmethod
     def urlretrieve(url, path):
-        """ Similar to urllib.urlretrieve, raises DownloadError. """
+        """Similar to urllib.urlretrieve, raises DownloadError."""
         try:
             # we need to timeout eventually if there are problems
             import socket
@@ -95,7 +95,7 @@ class HelpersMixin(object):
             raise DownloadError(str(err), url)
 
     def _get_file(self, link, directory, logger=None):
-        """ Download a file in link to directory. """
+        """Download a file in link to directory."""
         fname = link.rsplit("/", 1)[1]
         path = os.path.join(directory, fname)
         if os.path.exists(path) and Settings.cache:
@@ -132,7 +132,7 @@ class HelpersMixin(object):
 
     @staticmethod
     def check_rpmlint_errors(out, log):
-        """ Check the rpmlint output, return(ok, errmsg)
+        """Check the rpmlint output, return(ok, errmsg)
         If ok, output is OK and there is 0 warnings/errors
         If not ok, and errmsg!= None there is system errors,
         reflected in errmsg. If not ok and msg == None parsing

@@ -50,7 +50,7 @@ the results without understanding them.
 
 
 class _Nvr(object):
-    """ Simple name-version-release container. """
+    """Simple name-version-release container."""
 
     def __init__(self, name, version="?", release="?"):
         self.name = name
@@ -59,10 +59,10 @@ class _Nvr(object):
 
 
 class ReviewHelper(object):
-    """ Make most of the actual work doing the review. """
+    """Make most of the actual work doing the review."""
 
     class HelperError(ReviewError):
-        """ Error while processing bug. """
+        """Error while processing bug."""
 
         def __init__(self, msg):
             ReviewError.__init__(self, msg)
@@ -76,7 +76,7 @@ class ReviewHelper(object):
         self.prebuilt = False
 
     def _do_report(self, outfile=None):
-        """ Create a review report"""
+        """Create a review report"""
         clock = time.time()
 
         Settings.dump()
@@ -99,10 +99,10 @@ class ReviewHelper(object):
         self._run_checks(self.bug.spec_file, self.bug.srpm_file, outfile)
 
     def _run_checks(self, spec, srpm, outfile=None):
-        """ Register and run all checks. """
+        """Register and run all checks."""
 
         def apply_color(s, formatter):
-            """ Return s formatted by formatter or plain s. """
+            """Return s formatted by formatter or plain s."""
             return formatter(s) if Settings.use_colors else s
 
         self.checks = Checks(spec, srpm)
@@ -121,24 +121,24 @@ class ReviewHelper(object):
 
     @staticmethod
     def _list_flags():
-        """ List all flags in simple, user-friendly format. """
+        """List all flags in simple, user-friendly format."""
         checks_lister = ChecksLister()
         for flag in checks_lister.flags.values():
             print(flag.name + ": " + flag.doc)
 
     @staticmethod
     def _list_plugins():
-        """ --display-plugins implementation. """
+        """--display-plugins implementation."""
         checks_lister = ChecksLister()
         plugins = checks_lister.get_plugins()
         print(", ".join(plugins))
 
     @staticmethod
     def _list_checks():
-        """ List all the checks and flags available.  """
+        """List all the checks and flags available."""
 
         def list_data_by_file(files, checks_list):
-            """ print filename + flags and checks defined in it. """
+            """print filename + flags and checks defined in it."""
             for f in sorted(files):
                 print("File:  " + f)
                 flags_by_src = [
@@ -151,7 +151,7 @@ class ReviewHelper(object):
                 for group in sorted(groups):
 
                     def check_match(c):
-                        """ check in correct group and file? """
+                        """check in correct group and file?"""
                         return c.group == group and c.defined_in == f
 
                     checks = [c for c in checks_list if check_match(c)]
@@ -183,7 +183,7 @@ class ReviewHelper(object):
 
     @staticmethod
     def _print_version():
-        """ Handle --version option. """
+        """Handle --version option."""
         # pylint: disable=superfluous-parens
         print(("fedora-review version " + __version__ + " " + BUILD_FULL))
         print("external plugins:")
@@ -193,7 +193,7 @@ class ReviewHelper(object):
                 print("{r.group} version {r.version} {r.build_id}".format(r=registry))
 
     def _do_run(self, outfile=None):
-        """ Initiate, download url:s, run checks a write report. """
+        """Initiate, download url:s, run checks a write report."""
         Settings.init()
         make_report = True
         if Settings.list_checks:
@@ -226,7 +226,7 @@ class ReviewHelper(object):
             self._do_report(outfile)
 
     def run(self, outfile=None):
-        """ Load urls, run checks and make report, """
+        """Load urls, run checks and make report,"""
         # pylint: disable=bare-except
         started_at = time.time()
         self.log.debug("fedora-review %s %s started", __version__, BUILD_FULL)

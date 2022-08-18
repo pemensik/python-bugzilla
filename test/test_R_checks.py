@@ -33,7 +33,7 @@ from fr_testcase import FR_TestCase, FAST_TEST
 
 
 class TestRChecks(FR_TestCase):
-    """ Some R specific tests. """
+    """Some R specific tests."""
 
     R_TEST_SRPM = (
         "https://fedorahosted.org/releases/F/e"
@@ -48,7 +48,7 @@ class TestRChecks(FR_TestCase):
         self.startdir = os.getcwd()
 
     def test_good_R_spec(self):
-        """ test R spec, expected to pass. """
+        """test R spec, expected to pass."""
         # pylint: disable=F0401,R0201,C0111
 
         from plugins.R import RCheckInstallSection
@@ -68,7 +68,7 @@ class TestRChecks(FR_TestCase):
         self.assertTrue(check.is_passed)
 
     def test_bad_R_spec(self):
-        """ test R spec, expected to fail. """
+        """test R spec, expected to fail."""
         # pylint: disable=F0401,R0201,C0111
 
         from plugins.R import RCheckInstallSection
@@ -94,7 +94,7 @@ class TestRChecks(FR_TestCase):
 
     @unittest.skipIf(FAST_TEST, "slow test disabled by REVIEW_FAST_TEST")
     def test_all_checks(self):
-        """ Run all automated review checks"""
+        """Run all automated review checks"""
         self.init_test("test-R", argv=["-rpn", "R-Rdummypkg", "--no-build"])
         self.bug = NameBug("R-Rdummypkg")
         self.bug.find_urls()

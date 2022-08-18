@@ -36,16 +36,16 @@ COPR_API_URL_TEMPLATE = "https://copr.fedoraproject.org/api/coprs/build/{}/"
 
 
 def get_build_data(build_id):
-    """ Fetch build data from COPR and return them as json """
+    """Fetch build data from COPR and return them as json"""
     build_data_file = urlopen(COPR_API_URL_TEMPLATE.format(build_id))
     return json.load(build_data_file)
 
 
 class CoprBug(UrlBug):
-    """ This class is used for running review on a COPR build """
+    """This class is used for running review on a COPR build"""
 
     def __init__(self, build_descriptor):
-        """ Constructor.
+        """Constructor.
         :arg build_id: numeric id of COPR build or direct frontend or backend
         build uri
         """
@@ -76,7 +76,7 @@ class CoprBug(UrlBug):
         os.chdir(self.dir)
 
     def find_urls(self):
-        """ Retrieve the page and parse srpm, rpm and spec url. """
+        """Retrieve the page and parse srpm, rpm and spec url."""
         # pylint: disable=bare-except
         self.log.info("Getting .spec, .srpm, .rpm")
         try:
@@ -95,7 +95,7 @@ class CoprBug(UrlBug):
         return True
 
     def find_rpm_urls(self):
-        """ Get rpm urls for the build"""
+        """Get rpm urls for the build"""
         urls = self._find_urls_by_ending(".rpm")
         filtered_urls = []
         for url in urls:
@@ -106,7 +106,7 @@ class CoprBug(UrlBug):
         self.rpm_urls = filtered_urls
 
     def do_download_files(self):
-        """ Download all the necessary files """
+        """Download all the necessary files"""
         self.log.info("Downloading .spec, .srpm, .rpm")
         if not self.srpm_file:
             self.do_download_srpm()
@@ -126,7 +126,7 @@ class CoprBug(UrlBug):
             self.urlretrieve(rpm_url, rpm_path)
 
     def parse_build_id_from_uri(self, uri):
-        """ Get the COPR build-id from a given uri """
+        """Get the COPR build-id from a given uri"""
         uri_last_part = os.path.basename(uri.strip("/"))
         match = re.match(r"(\d+).*", uri_last_part)
         if not match:
@@ -135,7 +135,7 @@ class CoprBug(UrlBug):
         return match.group(1).lstrip("0")
 
     def get_location(self, build_id):
-        """ Get COPR build URI """
+        """Get COPR build URI"""
         build_data = get_build_data(build_id)
 
         if build_data["status"] != "succeeded":
@@ -157,7 +157,7 @@ class CoprBug(UrlBug):
         sys.exit(1)
 
     def check_options(self):  # pylint: disable=R0201
-        """ Raise error if Settings combination is invalid. """
+        """Raise error if Settings combination is invalid."""
         UrlBug.do_check_options("--copr-build", ["other_bz", "url"])
 
 

@@ -39,13 +39,13 @@ _OBSOLETE_CHECKS = {"automake": _OBS_M4S_AUTOMAKE, "libtool": _OBS_M4S_LIBTOOL}
 
 
 def _prepend_indent(text):
-    """ add the paragraph indentation """
+    """add the paragraph indentation"""
     lines = text.splitlines()
     return "\n".join(["  " + x if x != "" else "" for x in lines])
 
 
 class Registry(RegistryBase):
-    """ Module registration, register all checks. """
+    """Module registration, register all checks."""
 
     group = "Generic.autotools"
 
@@ -54,7 +54,7 @@ class Registry(RegistryBase):
 
 
 class AutotoolsCheckBase(CheckBase):
-    """ Base class for all Autotool-related tests. """
+    """Base class for all Autotool-related tests."""
 
     used_tools = None
 
@@ -70,15 +70,15 @@ class AutotoolsCheckBase(CheckBase):
         )
 
     def text_wrap(self, text, width=76):
-        """ wrap the text on the specified character """
+        """wrap the text on the specified character"""
         self.wrapper.width = width
         return self.wrapper.fill(text)
 
     def find_used_tools(self):
-        """ get the list of autotools relevant for this package """
+        """get the list of autotools relevant for this package"""
 
         def check_for(tool, packages):
-            """ helper - try all known package names for the tool """
+            """helper - try all known package names for the tool"""
             for name in packages:
                 if name in brequires:
                     self.used_tools.append(tool)
@@ -104,7 +104,7 @@ class AutotoolsCheckBase(CheckBase):
 
 
 class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
-    """ obsolete macros (shorthly m4s) checker """
+    """obsolete macros (shorthly m4s) checker"""
 
     warn_items = {}
 
@@ -118,7 +118,7 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
         self.url = "https://fedorahosted.org/FedoraReview/wiki/AutoTools"
 
     def get_trace_command(self):
-        """ construct the basic grep command """
+        """construct the basic grep command"""
         trace_cmd = ["grep", "-E", "-n", "-o"]
 
         for tool in self.used_tools:
@@ -136,10 +136,10 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
         return trace_cmd
 
     def trace(self):
-        """ trace for obsoleted macros """
+        """trace for obsoleted macros"""
 
         def shorter_configure(configure):
-            """ remove the workdir prefix from configure file """
+            """remove the workdir prefix from configure file"""
             prefix = ReviewDirs.root + "/BUILD"
             simple = configure
             if configure.startswith(prefix):
@@ -214,7 +214,7 @@ class CheckAutotoolsObsoletedMacros(AutotoolsCheckBase):
         return output
 
     def run(self):
-        """ standard entry point for each check """
+        """standard entry point for each check"""
         self.set_passed(self.NA)
 
         self.find_used_tools()

@@ -23,13 +23,13 @@ BUILD_ID = "Unknown"
 
 
 class VersionError(ReviewError):
-    """ If we cannot deduce the version. """
+    """If we cannot deduce the version."""
 
     pass
 
 
 def _setup():
-    """ Setup  the 'version' file from version.tmpl. """
+    """Setup  the 'version' file from version.tmpl."""
     try:
         line = check_output(
             ["git", "log", "--pretty=format:%h %ci", "-1"], universal_newlines=True
@@ -58,7 +58,7 @@ def _setup():
 
 
 def _init():
-    """ Possibly create version file, read and export it. """
+    """Possibly create version file, read and export it."""
     old_wd = os.getcwd()
     here = os.path.dirname(os.path.realpath(__file__))
     os.chdir(here)

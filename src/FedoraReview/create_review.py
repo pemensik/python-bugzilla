@@ -66,7 +66,7 @@ if "--debug" in sys.argv:
 
 
 def read_fas_user():
-    """ Try to read FAS username """
+    """Try to read FAS username"""
     if os.path.exists(os.path.expanduser("~/.fedora.upn")):
         with open(os.path.expanduser("~/.fedora.upn"), "r") as f:
             return f.read().replace("\n", "")
@@ -108,7 +108,7 @@ def save_config(configfile, parser):
 
 
 def add_comment_build(output_build, bug):
-    """ Retrieve the link to the koji build from the output of the
+    """Retrieve the link to the koji build from the output of the
     koji command and add a comment with this link on the review
     request.
     """
@@ -122,7 +122,7 @@ def add_comment_build(output_build, bug):
 
 
 def add_comment_copr_build(output_build, bug):
-    """ Retrieve the link to the Copr build from the output of the
+    """Retrieve the link to the Copr build from the output of the
     copr-cli command and add a comment with this link on the review
     request.
     """
@@ -137,14 +137,14 @@ def add_comment_copr_build(output_build, bug):
 
 
 class FedoraCreateReviewError(Exception):
-    """ Generic Exception class used for the exception thrown in this
-    project. """
+    """Generic Exception class used for the exception thrown in this
+    project."""
 
     pass
 
 
 class Settings(object):
-    """ gitsync Settings """
+    """gitsync Settings"""
 
     # upload target
     upload_target = "fedorapeople.org:public_html/"
@@ -208,7 +208,7 @@ class Settings(object):
 
 
 class ReviewRequest(object):
-    """ Review Request class, used to be able to keep some information
+    """Review Request class, used to be able to keep some information
     within the class.
     """
 
@@ -216,7 +216,7 @@ class ReviewRequest(object):
     PKGNAME_PLACEHOLDER = "@pkgname@"
 
     def __init__(self):
-        """ Constructor. """
+        """Constructor."""
         self.settings = Settings()
         self.info = {}
         self.log = LOG
@@ -227,7 +227,7 @@ class ReviewRequest(object):
         self.bzclient = None
 
     def create_review_request(self, rename_request):
-        """ Create the review request on the bugzilla. """
+        """Create the review request on the bugzilla."""
         print("Creating review")
         review_type = "Review Request"
         if rename_request:
@@ -264,17 +264,22 @@ class ReviewRequest(object):
             bug.refresh()
         except Fault as ex:
             print(ex)
-            raise("Fail to create Bugzilla bug")
+            raise ("Fail to create Bugzilla bug")
         return bug
 
     def run_command(self, cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE):
-        """ Run a command and return the output
+        """Run a command and return the output
 
         :arg cmd, the command to run
         """
         self.log.debug(cmd)
         try:
-            proc = Popen(cmd, stdout=stdout, stderr=stderr, universal_newlines=True,)
+            proc = Popen(
+                cmd,
+                stdout=stdout,
+                stderr=stderr,
+                universal_newlines=True,
+            )
             output = proc.communicate()[0]
         except OSError as err:
             print("OSError : %s" % str(err))
@@ -291,48 +296,57 @@ class ReviewRequest(object):
             return self.run_command(cmd, stdout=None, stderr=None)[1] == 0
 
     def do_scratch_build(self, target="rawhide"):
-        """ Starts a scratch build on koji. """
+        """Starts a scratch build on koji."""
         if self.refresh_kerberos_ticket():
             print("Starting scratch build")
             cmd = ["koji", "build", "--scratch", target, self.srpmfile]
             return self.run_command(cmd)
         else:
             raise FedoraCreateReviewError("Failed to acquire a valid Kerberos ticket")
-    
+
     def check_copr_config(self):
-        """ Check if Copr config file exists. """
+        """Check if Copr config file exists."""
         cmd = ["copr-cli", "whoami"]
         output, returncode = self.run_command(cmd)
         prompt = "Log into the Copr web interface and get your API token at the https://copr.fedorainfracloud.org/api/\n"
         prompt += "Save your token to ~/.config/copr"
         if returncode != 0:
-            raise FedoraCreateReviewError("Failed to read Copr config: \n" + output + "\n" + prompt)
+            raise FedoraCreateReviewError(
+                "Failed to read Copr config: \n" + output + "\n" + prompt
+            )
         if "None" in output:
             raise FedoraCreateReviewError("Failed to read Copr config: \n" + prompt)
 
     def check_copr_proj_exist(self, proj):
-        """ Check if a Copr project already exists. """
+        """Check if a Copr project already exists."""
         cmd = ["copr-cli", "list"]
         output, returncode = self.run_command(cmd)
         if returncode != 0:
-            raise FedoraCreateReviewError("Failed to get all Copr projects: \n" + output)
+            raise FedoraCreateReviewError(
+                "Failed to get all Copr projects: \n" + output
+            )
         return f"Name: {proj}" in output
 
     def create_copr_project(self, proj, chroots):
-        """ Create a new Copr project. """
+        """Create a new Copr project."""
         if len(chroots) == 0:
-            raise FedoraCreateReviewError("Failed to create Copr project without chroots, use '--chroot chroot' to specify chroots.")
+            raise FedoraCreateReviewError(
+                "Failed to create Copr project without chroots, use '--chroot chroot' to specify chroots."
+            )
         cmd = ["copr-cli", "create", proj, "--fedora-review"]
         for chroot in chroots:
             cmd.append("--chroot")
             cmd.append(chroot)
         output, returncode = self.run_command(cmd)
         if returncode != 0:
-            raise FedoraCreateReviewError(f"Failed to create Copr project {proj} with chroots {chroots}: \n" + output)
+            raise FedoraCreateReviewError(
+                f"Failed to create Copr project {proj} with chroots {chroots}: \n"
+                + output
+            )
         print(f"Create Copr project {proj} with chroots {chroots}")
 
     def do_copr_build(self, proj, chroots):
-        """ Starts a build on Copr. """
+        """Starts a build on Copr."""
         self.check_copr_config()
         if not self.check_copr_proj_exist(proj=proj):
             self.create_copr_project(proj=proj, chroots=chroots)
@@ -365,8 +379,7 @@ class ReviewRequest(object):
         target = self.settings.upload_target
         # Ensure we're always setting the right fedorapeople URL
         if target.startswith("fedorapeople.org:"):
-            target = target.replace("fedorapeople.org:",
-                                    "@username@.fedorapeople.org:")
+            target = target.replace("fedorapeople.org:", "@username@.fedorapeople.org:")
         target = self._expand_placeholders(target)
 
         url = "https://{}".format(target.replace(":public_html", ""))
@@ -374,7 +387,7 @@ class ReviewRequest(object):
         self.info["srpmurl"] = url + os.path.basename(self.srpmfile)
 
     def find_existing_reviews(self):
-        """ Return information about the review request(s) sumitted
+        """Return information about the review request(s) sumitted
         for a given package.
 
         This function queries the Fedora/RedHat's bugzilla to find the review
@@ -405,7 +418,7 @@ class ReviewRequest(object):
                 raise FedoraCreateReviewError()
 
     def login_bz(self):
-        """ Login into the bugzilla. """
+        """Login into the bugzilla."""
         if self.settings.bugzilla_username:
             username = self.settings.bugzilla_username
         else:
@@ -413,7 +426,7 @@ class ReviewRequest(object):
         self.bzclient.login(user=username, password=getpass.getpass())
 
     def main(self):
-        """ The main function."""
+        """The main function."""
         parser = setup_parser()
         args = parser.parse_args()
         if not args.test:
@@ -436,9 +449,13 @@ class ReviewRequest(object):
                 url="%s/xmlrpc.cgi" % bzurl, api_key=self.settings.bugzilla_api_key
             )
         else:
-            print("Could not find Bugzilla API Key. To create a new API Key: https://bugzilla.redhat.com/userprefs.cgi?tab=apikey")
+            print(
+                "Could not find Bugzilla API Key. To create a new API Key: https://bugzilla.redhat.com/userprefs.cgi?tab=apikey"
+            )
             self.settings.bugzilla_api_key = input("Bugzilla API Key: ")
-            self.bzclient = RHBugzilla(url="%s/xmlrpc.cgi" % bzurl, api_key=self.settings.bugzilla_api_key)
+            self.bzclient = RHBugzilla(
+                url="%s/xmlrpc.cgi" % bzurl, api_key=self.settings.bugzilla_api_key
+            )
         self.srpmfile = os.path.expanduser(args.srpmfile)
         self.specfile = os.path.expanduser(args.specfile)
         self.spec = rpm.spec(self.specfile)
@@ -447,9 +464,13 @@ class ReviewRequest(object):
             if returncode != 0:
                 raise FedoraCreateReviewError("Koji build error: \n " + output_build)
         if args.copr_proj is not None:
-            (output_copr_build, returncode) = self.do_copr_build(proj=args.copr_proj, chroots=args.chroots)
+            (output_copr_build, returncode) = self.do_copr_build(
+                proj=args.copr_proj, chroots=args.chroots
+            )
             if returncode != 0:
-                raise FedoraCreateReviewError("Copr build error: \n " + output_copr_build)
+                raise FedoraCreateReviewError(
+                    "Copr build error: \n " + output_copr_build
+                )
         self.info["summary"] = self.retrieve_summary()
         self.info["description"] = self.retrieve_description()
         self.info["name"] = self.retrieve_name()
@@ -467,25 +488,25 @@ class ReviewRequest(object):
         print(bug)
 
     def retrieve_description(self):
-        """ Retrieve the description tag from a spec file. """
+        """Retrieve the description tag from a spec file."""
         description = self.spec.packages[0].header[1005]
         self.log.debug("Description: %s", description)
         return description
 
     def retrieve_name(self):
-        """ Retrieve the name tag from a spec file. """
+        """Retrieve the name tag from a spec file."""
         name = self.spec.packages[0].header[1000]
         self.log.debug("Name: %s", name)
         return name
 
     def retrieve_summary(self):
-        """ Retrieve the summary tag from a spec file. """
+        """Retrieve the summary tag from a spec file."""
         summary = self.spec.packages[0].header[1004]
         self.log.debug("Summary: %s", summary)
         return summary
 
     def upload_files(self):
-        """ Upload the spec file and the src.rpm files into
+        """Upload the spec file and the src.rpm files into
         fedorapeople.org, ensuring readable mode."""
         print("Uploading files into fedorapeople")
         upload_target = self.upload_target()
@@ -517,8 +538,7 @@ def setup_parser():
     parser = argparse.ArgumentParser(
         prog="fedora-create-review",
         description="Create a new Fedora package review ticket",
-        epilog="Please see `man fedora-create-review` for more information, such as how to use the configuration file.\n\n Please file bugs, feature requests, and pull requests at https://pagure.io/FedoraReview/."
-
+        epilog="Please see `man fedora-create-review` for more information, such as how to use the configuration file.\n\n Please file bugs, feature requests, and pull requests at https://pagure.io/FedoraReview/.",
     )
     # General connection options
     parser.add_argument("specfile", help="Path to the spec file")
@@ -535,14 +555,14 @@ def setup_parser():
     parser.add_argument(
         "--copr",
         dest="copr_proj",
-        help="Copr project to build, can be an existing one or a new one"
+        help="Copr project to build, can be an existing one or a new one",
     )
     parser.add_argument(
         "--chroot",
         dest="chroots",
         action="append",
         default=[],
-        help="Chroots for creating new Copr project"
+        help="Chroots for creating new Copr project",
     )
     parser.add_argument(
         "--test",

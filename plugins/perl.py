@@ -7,7 +7,7 @@ from FedoraReview import CheckBase, RegistryBase
 
 
 class Registry(RegistryBase):
-    """ Register all checks in this file in group 'Perl'. """
+    """Register all checks in this file in group 'Perl'."""
 
     group = "Perl"
 
@@ -22,14 +22,14 @@ class Registry(RegistryBase):
 
 
 class PerlCheckBase(CheckBase):
-    """ Base class for all R specific checks. """
+    """Base class for all R specific checks."""
 
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
 
 
 class PerlCheckBuildRequires(PerlCheckBase):
-    """ Check if the BuildRequires have the mandatory elements. """
+    """Check if the BuildRequires have the mandatory elements."""
 
     def __init__(self, checks):
         PerlCheckBase.__init__(self, checks)

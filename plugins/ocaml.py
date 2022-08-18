@@ -8,12 +8,12 @@ from FedoraReview import CheckBase, RegistryBase
 
 
 class Registry(RegistryBase):
-    """ Register all checks in this file in group 'ocaml' """
+    """Register all checks in this file in group 'ocaml'"""
 
     group = "Ocaml"
 
     def is_applicable(self):
-        """ Check if the tests are applicable, here it checks whether
+        """Check if the tests are applicable, here it checks whether
         it is a ocaml library or not. Ocaml applications are handled
         as general applications.
         """
@@ -23,14 +23,14 @@ class Registry(RegistryBase):
 
 
 class OcamlCheckBase(CheckBase):
-    """ Base class for all Ocaml specific checks. """
+    """Base class for all Ocaml specific checks."""
 
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
 
 
 class OcamlCheckStaticLibs(OcamlCheckBase):
-    """ Disable static lib checking, ocaml has an exception. """
+    """Disable static lib checking, ocaml has an exception."""
 
     def __init__(self, checks):
         OcamlCheckBase.__init__(self, checks)

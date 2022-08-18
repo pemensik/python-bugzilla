@@ -27,7 +27,7 @@ from .version import __version__, BUILD_ID
 
 
 class _Flag(object):
-    """ A flag such as EPEL7, set byuser, handled by checks. """
+    """A flag such as EPEL7, set byuser, handled by checks."""
 
     def __init__(self, name, doc, defined_in):
         """
@@ -52,7 +52,7 @@ class _Flag(object):
         return self.value if self.value else ""
 
     def activate(self):
-        """ Turn 'on' flag from default 'off' state. """
+        """Turn 'on' flag from default 'off' state."""
         self.value = "1"
 
 
@@ -79,7 +79,7 @@ class AbstractRegistry(object):
     build_id = BUILD_ID
 
     class Flag(_Flag):
-        """ A value defined in a check, set by user e. g., EPEL7. """
+        """A value defined in a check, set by user e. g., EPEL7."""
 
         pass
 
@@ -118,7 +118,7 @@ class RegistryBase(AbstractRegistry):
         return self.registry.is_applicable()
 
     def register_flags(self):
-        """ Register flags used by this module. """
+        """Register flags used by this module."""
         pass
 
     def register(self, plugin):
@@ -136,20 +136,20 @@ class RegistryBase(AbstractRegistry):
         return tests
 
     def find_re(self, regex):
-        """ Files in rpms matching regex. """
+        """Files in rpms matching regex."""
         return self.checks.rpms.find_re(regex)
 
     def find(self, glob_pattern):
-        """ Files in rpms matching glob_pattern. """
+        """Files in rpms matching glob_pattern."""
         return self.checks.rpms.find(glob_pattern)
 
     def is_user_enabled(self):
-        """' True if this group is enabled/disabled using --plugins. """
+        """' True if this group is enabled/disabled using --plugins."""
         g = self.group.split(".")[0] if "." in self.group else self.group
         return g in Settings.plugins
 
     def user_enabled_value(self):
-        """' The actual value set if is_user_enabled() is True """
+        """' The actual value set if is_user_enabled() is True"""
         g = self.group.split(".")[0] if "." in self.group else self.group
         return Settings.plugins[g]
 

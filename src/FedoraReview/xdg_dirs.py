@@ -24,12 +24,12 @@ import os.path
 
 
 class _XdgDirs(object):
-    """ Methods to retrieve XDG standard paths. """
+    """Methods to retrieve XDG standard paths."""
 
     APPNAME = "fedora-review"
 
     def _get_dir(self, path, app_dir=False):
-        """ Return a dir, create if not existing. """
+        """Return a dir, create if not existing."""
         if app_dir:
             path = os.path.join(path, self.APPNAME)
         if not os.path.exists(path):
@@ -37,7 +37,7 @@ class _XdgDirs(object):
         return path
 
     def get_configdir(self, app_dir=False):
-        """ Return XDG config dir, with possible app dir appended. """
+        """Return XDG config dir, with possible app dir appended."""
         if "XDG_CONFIG_HOME" in os.environ:
             path = os.environ["XDG_CONFIG_HOME"]
         else:
@@ -45,7 +45,7 @@ class _XdgDirs(object):
         return self._get_dir(path, app_dir)
 
     def get_cachedir(self, app_dir=False):
-        """ Return XDG cache dir, with possible app dir appended. """
+        """Return XDG cache dir, with possible app dir appended."""
         if "XDG_CACHE_HOME" in os.environ:
             path = os.environ["XDG_CACHE_HOME"]
         else:
@@ -53,7 +53,7 @@ class _XdgDirs(object):
         return self._get_dir(path, app_dir)
 
     def get_datadir(self, app_dir=False):
-        """ Return XDG data dir, with possible app dir appended. """
+        """Return XDG data dir, with possible app dir appended."""
         if "XDG_DATA_HOME" in os.environ:
             path = os.environ["XDG_DATA_HOME"]
         else:

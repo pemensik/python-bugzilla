@@ -40,7 +40,7 @@ _GL_SORT_KEY = "90"
 
 
 def in_list(what, list_):
-    """ test if 'what' is in each item in list_. """
+    """test if 'what' is in each item in list_."""
     for item in list_:
         if not item:
             return False
@@ -50,7 +50,7 @@ def in_list(what, list_):
 
 
 class Registry(RegistryBase):
-    """ Module registration, register all checks. """
+    """Module registration, register all checks."""
 
     group = "Generic"
 
@@ -71,7 +71,7 @@ class Registry(RegistryBase):
 
 
 class GenericCheckBase(CheckBase):
-    """ Base class for all generic tests. """
+    """Base class for all generic tests."""
 
     def __init__(self, checks):
         CheckBase.__init__(self, checks, __file__)
@@ -135,7 +135,7 @@ class CheckBundledLibs(GenericCheckBase):
 
 
 class CheckBuildCompilerFlags(GenericCheckBase):
-    """Thou shall use %{optflags}. """
+    """Thou shall use %{optflags}."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -157,7 +157,7 @@ class CheckBuildCompilerFlags(GenericCheckBase):
 
 
 class CheckChangelogFormat(GenericCheckBase):
-    """ Changelog in correct format. """
+    """Changelog in correct format."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -170,7 +170,7 @@ class CheckChangelogFormat(GenericCheckBase):
 
 
 class CheckCodeAndContent(GenericCheckBase):
-    """ MUST: The package must contain code, or permissable content. """
+    """MUST: The package must contain code, or permissable content."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -185,7 +185,7 @@ class CheckCodeAndContent(GenericCheckBase):
 
 
 class CheckConfigNoReplace(GenericCheckBase):
-    """ '%config files are marked noreplace or reason justified. """
+    """'%config files are marked noreplace or reason justified."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -215,7 +215,7 @@ class CheckConfigNoReplace(GenericCheckBase):
 
 
 class CheckCleanBuildroot(GenericCheckBase):
-    """ Check that buildroot is cleaned as appropriate. """
+    """Check that buildroot is cleaned as appropriate."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -329,7 +329,7 @@ class CheckDefattr(GenericCheckBase):
 
 
 class CheckDescMacros(GenericCheckBase):
-    """ Macros in description etc. should be expandable. """
+    """Macros in description etc. should be expandable."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -410,7 +410,7 @@ class CheckDesktopFileInstall(GenericCheckBase):
 
 
 class CheckDevelFilesInDevel(GenericCheckBase):
-    """ MUST: Development files must be in a -devel package """
+    """MUST: Development files must be in a -devel package"""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -424,7 +424,7 @@ class CheckDevelFilesInDevel(GenericCheckBase):
 
 
 class CheckDistTag(GenericCheckBase):
-    """ Disttag %{?dist} is present in Release:, if %autorelease is not used """
+    """Disttag %{?dist} is present in Release:, if %autorelease is not used"""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -445,7 +445,7 @@ class CheckDistTag(GenericCheckBase):
 
 
 class CheckDirectoryRequire(GenericCheckBase):
-    """ Package should require directories it uses. """
+    """Package should require directories it uses."""
 
     sort_key = _DIR_SORT_KEY
 
@@ -589,7 +589,7 @@ class CheckFilePermissions(GenericCheckBase):
 
 
 class CheckGuidelines(GenericCheckBase):
-    """ MUST: The package complies to the Packaging Guidelines.  """
+    """MUST: The package complies to the Packaging Guidelines."""
 
     sort_key = _GL_SORT_KEY
 
@@ -642,7 +642,7 @@ class CheckLicenseField(GenericCheckBase):
 
     @staticmethod
     def _write_license(files_by_license, filename):
-        """ Dump files_by_license to filename. """
+        """Dump files_by_license to filename."""
         with open(filename, "w") as f:
             for license_ in sorted(files_by_license.keys()):
                 f.write("\n" + license_ + "\n")
@@ -653,9 +653,9 @@ class CheckLicenseField(GenericCheckBase):
 
     @staticmethod
     def _get_source_dir():
-        """ Decide which directory to run licensecheck on. This can be
+        """Decide which directory to run licensecheck on. This can be
         either patched sources, or we use vanilla unpacked upstream
-        tarballs if first option fails """
+        tarballs if first option fails"""
         s = Mock.get_builddir("BUILD") + "/*"
         globs = glob(s)
         if globs:
@@ -670,10 +670,10 @@ class CheckLicenseField(GenericCheckBase):
         return (source_dir, msg)
 
     def _parse_licenses(self, raw_text):
-        """ Convert licensecheck output to files_by_license dict. """
+        """Convert licensecheck output to files_by_license dict."""
 
         def license_is_valid(_license):
-            """ Test that license from licencecheck is parsed OK. """
+            """Test that license from licencecheck is parsed OK."""
             return "UNKNOWN" not in _license and "GENERATED" not in _license
 
         files_by_license = {}
@@ -730,7 +730,7 @@ class CheckLicenseField(GenericCheckBase):
 
 
 class CheckLicensInDoc(GenericCheckBase):
-    """ Package includes license text files. """
+    """Package includes license text files."""
 
     sort_key = _LICENSE_SORT_KEY
 
@@ -757,7 +757,7 @@ class CheckLicensInDoc(GenericCheckBase):
         self.type = "MUST"
 
     def run(self):
-        """ Check if there is a license file and if it is present in the
+        """Check if there is a license file and if it is present in the
         %license section (%doc for  EPEL6).
         """
         # pylint: disable=invalid-name
@@ -812,7 +812,7 @@ class CheckLicensInDoc(GenericCheckBase):
 
 
 class CheckLicenseInSubpackages(GenericCheckBase):
-    """ License should always be installed when subpackages."""
+    """License should always be installed when subpackages."""
 
     sort_key = _LICENSE_SORT_KEY
 
@@ -856,7 +856,7 @@ class CheckLocale(GenericCheckBase):
 
 
 class CheckMacros(GenericCheckBase):
-    """ Each package must consistently use macros.  """
+    """Each package must consistently use macros."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -870,7 +870,7 @@ class CheckMacros(GenericCheckBase):
 
 
 class CheckBuildrootMacros(GenericCheckBase):
-    """Package must use either %{buildroot} or $RPM_BUILD_ROOT.  """
+    """Package must use either %{buildroot} or $RPM_BUILD_ROOT."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -889,7 +889,7 @@ class CheckBuildrootMacros(GenericCheckBase):
 
 
 class CheckMakeinstall(GenericCheckBase):
-    """ Thou shall not use %makeinstall. """
+    """Thou shall not use %makeinstall."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -914,7 +914,7 @@ class CheckMakeinstall(GenericCheckBase):
 
 
 class CheckMultipleLicenses(GenericCheckBase):
-    """ If multiple licenses, we should provide a break-down. """
+    """If multiple licenses, we should provide a break-down."""
 
     sort_key = _LICENSE_SORT_KEY
 
@@ -983,7 +983,7 @@ class CheckNaming(GenericCheckBase):
 
 
 class CheckNoConfigInUsr(GenericCheckBase):
-    """ No config file under /usr. """
+    """No config file under /usr."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1040,7 +1040,7 @@ class CheckNoConflicts(GenericCheckBase):
 
 
 class CheckObeysFHS(GenericCheckBase):
-    """ Package obeys FHS (besides /usr/libexec and /usr/target). """
+    """Package obeys FHS (besides /usr/libexec and /usr/target)."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1054,7 +1054,7 @@ class CheckObeysFHS(GenericCheckBase):
 
 
 class CheckObsoletesForRename(GenericCheckBase):
-    """ If package is a rename, we should provide Obsoletes: etc. """
+    """If package is a rename, we should provide Obsoletes: etc."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1091,7 +1091,7 @@ class CheckOwnDirs(GenericCheckBase):
         self.type = "MUST"
 
     def run_on_applicable(self):
-        """ Test if all directories created by us are owned by us or
+        """Test if all directories created by us are owned by us or
         of a dependency. Dependency resolution recurses through all
         packages in the srpm and one additional level, but
         no more. This is partly to limit the result set, partly a
@@ -1132,7 +1132,7 @@ class CheckOwnDirs(GenericCheckBase):
             return list(set(pkgs))
 
         def get_deps_paths(pkg_deps):
-            """ Return aggregated  list of files in all pkg_deps. """
+            """Return aggregated  list of files in all pkg_deps."""
             if not pkg_deps:
                 return []
             paths = deps.list_paths(pkg_deps)
@@ -1192,7 +1192,7 @@ class CheckOwnOther(GenericCheckBase):
 
     def run_on_applicable(self):
         def format_msg(owners_by_dir):
-            """ Message string for PENDING message. """
+            """Message string for PENDING message."""
             items = []
             for d in owners_by_dir:
                 owners = ", ".join(owners_by_dir[d])
@@ -1200,7 +1200,7 @@ class CheckOwnOther(GenericCheckBase):
             return "Dirs in package are owned also by: " + ", ".join(items)
 
         def skip_rpm(path):
-            " Return True if this rpm  should not be checked. "
+            "Return True if this rpm  should not be checked."
             if path.endswith(".src.rpm"):
                 return True
             pkg = path.rsplit("-", 2)[0]
@@ -1318,7 +1318,7 @@ class CheckSourceMD5(GenericCheckBase):
         return (True, None)
 
     def check_checksums(self, sources):
-        """ For all sources, compare checksum with upstream. """
+        """For all sources, compare checksum with upstream."""
         text = ""
         all_sources_passed = True
         for source in sources:
@@ -1388,7 +1388,7 @@ class CheckSourceMD5(GenericCheckBase):
 
 
 class CheckSpecLegibility(GenericCheckBase):
-    """ Spec file legible and written in American English. """
+    """Spec file legible and written in American English."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1431,7 +1431,7 @@ class CheckSpecName(GenericCheckBase):
 
 
 class CheckStaticLibs(GenericCheckBase):
-    """ MUST: Static libraries must be in a -static or -devel package.  """
+    """MUST: Static libraries must be in a -static or -devel package."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1447,11 +1447,11 @@ class CheckStaticLibs(GenericCheckBase):
         self.type = "MUST"
 
     def is_applicable(self):
-        """ check if this test is applicable """
+        """check if this test is applicable"""
         return self.rpms.find("*.a")
 
     def run_on_applicable(self):
-        """ Run the test, called if is_applicable() is True. """
+        """Run the test, called if is_applicable() is True."""
         extra = ""
         names = []
         bad_names = []
@@ -1476,7 +1476,7 @@ class CheckStaticLibs(GenericCheckBase):
 
 
 class CheckSystemdScripts(GenericCheckBase):
-    """ systemd files if applicable. """
+    """systemd files if applicable."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1494,7 +1494,7 @@ class CheckSystemdScripts(GenericCheckBase):
 
 
 class CheckUTF8Filenames(GenericCheckBase):
-    """ All filenames in rpm packages must be valid UTF-8.  """
+    """All filenames in rpm packages must be valid UTF-8."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1544,7 +1544,7 @@ class CheckUsefulDebuginfo(GenericCheckBase):
 
 
 class CheckNoNameConflict(GenericCheckBase):
-    """ Check that there isn't already a package with this name.  """
+    """Check that there isn't already a package with this name."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1564,7 +1564,7 @@ class CheckNoNameConflict(GenericCheckBase):
         name = self.spec.name
 
         def already_exist(name):
-            """ Check if a package name is already in Fedora """
+            """Check if a package name is already in Fedora"""
             buf = BytesIO()
             params = {"pattern": name, "short": "1", "fork": "0"}
             url = "https://src.fedoraproject.org/api/0/projects"
@@ -1606,7 +1606,7 @@ class CheckNoNameConflict(GenericCheckBase):
 
 
 class CheckSourcedirMacroUse(GenericCheckBase):
-    """ Check for usage of %_sourcedir macro. """
+    """Check for usage of %_sourcedir macro."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1631,7 +1631,7 @@ class CheckSourcedirMacroUse(GenericCheckBase):
 
 
 class CheckUpdateIconCache(GenericCheckBase):
-    """ Check that gtk-update-icon-cache is run if required. """
+    """Check that gtk-update-icon-cache is run if required."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1676,7 +1676,7 @@ class CheckUpdateIconCache(GenericCheckBase):
 
 
 class CheckUpdateDesktopDatabase(GenericCheckBase):
-    """ Check that update-desktop-database is run if required. """
+    """Check that update-desktop-database is run if required."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1693,7 +1693,7 @@ class CheckUpdateDesktopDatabase(GenericCheckBase):
 
     def run(self):
         def has_mimetype(pkg, fname):
-            """ Return True if the file fname contains a MimeType entry. """
+            """Return True if the file fname contains a MimeType entry."""
             nvr = self.spec.get_package_nvr(pkg)
             rpm_dirs = glob(
                 os.path.join(
@@ -1749,7 +1749,7 @@ class CheckUpdateDesktopDatabase(GenericCheckBase):
 
 
 class CheckGioQueryModules(GenericCheckBase):
-    """ Check that gio-querymodules is run if required. """
+    """Check that gio-querymodules is run if required."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1796,7 +1796,7 @@ class CheckGioQueryModules(GenericCheckBase):
 
 
 class CheckGtkQueryModules(GenericCheckBase):
-    """ Check that gtk-query-immodules is run if required. """
+    """Check that gtk-query-immodules is run if required."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1844,7 +1844,7 @@ class CheckGtkQueryModules(GenericCheckBase):
 
 
 class CheckGlibCompileSchemas(GenericCheckBase):
-    """ Check that glib-compile-schemas is run if required. """
+    """Check that glib-compile-schemas is run if required."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1894,7 +1894,7 @@ class CheckGlibCompileSchemas(GenericCheckBase):
 
 
 class CheckGconfSchemaInstall(GenericCheckBase):
-    """ Check that gconf schemas are properly installed. """
+    """Check that gconf schemas are properly installed."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1923,7 +1923,7 @@ class CheckGconfSchemaInstall(GenericCheckBase):
 
 
 class CheckGdkPixbufLoaders(GenericCheckBase):
-    """ Check that gdk-pixbuf-query-loaders is run if required. """
+    """Check that gdk-pixbuf-query-loaders is run if required."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -1975,7 +1975,7 @@ class CheckGdkPixbufLoaders(GenericCheckBase):
 
 
 class CheckSystemdUnitdirScriplets(GenericCheckBase):
-    """ Check that Systemd unitdir scriplets are run if required. """
+    """Check that Systemd unitdir scriplets are run if required."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
@@ -2023,7 +2023,7 @@ class CheckSystemdUnitdirScriplets(GenericCheckBase):
 
 
 class CheckSystemdUserunitdirScriplets(GenericCheckBase):
-    """ Check that Systemd userunitdir scriplets are run if required. """
+    """Check that Systemd userunitdir scriplets are run if required."""
 
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)

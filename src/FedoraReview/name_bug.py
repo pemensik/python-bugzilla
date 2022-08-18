@@ -29,13 +29,12 @@ from .abstract_bug import AbstractBug
 
 
 class NameBug(AbstractBug):
-    """ Handles -n, spec and srpm already downloaded.
-    """
+    """Handles -n, spec and srpm already downloaded."""
 
     # pylint: disable=R0201
 
     def __init__(self, name):
-        """ Constructor.
+        """Constructor.
         :arg  name, basename used to search for rpm
         """
         AbstractBug.__init__(self)
@@ -46,7 +45,7 @@ class NameBug(AbstractBug):
         return "Local files in " + ReviewDirs.startdir
 
     def find_srpm_url(self):
-        """ Retrieve the page and parse for srpm url. """
+        """Retrieve the page and parse for srpm url."""
         if Settings.rpm_spec:
             if os.path.isfile(self.name):
                 self.srpm_url = "file://" + os.path.abspath(self.name)
@@ -60,7 +59,7 @@ class NameBug(AbstractBug):
         self.srpm_url = "file://" + srpms[0]
 
     def find_spec_url(self):
-        """ Retrieve the page and parse for spec url. """
+        """Retrieve the page and parse for spec url."""
         pattern = os.path.join(ReviewDirs.startdir, self.name + "*.spec")
         specs = glob(pattern)
         if not specs:
@@ -70,7 +69,7 @@ class NameBug(AbstractBug):
         self.spec_url = "file://" + specs[0]
 
     def check_options(self):
-        """ Raise error if Settings options combination is invalid. """
+        """Raise error if Settings options combination is invalid."""
         AbstractBug.do_check_options("--name", ["other_bz"])
 
     def download_files(self):

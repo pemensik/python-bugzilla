@@ -49,7 +49,7 @@ _RPMLINT_SCRIPT = (
 
 
 def _run_script(script):
-    """ Run a script,  return (ok, output). """
+    """Run a script,  return (ok, output)."""
     try:
         p = Popen(
             script, stdout=PIPE, stderr=STDOUT, shell=True, universal_newlines=True
@@ -61,7 +61,7 @@ def _run_script(script):
 
 
 def _get_tag(paths):
-    """ Return common disttag from prebuilt files, possibly "" """
+    """Return common disttag from prebuilt files, possibly "" """
     if not paths:
         return ""
     releases = [p.rsplit("-", 2)[2] for p in paths]
@@ -73,7 +73,7 @@ def _get_tag(paths):
 
 
 def _get_tag_from_flags(self, flags):
-    """ Retrieve disttag from user defined flag value. """
+    """Retrieve disttag from user defined flag value."""
     if flags["DISTTAG"]:
         self.log.info("Using disttag from DISTTAG flag.")
         return flags["DISTTAG"].value
@@ -89,7 +89,7 @@ def _get_tag_from_flags(self, flags):
 
 
 def _add_disttag_macros(macros, tag):
-    """ Add macros derived from disttag. """
+    """Add macros derived from disttag."""
     if tag.startswith("el"):
         macros["%epel"] = tag[2:]
         macros["%fedora"] = "%fedora"
@@ -101,7 +101,7 @@ def _add_disttag_macros(macros, tag):
 
 
 def _add_buildarch_macros(macros, paths):
-    """ Add macros derived from buildarch. """
+    """Add macros derived from buildarch."""
     if not paths:
         return "", macros
     arches = [p.rsplit(".", 2)[1] for p in paths]
@@ -120,7 +120,7 @@ def _add_buildarch_macros(macros, paths):
 
 
 class _Mock(HelpersMixin):
-    """ Some basic operations on the mock chroot env, a singleton. """
+    """Some basic operations on the mock chroot env, a singleton."""
 
     # pylint: disable=R0904
 
@@ -134,7 +134,7 @@ class _Mock(HelpersMixin):
         self._macros = None
 
     def _get_default_macros(self):
-        """ Evaluate macros using rpm in mock. """
+        """Evaluate macros using rpm in mock."""
         tags = "%dist %fedora %epel %buildarch %_libdir %_isa %arch"
         macros = {}
         values = self._rpm_eval(tags).split()
@@ -144,7 +144,7 @@ class _Mock(HelpersMixin):
         return macros
 
     def _get_prebuilt_macros(self, spec, flags):
-        """ Evaluate macros based on prebuilt packages (#208)."""
+        """Evaluate macros based on prebuilt packages (#208)."""
 
         paths = self.get_package_rpm_paths(spec)
         tag = _get_tag(paths)
@@ -163,7 +163,7 @@ class _Mock(HelpersMixin):
         return macros
 
     def _get_root(self):
-        """ Return mock's root according to Settings. """
+        """Return mock's root according to Settings."""
         config = "default"
         if Settings.mock_config:
             config = Settings.mock_config
@@ -176,7 +176,7 @@ class _Mock(HelpersMixin):
         config_opts = mockbuild.config.simple_load_config(config)
         # tmpfs plugin needs to be disabled, otherwise the chroot will be wiped after the build
         # and we are going to work there
-        config_opts['plugin_conf']['tmpfs_enable'] = False
+        config_opts["plugin_conf"]["tmpfs_enable"] = False
         self.mock_root = config_opts["root"]
         if Settings.uniqueext:
             self.mock_root += Settings.uniqueext
@@ -188,7 +188,7 @@ class _Mock(HelpersMixin):
             )
 
     def _get_dir(self, subdir=None):
-        """ Return a directory under root, try to create if non-existing. """
+        """Return a directory under root, try to create if non-existing."""
         if not self.mock_root:
             self._get_root()
         p = os.path.join("/var/lib/mock", self.mock_root)
@@ -201,7 +201,7 @@ class _Mock(HelpersMixin):
         return p
 
     def _get_rpmlint_output(self):
-        """ Return output from last rpmlint, list of lines. """
+        """Return output from last rpmlint, list of lines."""
         if not self._rpmlint_output:
             if os.path.exists("rpmlint.txt"):
                 with open("rpmlint.txt") as f:
@@ -209,7 +209,7 @@ class _Mock(HelpersMixin):
         return self._rpmlint_output
 
     def _mock_cmd(self):
-        """ Return mock +  default options, a list of strings. """
+        """Return mock +  default options, a list of strings."""
         cmd = ["mock"]
         if Settings.mock_config:
             cmd.extend(["-r", Settings.mock_config])
@@ -218,7 +218,7 @@ class _Mock(HelpersMixin):
 
     def _run_cmd(self, cmd, header="Mock"):
         def log_text(out, err):
-            """ Format stdout + stderr. """
+            """Format stdout + stderr."""
             return header + " output: " + str(out) + " " + str(err)
 
         header = header if header else ""
@@ -235,7 +235,7 @@ class _Mock(HelpersMixin):
         return None if p.returncode == 0 else str(output)
 
     def _get_topdir(self):
-        """ Update _topdir to reflect %_topdir in current mock config. """
+        """Update _topdir to reflect %_topdir in current mock config."""
         if self._topdir:
             return
         cmd = self._mock_cmd()
@@ -250,13 +250,13 @@ class _Mock(HelpersMixin):
             self._topdir = "/builddir/build"
 
     def _clear_rpm_db(self):
-        """ Mock install uses host's dnf -> bad rpm database. """
+        """Mock install uses host's dnf -> bad rpm database."""
         cmd = self._mock_cmd()
         cmd.extend(["--shell", "'rm -f /var/lib/rpm/__db*'"])
         self._run_cmd(cmd, None)
 
     def _get_rpm_paths(self, pattern):
-        """ Return paths matching a rpm name pattern. """
+        """Return paths matching a rpm name pattern."""
         if Settings.prebuilt:
             paths = glob(os.path.join(ReviewDirs.startdir, pattern))
         else:
@@ -264,7 +264,7 @@ class _Mock(HelpersMixin):
         return paths
 
     def _rpm_eval(self, arg):
-        """ Run rpm --eval <arg> inside mock, return output. """
+        """Run rpm --eval <arg> inside mock, return output."""
         cmd = self._mock_cmd()
         cmd.extend(["--quiet", "--chroot", "--", 'rpm --eval "' + arg + '"'])
         return check_output(cmd, universal_newlines=True).strip()
@@ -280,18 +280,18 @@ class _Mock(HelpersMixin):
 
     @property
     def buildroot(self):
-        """ Return path to current buildroot' """
+        """Return path to current buildroot'"""
         if not self.mock_root:
             self._get_root()
         return self.mock_root
 
     def reset(self):
-        """ Clear all persistent state. """
+        """Clear all persistent state."""
         if self.mock_root:
             self.mock_root = None
 
     def get_resultdir(self):  # pylint: disable=R0201
-        """ Return resultdir used by mock. """
+        """Return resultdir used by mock."""
         if Settings.resultdir:
             return Settings.resultdir
 
@@ -320,7 +320,7 @@ class _Mock(HelpersMixin):
         """
 
         def get_package_srpm_path(spec):
-            """ Return path to srpm given a spec. """
+            """Return path to srpm given a spec."""
             pattern = "*{}-{}*".format(spec.name, spec.version)
             paths = self._get_rpm_paths(pattern)
             paths = [p for p in paths if p.endswith(".src.rpm")]
@@ -340,12 +340,12 @@ class _Mock(HelpersMixin):
         return result
 
     def get_package_debuginfo_paths(self, nvr):
-        """ Return paths to debuginfo rpms for given nvr.  """
+        """Return paths to debuginfo rpms for given nvr."""
         pattern = "{}-*debuginfo*-{}-*".format(nvr.name, nvr.version)
         return self._get_rpm_paths(pattern)
 
     def get_builddir(self, subdir=None):
-        """ Return the directory which corresponds to %_topdir inside
+        """Return the directory which corresponds to %_topdir inside
         mock. Optional subdir argument is added to returned path.
         """
         self._get_topdir()
@@ -353,7 +353,7 @@ class _Mock(HelpersMixin):
         return os.path.join(p, subdir) if subdir else p
 
     def get_macro(self, macro, spec, flags):
-        """ Return value of one of the system-defined rpm macros. """
+        """Return value of one of the system-defined rpm macros."""
         if not self._macros:
             if Settings.prebuilt:
                 self._macros = self._get_prebuilt_macros(spec, flags)
@@ -364,8 +364,7 @@ class _Mock(HelpersMixin):
 
     @staticmethod
     def get_mock_options():
-        """ --mock-config option, with a guaranteed ---'resultdir' part
-        """
+        """--mock-config option, with a guaranteed ---'resultdir' part"""
         if not hasattr(Settings, "mock_options"):
             return ""
         opt = Settings.mock_options
@@ -376,7 +375,7 @@ class _Mock(HelpersMixin):
         return opt
 
     def clear_builddir(self):
-        """ Remove all sources installed in BUILD. """
+        """Remove all sources installed in BUILD."""
         cmd = self._mock_cmd()
         cmd += ["--chroot", "--"]
         cmd.append("rm -rf $(rpm --eval %_builddir)/*")
@@ -387,7 +386,7 @@ class _Mock(HelpersMixin):
 
     @staticmethod
     def is_available():
-        """ Test if mock command is installed and usable. """
+        """Test if mock command is installed and usable."""
         try:
             check_output(["mock", "--version"])
             return True
@@ -395,7 +394,7 @@ class _Mock(HelpersMixin):
             return False
 
     def is_installed(self, package):
-        """ Return true iff package is installed in mock chroot. """
+        """Return true iff package is installed in mock chroot."""
         cmd = self._mock_cmd()
         cmd += ("--chroot", "--")
         cmd.append('"rpm -q ' + package + '" &>/dev/null')
@@ -405,7 +404,7 @@ class _Mock(HelpersMixin):
         return rc == 0
 
     def rpmbuild_bp(self, srpm):
-        """ Try to rebuild the sources from srpm. """
+        """Try to rebuild the sources from srpm."""
 
         cmd = self._mock_cmd()
         cmd.append("--copyin")
@@ -471,11 +470,11 @@ class _Mock(HelpersMixin):
         """
 
         def log_text(out, err):  # pylint: disable=W0612
-            """ Log message + default prefix. """
+            """Log message + default prefix."""
             return "Install output: " + str(out) + " " + str(err)
 
         def is_not_installed(package):
-            """ Test if package (path or name) isn't installed. """
+            """Test if package (path or name) isn't installed."""
             p = package
             if os.path.exists(p):
                 p = os.path.basename(p).rsplit("-", 2)[0]
@@ -499,7 +498,7 @@ class _Mock(HelpersMixin):
         return self._run_cmd(cmd, "Install")
 
     def init(self, force=False):
-        """ Run a mock --init command. """
+        """Run a mock --init command."""
         if not force:
             try:
                 self._rpm_eval("%{_libdir}")
@@ -519,12 +518,12 @@ class _Mock(HelpersMixin):
         self._run_cmd(cmd, "Init")
 
     def rpmlint_rpms(self, rpms):
-        """ Install and run rpmlint on  packages,
+        """Install and run rpmlint on  packages,
         Requires packages already installed.
         Return (True,  text) or (False, error_string)"""
 
         def filter_output(output):
-            """ Return part of output to be displayed. """
+            """Return part of output to be displayed."""
             lines = output.split("\n")
             line = ""
             while not line.startswith("rpmlint:") and lines:
@@ -565,14 +564,14 @@ class _Mock(HelpersMixin):
         return ok, text
 
     def have_cache_for(self, spec):
-        """ True if all binary rpms for package are in resultdir. """
+        """True if all binary rpms for package are in resultdir."""
         for p in self.get_package_rpm_paths(spec):
             if not os.path.exists(p):
                 return False
         return True
 
     def builddir_cleanup(self):
-        """ Remove broken symlinks left by mock command. """
+        """Remove broken symlinks left by mock command."""
         paths = glob(os.path.join(self.get_builddir("BUILD"), "*"))
         for p in paths:
             if not os.path.exists(p) and os.path.lexists(p):

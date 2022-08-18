@@ -40,10 +40,10 @@ DEPENDENCIES = "dependencies"
 
 
 class _ReviewDirs(object):
-    """ Wraps the review directory and it's paths. """
+    """Wraps the review directory and it's paths."""
 
     class ResultDirNotEmptyError(ReviewError):
-        """ Thrown when trying to reuse old review dir without --cache. """
+        """Thrown when trying to reuse old review dir without --cache."""
 
         def __init__(self):
             ReviewError.__init__(
@@ -51,7 +51,7 @@ class _ReviewDirs(object):
             )
 
     class ReviewDirExistsError(ReviewError):
-        """ The review dir is already in place. """
+        """The review dir is already in place."""
 
         def __init__(self, path):
             msg = "The directory %s is in the way, please remove" % os.path.abspath(
@@ -61,7 +61,7 @@ class _ReviewDirs(object):
             self.show_logs = False
 
     class ReviewDirChangeError(ReviewError):
-        """ Attempt to change directory already set. """
+        """Attempt to change directory already set."""
 
         pass
 
@@ -72,18 +72,18 @@ class _ReviewDirs(object):
         self.wdir = None
 
     def reset(self, startdir=None):
-        """ Clear persistent state (test tool). """
+        """Clear persistent state (test tool)."""
         self.wdir = None
         if startdir:
             self.startdir = startdir
 
     @staticmethod
     def report_path():
-        """ Return path for report. """
+        """Return path for report."""
         return os.path.abspath("./review.txt")
 
     def _create_and_copy_wd(self, wd, reuse_old):
-        """ Create wd, possibly filled with cached data. """
+        """Create wd, possibly filled with cached data."""
         if os.path.exists(wd) and not reuse_old:
             if Settings.cache:
                 cache = tempfile.mkdtemp(dir=".")
@@ -109,7 +109,7 @@ class _ReviewDirs(object):
             os.mkdir(wd)
 
     def workdir_setup(self, wd, reuse_old=False):
-        """ Initiate a new review directory, or re-use an old one. """
+        """Initiate a new review directory, or re-use an old one."""
         reuse = reuse_old or Settings.cache
         if not reuse and os.path.exists(wd):
             d = "".join(wd.split(os.getcwd(), 1))
@@ -141,13 +141,13 @@ class _ReviewDirs(object):
 
 
 class _ReviewDirsFixture(_ReviewDirs):
-    """ Simple test mockup.Uses wdir unconditionally, don't
+    """Simple test mockup.Uses wdir unconditionally, don't
     care about reuse and such things.
     """
 
     # pylint: disable=W0231
     def __init__(self):
-        """ Setup.... """
+        """Setup...."""
         self.wdir = None
         self.startdir = None
 
@@ -175,12 +175,12 @@ class _ReviewDirsFixture(_ReviewDirs):
                 pass
 
     def workdir_setup(self, wd, reuse="Ignored"):
-        """ Lazy init while testing. wd: the review dir """
+        """Lazy init while testing. wd: the review dir"""
         if reuse == "testing":
             self.init(wd, os.getcwd())
 
     def reset(self, startdir=None):
-        """ Ignored while testing. """
+        """Ignored while testing."""
         pass
 
 

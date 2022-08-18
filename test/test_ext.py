@@ -35,7 +35,7 @@ from fr_testcase import FR_TestCase
 
 
 class TestExt(FR_TestCase):
-    """ Tests for externally loaded plugins and scripts. """
+    """Tests for externally loaded plugins and scripts."""
 
     def setUp(self):
         FR_TestCase.setUp(self)
@@ -49,13 +49,13 @@ class TestExt(FR_TestCase):
 
     @staticmethod
     def test_display():
-        """ Test  -d cli option. """
+        """Test  -d cli option."""
         os.chdir("test_ext")
         check_call(srcpath.REVIEW_PATH + " -d | grep test1 >/dev/null", shell=True)
 
     @staticmethod
     def test_single():
-        """ Test  -s test cli option. """
+        """Test  -s test cli option."""
         os.chdir("test_ext")
         check_call(
             srcpath.REVIEW_PATH + " -n python-test"
@@ -65,7 +65,7 @@ class TestExt(FR_TestCase):
         )
 
     def test_exclude(self):
-        """ Test  -x test cli option. """
+        """Test  -x test cli option."""
         self.init_test("test_ext", argv=["-b", "1"], wd="review-python-test")
         os.chdir("..")
         check_call(
@@ -78,7 +78,7 @@ class TestExt(FR_TestCase):
         )
 
     def test_sh_api(self):
-        """ Basic shell API test. """
+        """Basic shell API test."""
         self.init_test(
             "test_ext",
             argv=["-pn", "python-test", "--cache", "--no-build"],
@@ -93,7 +93,7 @@ class TestExt(FR_TestCase):
         self.assertTrue(checks.checkdict["unittest-test2"].is_pending)
 
     def test_sh_attach(self):
-        """ Test shell attachments. """
+        """Test shell attachments."""
 
         self.init_test("test_ext", argv=["-rn", "python-test", "--no-build"])
         bug = NameBug("python-test")
@@ -112,7 +112,7 @@ class TestExt(FR_TestCase):
         self.assertEqual(9, a2.order_hint)
 
     def test_srv_opt(self):
-        """ Test check of no files in /srv, /opt and /usr/local. """
+        """Test check of no files in /srv, /opt and /usr/local."""
         self.init_test("srv-opt", argv=["-rn", "dummy", "--cache", "--no-build"])
         os.chdir("..")
         bug = NameBug("dummy")

@@ -11,39 +11,39 @@ _GUIDELINES_SECTION_URI = "%(uri)s#%%(section)s" % {"uri": _GUIDELINES_URI}
 
 
 def _is_nongem(spec):
-    """ Return true for pure ruby packages"""
+    """Return true for pure ruby packages"""
     return spec.name.startswith("ruby-")
 
 
 def _is_gem(spec):
-    """ Return true for rubygem packages"""
+    """Return true for rubygem packages"""
     return spec.name.startswith("rubygem-")
 
 
 def _has_extension(check):
-    """ Return True if the package contains native extension """
+    """Return True if the package contains native extension"""
     # pylint: disable=W0511
     # TODO: will need altering for jruby .jar files
     return check.rpms.find_re(r".*\.c(?:pp)")
 
 
 def _gl_uri():
-    """ Returns default URL for packaging guidelines """
+    """Returns default URL for packaging guidelines"""
     return _GUIDELINES_URI
 
 
 def _gl_fmt_uri(fmt):
-    """ Returns formatted subsection of packaging guidelines"""
+    """Returns formatted subsection of packaging guidelines"""
     return _GUIDELINES_SECTION_URI % fmt
 
 
 class Registry(RegistryBase):
-    """ Register all checks in this file in group 'Ruby' """
+    """Register all checks in this file in group 'Ruby'"""
 
     group = "Ruby"
 
     def is_applicable(self):
-        """ Check if the tests are applicable, here it checks whether
+        """Check if the tests are applicable, here it checks whether
         it is either ruby or rubygem package
         """
         if self.is_user_enabled():
@@ -52,36 +52,36 @@ class Registry(RegistryBase):
 
 
 class RubyCheckBase(CheckBase):
-    """ Base class for all general Ruby checks. """
+    """Base class for all general Ruby checks."""
 
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
 
 
 class GemCheckBase(CheckBase):
-    """ Base class for all Gem specific checks. """
+    """Base class for all Gem specific checks."""
 
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
 
     def is_applicable(self):
-        """ Return true for rubygem packages"""
+        """Return true for rubygem packages"""
         return _is_gem(self.spec)
 
 
 class NonGemCheckBase(CheckBase):
-    """ Base class for all non-Gem specific checks. """
+    """Base class for all non-Gem specific checks."""
 
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
 
     def is_applicable(self):
-        """ Return true for pure ruby packages"""
+        """Return true for pure ruby packages"""
         return _is_nongem(self.spec)
 
 
 class DisableCheckRubyPlugin(RubyCheckBase):
-    """ Disabke the plugin check code in generic_should.  """
+    """Disabke the plugin check code in generic_should."""
 
     def __init__(self, base):
         RubyCheckBase.__init__(self, base)
@@ -96,7 +96,7 @@ class DisableCheckRubyPlugin(RubyCheckBase):
 
 
 class RubyCheckNotRequiresRubyAbi(RubyCheckBase):
-    """ Check if package doesn't require ruby(abi) """
+    """Check if package doesn't require ruby(abi)"""
 
     def __init__(self, base):
         RubyCheckBase.__init__(self, base)
@@ -110,7 +110,7 @@ class RubyCheckNotRequiresRubyAbi(RubyCheckBase):
 
 
 class RubyCheckBuildArchitecture(RubyCheckBase):
-    """ Check if package is noarch """
+    """Check if package is noarch"""
 
     def __init__(self, base):
         RubyCheckBase.__init__(self, base)
@@ -133,8 +133,7 @@ class RubyCheckBuildArchitecture(RubyCheckBase):
 
 
 class RubyCheckPlatformSpecificFilePlacement(RubyCheckBase):
-    """ Check if architecture specific files are placed in correct directories
-    """
+    """Check if architecture specific files are placed in correct directories"""
 
     def __init__(self, base):
         RubyCheckBase.__init__(self, base)
@@ -161,7 +160,7 @@ class RubyCheckPlatformSpecificFilePlacement(RubyCheckBase):
 
 
 class RubyCheckTestsRun(RubyCheckBase):
-    """ Check if test suite is being run """
+    """Check if test suite is being run"""
 
     def __init__(self, base):
         RubyCheckBase.__init__(self, base)
@@ -176,7 +175,7 @@ class RubyCheckTestsRun(RubyCheckBase):
 
 
 class RubyCheckTestsNotRunByRake(RubyCheckBase):
-    """ Check and fail if tests are being run by rake """
+    """Check and fail if tests are being run by rake"""
 
     def __init__(self, base):
         RubyCheckBase.__init__(self, base)
@@ -197,7 +196,7 @@ class RubyCheckTestsNotRunByRake(RubyCheckBase):
 
 
 class RubyCheckRequiresRubyRelease(NonGemCheckBase):
-    """ Check if non-gem package requires ruby(release) """
+    """Check if non-gem package requires ruby(release)"""
 
     def __init__(self, base):
         NonGemCheckBase.__init__(self, base)
@@ -211,7 +210,7 @@ class RubyCheckRequiresRubyRelease(NonGemCheckBase):
 
 
 class NonGemCheckUsesMacros(NonGemCheckBase):
-    """ Check if spec files uses proper macros instead of hardcoding """
+    """Check if spec files uses proper macros instead of hardcoding"""
 
     def __init__(self, base):
         NonGemCheckBase.__init__(self, base)
@@ -234,7 +233,7 @@ class NonGemCheckUsesMacros(NonGemCheckBase):
 
 
 class NonGemCheckFilePlacement(NonGemCheckBase):
-    """ Check if files are placed in correct directories"""
+    """Check if files are placed in correct directories"""
 
     def __init__(self, base):
         NonGemCheckBase.__init__(self, base)
@@ -248,7 +247,7 @@ class NonGemCheckFilePlacement(NonGemCheckBase):
 
 
 class RubyCheckNotRequiresRubyRelease(GemCheckBase):
-    """ Check if gem package does not require ruby(release) """
+    """Check if gem package does not require ruby(release)"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)
@@ -262,7 +261,7 @@ class RubyCheckNotRequiresRubyRelease(GemCheckBase):
 
 
 class GemCheckFilePlacement(GemCheckBase):
-    """ Check if gem files are placed in correct directories """
+    """Check if gem files are placed in correct directories"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)
@@ -275,7 +274,7 @@ class GemCheckFilePlacement(GemCheckBase):
 
 
 class GemCheckGemExtdirMacro(GemCheckBase):
-    """ Check for deprecated macro %{gem_extdir} """
+    """Check for deprecated macro %{gem_extdir}"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)
@@ -289,7 +288,7 @@ class GemCheckGemExtdirMacro(GemCheckBase):
 
 
 class GemCheckRequiresProperDevel(GemCheckBase):
-    """ Check that gem packages contain proper BuildRequires """
+    """Check that gem packages contain proper BuildRequires"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)
@@ -298,7 +297,7 @@ class GemCheckRequiresProperDevel(GemCheckBase):
         self.automatic = True
 
     def run_on_applicable(self):
-        """ Run the check """
+        """Run the check"""
         br = self.spec.build_requires
         self.set_passed("rubygems-devel" in br)
         if _has_extension(self):
@@ -310,7 +309,7 @@ class GemCheckRequiresProperDevel(GemCheckBase):
 
 
 class NonGemCheckRequiresProperDevel(NonGemCheckBase):
-    """ Check that non-gem packages contain proper BuildRequires """
+    """Check that non-gem packages contain proper BuildRequires"""
 
     def __init__(self, base):
         NonGemCheckBase.__init__(self, base)
@@ -323,7 +322,7 @@ class NonGemCheckRequiresProperDevel(NonGemCheckBase):
 
 
 class GemCheckSetsGemName(GemCheckBase):
-    """ Check for proper gem_name macro """
+    """Check for proper gem_name macro"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)
@@ -337,7 +336,7 @@ class GemCheckSetsGemName(GemCheckBase):
 
 
 class GemCheckProperName(GemCheckBase):
-    """ Check for proper naming of package """
+    """Check for proper naming of package"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)
@@ -351,7 +350,7 @@ class GemCheckProperName(GemCheckBase):
 
 
 class GemCheckDoesntHaveNonGemSubpackage(GemCheckBase):
-    """ Check and fail if gem package contains non-gem subpackage """
+    """Check and fail if gem package contains non-gem subpackage"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)
@@ -369,7 +368,7 @@ class GemCheckDoesntHaveNonGemSubpackage(GemCheckBase):
 
 
 class GemCheckObsoleteRequiresRubygems(GemCheckBase):
-    """ gems should not have obsolete Requires: rubygem """
+    """gems should not have obsolete Requires: rubygem"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)
@@ -396,7 +395,7 @@ class GemCheckObsoleteRequiresRubygems(GemCheckBase):
 
 
 class GemCheckRequiresRubygems(GemCheckBase):
-    """ gems should have Requires: rubygem """
+    """gems should have Requires: rubygem"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)
@@ -433,7 +432,7 @@ class GemCheckRequiresRubygems(GemCheckBase):
 
 
 class GemCheckGemInstallMacro(GemCheckBase):
-    """ gems should use %gem_install macro """
+    """gems should use %gem_install macro"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)
@@ -448,7 +447,7 @@ class GemCheckGemInstallMacro(GemCheckBase):
 
 
 class GemCheckExcludesGemCache(GemCheckBase):
-    """ Check if cached gem is excluded """
+    """Check if cached gem is excluded"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)
@@ -464,7 +463,7 @@ class GemCheckExcludesGemCache(GemCheckBase):
 
 
 class GemCheckUsesMacros(GemCheckBase):
-    """ Check if spec files uses proper macros instead of hardcoding """
+    """Check if spec files uses proper macros instead of hardcoding"""
 
     def __init__(self, base):
         GemCheckBase.__init__(self, base)

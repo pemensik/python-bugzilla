@@ -34,47 +34,47 @@ RESET = "\033[0m"
 
 
 def black(s):
-    """ Return s with optional ansi chars to print in black. """
+    """Return s with optional ansi chars to print in black."""
     return BLACK + s + RESET
 
 
 def green(s):
-    """ Return s with optional ansi chars to print in green. """
+    """Return s with optional ansi chars to print in green."""
     return GREEN + s + RESET
 
 
 def yellow(s):
-    """ Return s with optional ansi chars to print in yellow. """
+    """Return s with optional ansi chars to print in yellow."""
     return YELLOW + s + RESET
 
 
 def blue(s):
-    """ Return s with optional ansi chars to print in blue. """
+    """Return s with optional ansi chars to print in blue."""
     return BLUE + s + RESET
 
 
 def magenta(s):
-    """ Return s with optional ansi chars to print in magenta. """
+    """Return s with optional ansi chars to print in magenta."""
     return MAGENTA + s + RESET
 
 
 def red(s):
-    """ Return s with optional ansi chars to print in red. """
+    """Return s with optional ansi chars to print in red."""
     return RED + s + RESET
 
 
 def cyan(s):
-    """ Return s with optional ansi chars to print in cyan. """
+    """Return s with optional ansi chars to print in cyan."""
     return CYAN + s + RESET
 
 
 def white(s):
-    """ Return s with optional ansi chars to print in white. """
+    """Return s with optional ansi chars to print in white."""
     return WHITE + s + RESET
 
 
 def color_supported():
-    """ Return true if we are running on color supporting terminal """
+    """Return true if we are running on color supporting terminal"""
     try:
         if sys.stdout.isatty() and sys.stderr.isatty():
             curses.setupterm()

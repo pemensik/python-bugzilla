@@ -35,7 +35,7 @@ from fr_testcase import FR_TestCase, RELEASE
 
 
 def _proper_dist_os():
-    """ Return true if we can create a dist on this OS. """
+    """Return true if we can create a dist on this OS."""
     uname_r = check_output(["uname", "-r"], encoding="utf-8")
     if "el6" in uname_r:
         return False
@@ -43,7 +43,7 @@ def _proper_dist_os():
 
 
 class TestDist(FR_TestCase):
-    """ Test creating installation artifacts. """
+    """Test creating installation artifacts."""
 
     @unittest.skipIf(not _proper_dist_os(), "Cannot make a dist (bad os)")
     @unittest.skipIf(
@@ -51,7 +51,7 @@ class TestDist(FR_TestCase):
         "Skipping make_release test when called from make_release",
     )
     def test_tarballs(self):
-        """ Test  make_release_script. """
+        """Test  make_release_script."""
         os.chdir("..")
         check_call("./make_release -q >/dev/null", shell=True)
         self.assertEqual(len(glob("dist/*")), 4)

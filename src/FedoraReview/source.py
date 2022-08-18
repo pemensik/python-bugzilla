@@ -32,7 +32,7 @@ from .settings import Settings
 
 
 class Source(HelpersMixin):
-    """ A source defined in the specfile.
+    """A source defined in the specfile.
     Attributes:
          - tag: as defined in specfile e. g., 'Source0'
          - url: complete url, possibly file://
@@ -47,7 +47,7 @@ class Source(HelpersMixin):
 
     def __init__(self, tag, url):
         def my_logger(cache):
-            """ Default logger logs info messages. """
+            """Default logger logs info messages."""
             if cache:
                 path = urlparse(url).path
                 self.log.info(
@@ -105,7 +105,7 @@ class Source(HelpersMixin):
     is_failed = property(lambda self: self.is_url and not self.downloaded)
 
     def check_source_checksum(self):
-        """ Check source with upstream source using checksumming. """
+        """Check source with upstream source using checksumming."""
         self.log.debug("Checking source %s : %s", Settings.checksum, self.filename)
         if self.downloaded:
             return self._checksum(self.filename)
@@ -113,7 +113,7 @@ class Source(HelpersMixin):
             raise ReviewError(self.tag + ": upstream source not found")
 
     def is_archive(self):
-        """ Return true if source can be assumed to be an archive file. """
+        """Return true if source can be assumed to be an archive file."""
         filename = self.filename.split("/")[-1]
         for i in (".tar.gz", ".tar.bz2", ".tar.lzma", ".tar.xz", ".zip", ".7z"):
             if filename.endswith(i):
@@ -121,10 +121,10 @@ class Source(HelpersMixin):
         return False
 
     def extract(self):
-        """ Extract the source into a directory under upstream-unpacked,
-            available in the extract_dir property. Sources which not
-            could be extracted e. g., plain files are copied to the
-            extract-dir.
+        """Extract the source into a directory under upstream-unpacked,
+        available in the extract_dir property. Sources which not
+        could be extracted e. g., plain files are copied to the
+        extract-dir.
         """
         if not os.path.isfile(self.filename):
             raise ReviewError(

@@ -44,7 +44,7 @@ SESSION_LOG = os.path.join(XdgDirs.cachedir, "fedora-review.log")
 
 
 def _check_mock_grp():
-    """ Raise ReviewError unless mock installation is OK. """
+    """Raise ReviewError unless mock installation is OK."""
 
     mock_msg = (
         "No mock group - mock not installed or mock not in effective"
@@ -61,7 +61,7 @@ def _check_mock_grp():
 
 
 def _check_mock_ver():
-    """ Returns mock version """
+    """Returns mock version"""
     try:
         mock_ver = subprocess.check_output(
             ["mock", "--version"], universal_newlines=True
@@ -72,13 +72,13 @@ def _check_mock_ver():
 
 
 def _mock_options_default():
-    """ Returns the default mock options """
+    """Returns the default mock options"""
     mock_opts = "--no-cleanup-after --no-clean"
     return mock_opts
 
 
 def _add_modes(modes):
-    """ Add all mode arguments to the option parser group modes. """
+    """Add all mode arguments to the option parser group modes."""
     modes.add_argument(
         "-b",
         "--bug",
@@ -145,7 +145,7 @@ def _add_modes(modes):
 
 
 def _add_optionals(optional):
-    """ Add all optional arguments to option parser group optionals. """
+    """Add all optional arguments to option parser group optionals."""
 
     optional.add_argument(
         "-B",
@@ -273,7 +273,7 @@ def _add_optionals(optional):
 
 
 def _make_log_dir():
-    """ Create the log dir, unless it's already there. """
+    """Create the log dir, unless it's already there."""
     try:
         os.makedirs(os.path.dirname(SESSION_LOG))
     except OSError as exc:
@@ -284,7 +284,7 @@ def _make_log_dir():
 
 
 def _parse_plugins(args):
-    """ Parse plugins_arg and store as dict in plugins. """
+    """Parse plugins_arg and store as dict in plugins."""
     if not args.plugins_arg:
         args.plugins = {}
         return
@@ -300,8 +300,7 @@ def _parse_plugins(args):
 
 
 class ColoredFormatter(logging.Formatter):
-    """ Formatter usable for colorizing terminal output acccording to presets
-    """
+    """Formatter usable for colorizing terminal output acccording to presets"""
 
     COLORS = {"WARNING": ansi.blue, "CRITICAL": ansi.red, "ERROR": ansi.red}
 
@@ -332,7 +331,7 @@ class _Settings(object):  # pylint: disable=R0902
     """
 
     class SettingsError(ReviewError):
-        """ Illegal options from user. """
+        """Illegal options from user."""
 
         def __init__(self):
             ReviewError.__init__(self, "Bad options!!", 2, True)
@@ -391,7 +390,7 @@ class _Settings(object):  # pylint: disable=R0902
             self.mock_options += " --no-clean"
 
     def init(self, force=False):
-        """ Delayed setup, to be called when sys.argv is ok..."""
+        """Delayed setup, to be called when sys.argv is ok..."""
 
         if self.init_done and not force:
             return
@@ -428,18 +427,18 @@ class _Settings(object):  # pylint: disable=R0902
         self.init_done = True
 
     def add_args(self, args):
-        """ Load all command line options in args. """
+        """Load all command line options in args."""
         var_dict = vars(args)
         for key, value in var_dict.items():
             setattr(self, key, value)
 
     @property
     def current_bz_url(self):
-        """ Effective value of --bz-url, not empty. """
+        """Effective value of --bz-url, not empty."""
         return self.other_bz if self.other_bz else self.bz_url
 
     def dump(self):
-        """ Debug output of all settings. """
+        """Debug output of all settings."""
         if not self.log:
             return
         self.log.debug("Active settings after processing options")
@@ -452,7 +451,7 @@ class _Settings(object):  # pylint: disable=R0902
                 self.log.debug("    %s: not printable", k)
 
     def do_logger_setup(self, lvl=None):
-        """ Setup Python logging. lvl is a logging.* thing like
+        """Setup Python logging. lvl is a logging.* thing like
         logging.DEBUG. If None, respects REVIEW_LOGLEVEL environment
         variable, defaulting to logging.INFO.
         """
@@ -498,7 +497,7 @@ class _Settings(object):  # pylint: disable=R0902
         return True
 
     def get_logger(self):
-        """ Return the application logger instance. """
+        """Return the application logger instance."""
         if not self.log:
             self.do_logger_setup()
         return self.log

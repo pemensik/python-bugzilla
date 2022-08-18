@@ -46,7 +46,7 @@ class Registry(RegistryBase):
 
 
 class GenericShouldCheckBase(CheckBase):
-    """ Base class for all generic SHOULD + EXTRA tests. """
+    """Base class for all generic SHOULD + EXTRA tests."""
 
     def __init__(self, checks):
         CheckBase.__init__(self, checks, __file__)
@@ -70,7 +70,7 @@ class CheckBuildInMock(GenericShouldCheckBase):
 
 
 class CheckBuildroot(GenericShouldCheckBase):
-    """ Is buildroot defined as appropriate? """
+    """Is buildroot defined as appropriate?"""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -104,7 +104,7 @@ class CheckBuildroot(GenericShouldCheckBase):
 
 
 class CheckClean(GenericShouldCheckBase):
-    """ Package has not %clean. """
+    """Package has not %clean."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -136,7 +136,7 @@ class CheckClean(GenericShouldCheckBase):
 
 
 class CheckContainsLicenseText(GenericShouldCheckBase):
-    """ Handle missing license info.  """
+    """Handle missing license info."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -174,14 +174,14 @@ class CheckFileRequires(GenericShouldCheckBase):
 
     def run(self):
         def is_acceptable(req):
-            """ Is a requiremetn acceptable? """
+            """Is a requiremetn acceptable?"""
             for acceptable in ["/usr/bin/", "/etc/", "/bin/", "/sbin/", "/usr/sbin/"]:
                 if req.startswith(acceptable):
                     return True
             return not req.startswith("/")
 
         def get_requires(rpm_name, requires):
-            """ Return printable requirements for a rpm. """
+            """Return printable requirements for a rpm."""
             requires = [s for s in requires if "rpmlib" not in s and "GLIBC" not in s]
             requires = sorted(list(set(requires)))
             hdr = rpm_name + " (rpmlib, GLIBC filtered):"
@@ -189,7 +189,7 @@ class CheckFileRequires(GenericShouldCheckBase):
             return "\n    ".join(requires) + "\n"
 
         def get_provides(rpm_name, provides):
-            """ Return printable Provides:  for a rpm. """
+            """Return printable Provides:  for a rpm."""
             provides = sorted(list(set(provides)))
             provides.insert(0, rpm_name + ":")
             return "\n    ".join(provides) + "\n"
@@ -217,7 +217,7 @@ class CheckFileRequires(GenericShouldCheckBase):
 
 
 class CheckFinalRequiresProvides(GenericShouldCheckBase):
-    """ Final Requires: and Provides: should be sane. """
+    """Final Requires: and Provides: should be sane."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -242,7 +242,7 @@ class CheckFunctionAsDescribed(GenericShouldCheckBase):
 
 
 class CheckFullVerReqSub(GenericShouldCheckBase):
-    """ Sub-packages requires base package using fully-versioned dep. """
+    """Sub-packages requires base package using fully-versioned dep."""
 
     HDR = "No Requires: %{name}%{?_isa} = %{version}-%{release} in "
     REGEX = r"%{name}%{?_isa} = %{version}-%{release}"
@@ -285,7 +285,7 @@ class CheckFullVerReqSub(GenericShouldCheckBase):
 
 
 class CheckIllegalSpecTags(GenericShouldCheckBase):
-    """ Thou shall not use illegal spec tags. """
+    """Thou shall not use illegal spec tags."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -316,7 +316,7 @@ class CheckIllegalSpecTags(GenericShouldCheckBase):
 
 
 class CheckLatestVersionIsPackaged(GenericShouldCheckBase):
-    """ We package latest version, don't we? """
+    """We package latest version, don't we?"""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -367,7 +367,7 @@ class CheckManPages(GenericShouldCheckBase):
 
 
 class CheckParallelMake(GenericShouldCheckBase):
-    """ Thou shall use parallell make. """
+    """Thou shall use parallell make."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -392,7 +392,7 @@ class CheckParallelMake(GenericShouldCheckBase):
 
 
 class CheckPatchComments(GenericShouldCheckBase):
-    """ Patches should have comments. """
+    """Patches should have comments."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -492,7 +492,7 @@ class CheckScriptletSanity(GenericShouldCheckBase):
 
 
 class CheckSourceComment(GenericShouldCheckBase):
-    """ Source tarballs shoud have comment on how to generate it. """
+    """Source tarballs shoud have comment on how to generate it."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -519,7 +519,7 @@ class CheckSourceComment(GenericShouldCheckBase):
 
 
 class CheckSourceUrl(GenericShouldCheckBase):
-    """ SourceX is a working URL. """
+    """SourceX is a working URL."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -569,8 +569,9 @@ class CheckSourceVerification(GenericShouldCheckBase):
         # Search for occurrences of gpgverify in the whole spec except the
         # changelog. This searches in the raw text, so it sees the SOURCEn
         # macros.
-        hits_in_spec = self.spec.find_all_re(re.compile(r"%\{?gpgverify\}? "),
-                                             skip_changelog=True)
+        hits_in_spec = self.spec.find_all_re(
+            re.compile(r"%\{?gpgverify\}? "), skip_changelog=True
+        )
 
         # Count the occurrences of gpgverify in the prep section, and check
         # whether anything other than comments occurs before them. This
@@ -609,8 +610,12 @@ class CheckSourceVerification(GenericShouldCheckBase):
                     unverified_source_numbers.append(repr(number))
 
         # Report.
-        if (found_in_prep and not found_elsewhere and not other_before and
-            len(unverified_source_numbers) == 0):
+        if (
+            found_in_prep
+            and not found_elsewhere
+            and not other_before
+            and len(unverified_source_numbers) == 0
+        ):
             self.set_passed(self.PASS)
         else:
             notes = []
@@ -621,13 +626,18 @@ class CheckSourceVerification(GenericShouldCheckBase):
             elif not found_in_prep:
                 notes.append("gpgverify is not used.")
             if len(unverified_source_numbers) == 1:
-                notes.append("Source " + unverified_source_numbers[0] +
-                             " is not passed to gpgverify.")
+                notes.append(
+                    "Source "
+                    + unverified_source_numbers[0]
+                    + " is not passed to gpgverify."
+                )
             elif len(unverified_source_numbers) > 1:
-                listtext = (", ".join(unverified_source_numbers[0:-1]) +
-                            " and " + unverified_source_numbers[-1])
-                notes.append("Sources " + listtext +
-                             " are not passed to gpgverify.")
+                listtext = (
+                    ", ".join(unverified_source_numbers[0:-1])
+                    + " and "
+                    + unverified_source_numbers[-1]
+                )
+                notes.append("Sources " + listtext + " are not passed to gpgverify.")
             self.set_passed(self.PENDING, " ".join(notes))
 
 
@@ -726,7 +736,7 @@ class CheckTestSuites(GenericShouldCheckBase):
 
 
 class CheckTimeStamps(GenericShouldCheckBase):
-    """ Preserve timestamps if possible. """
+    """Preserve timestamps if possible."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -741,7 +751,7 @@ class CheckTimeStamps(GenericShouldCheckBase):
 
 
 class CheckUseGlobal(GenericShouldCheckBase):
-    """ Thou shall not use %define. """
+    """Thou shall not use %define."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -789,7 +799,7 @@ class CheckTmpfiles(GenericShouldCheckBase):
 
 
 class CheckBundledFonts(GenericShouldCheckBase):
-    """ Check for bundled font files """
+    """Check for bundled font files"""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -814,7 +824,7 @@ class CheckBundledFonts(GenericShouldCheckBase):
 
 
 class CheckSourceDownloads(GenericShouldCheckBase):
-    """ Check that sources could be downloaded from their URI. """
+    """Check that sources could be downloaded from their URI."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)
@@ -840,7 +850,7 @@ class CheckSourceDownloads(GenericShouldCheckBase):
 
 
 class CheckUpdateMimeDatabase(GenericShouldCheckBase):
-    """ Check that update-mime-database is run if required. """
+    """Check that update-mime-database is run if required."""
 
     def __init__(self, base):
         GenericShouldCheckBase.__init__(self, base)

@@ -67,7 +67,7 @@ Legend:
 
 
 def _get_specfile():
-    " Return a (specfile, sha224sum) tuple. "
+    "Return a (specfile, sha224sum) tuple."
     spec = glob("srpm-unpacked/*.spec")
     if len(spec) != 1:
         return "?", "?"
@@ -78,16 +78,16 @@ def _get_specfile():
 
 
 def _write_section(results, output):
-    """ Print a {SHOULD,MUST, EXTRA} section. """
+    """Print a {SHOULD,MUST, EXTRA} section."""
 
     def hdr(group):
-        """ Return header this test is printed under. """
+        """Return header this test is printed under."""
         if "." in group:
             return group.split(".")[0]
         return group
 
     def result_key(result):
-        """ Return key used to sort results. """
+        """Return key used to sort results."""
         if result.check.is_failed:
             return "0" + str(result.check.sort_key)
         elif result.check.is_pending:
@@ -110,10 +110,10 @@ def _write_section(results, output):
 
 
 def write_template(output, results, issues, attachments):
-    """ Print  review template results on output. """
+    """Print  review template results on output."""
 
     def dump_local_repo():
-        """ print info on --local-repo rpms used. """
+        """print info on --local-repo rpms used."""
         repodir = Settings.repo
         if not repodir.startswith("/"):
             repodir = os.path.join(ReviewDirs.startdir, repodir)
@@ -153,12 +153,12 @@ def write_template(output, results, issues, attachments):
 
 
 def write_xml_report(spec, results):
-    """ Create the firehose-compatible xml report, see
-        https://github.com/fedora-static-analysis/firehose/
+    """Create the firehose-compatible xml report, see
+    https://github.com/fedora-static-analysis/firehose/
     """
 
     def create_xmltree(spec):
-        """ Create the basic xml report complete with <metadata>. """
+        """Create the basic xml report complete with <metadata>."""
         root = ET.Element("analysis")
         metadata = ET.SubElement(root, "metadata")
         ET.SubElement(
@@ -176,10 +176,10 @@ def write_xml_report(spec, results):
         return root
 
     def add_xml_result(root, result):
-        """ Add a failed result to the xml report as a <result> tag. """
+        """Add a failed result to the xml report as a <result> tag."""
 
         def txt2utf(txt):
-            """ Convert txt to utf-8. """
+            """Convert txt to utf-8."""
             if isinstance(txt, bytes):
                 return txt.decode("utf-8", errors="replace")
 

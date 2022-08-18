@@ -46,16 +46,16 @@ from fr_testcase import FR_TestCase, NO_NET, FAST_TEST, VERSION, RELEASE
 
 
 class TestOptions(FR_TestCase):
-    """ One test per command line option. """
+    """One test per command line option."""
 
     def init_opt_test(self, argv=None, cd=None, wd=None, root=None):
-        """ Setup an options test. """
+        """Setup an options test."""
         cd = cd if cd else "options"
         argv = argv if argv else []
         FR_TestCase.init_test(self, cd, argv, wd, buildroot=root)
 
     def test_name(self):
-        """ Test -name option """
+        """Test -name option"""
         self.init_opt_test(["-n", "python-test", "--cache"])
         bug = NameBug(Settings.name)
 
@@ -73,7 +73,7 @@ class TestOptions(FR_TestCase):
 
     @unittest.skipIf(NO_NET, "No network available")
     def test_bug(self):
-        """ Test -bug option """
+        """Test -bug option"""
         self.init_opt_test(["-b", "818805"])
         bug = BugzillaBug(Settings.bug)
 
@@ -92,7 +92,7 @@ class TestOptions(FR_TestCase):
 
     @unittest.skipIf(NO_NET, "No network available")
     def test_url(self):
-        """ Test -url option """
+        """Test -url option"""
         self.init_opt_test(
             ["-u", "https://bugzilla.redhat.com/show_bug.cgi?id=1199184"]
         )
@@ -112,7 +112,7 @@ class TestOptions(FR_TestCase):
         self.assertEqual(expected, bug.spec_file)
 
     def test_display(self):
-        """ test -d/--display option. """
+        """test -d/--display option."""
         # pylint: disable=C0111
 
         class Logger(object):
@@ -137,7 +137,7 @@ class TestOptions(FR_TestCase):
         self.assertTrue(len(logger.lines) > 20)
 
     def test_git_source(self):
-        """ test use of local source0 tarball """
+        """test use of local source0 tarball"""
 
         self.init_test(
             "git-source",
@@ -161,7 +161,7 @@ class TestOptions(FR_TestCase):
         self.assertIn("Using local file", check.result.attachments[0].text)
 
     def test_version(self):
-        """ test --version option. """
+        """test --version option."""
         cmd = srcpath.REVIEW_PATH + " --version"
         output = check_output(cmd, shell=True, encoding="utf-8")
         self.assertIn("fedora-review", output)
@@ -170,10 +170,10 @@ class TestOptions(FR_TestCase):
     @unittest.skipIf(NO_NET, "No network available")
     @unittest.skipIf(FAST_TEST, "slow test disabled by REVIEW_FAST_TEST")
     def test_cache(self):
-        """ --cache option test. """
+        """--cache option test."""
 
         def get_mtime(pattern):
-            """¸Return mtime for first path matching pattern. """
+            """¸Return mtime for first path matching pattern."""
             pattern = os.path.join(os.getcwd(), pattern)
             path = glob(pattern)[0]
             return os.stat(path).st_mtime
@@ -206,7 +206,7 @@ class TestOptions(FR_TestCase):
         self.assertEqual(srpm_org_time, srpm_new_time, "srpm")
 
     def test_mock_options(self):
-        """ test -o/--mock-options and -m/mock-config """
+        """test -o/--mock-options and -m/mock-config"""
         nextrelease = "%d" % (int(RELEASE) + 1)
         v = nextrelease if RELEASE in self.BUILDROOT else RELEASE
         buildroot = "fedora-%s-i386" % v
@@ -225,7 +225,7 @@ class TestOptions(FR_TestCase):
         self.assertEqual(Mock.mock_root, buildroot + "-foo")
 
     def test_prebuilt(self):
-        """ test --name --prebuilt """
+        """test --name --prebuilt"""
 
         argv = ["-rpn", "python-spiffgtkwidgets", "--cache"]
         self.init_test("prebuilt", argv=argv)
@@ -239,7 +239,7 @@ class TestOptions(FR_TestCase):
         self.assertIn("Using prebuilt packages", check.result.output_extra)
 
     def test_rpm_spec(self):
-        """ Test --rpm-spec/-r option """
+        """Test --rpm-spec/-r option"""
         self.init_opt_test(["-rn", "python-test", "--cache"], "options")
         bug = NameBug(Settings.name)
         bug.find_urls()
@@ -256,7 +256,7 @@ class TestOptions(FR_TestCase):
         self.assertEqual(expected, bug.spec_file)
 
     def test_single(self):
-        """ test --single/-s option """
+        """test --single/-s option"""
         self.init_opt_test(["-n", "python-test", "-s", "CheckRequires", "--cache"])
         bug = NameBug(Settings.name)
         bug.find_urls()
@@ -266,7 +266,7 @@ class TestOptions(FR_TestCase):
         self.assertEqual(check.name, "CheckRequires")
 
     def test_exclude(self):
-        """ test --exclude/-x option. """
+        """test --exclude/-x option."""
         self.init_opt_test(["-n", "python-test", "-x", "CheckRequires", "--cache"])
         bug = NameBug(Settings.name)
         bug.find_urls()

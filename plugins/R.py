@@ -15,12 +15,12 @@ from FedoraReview import CheckBase, RegistryBase
 
 
 class Registry(RegistryBase):
-    """ Register all check in this file in group 'R' """
+    """Register all check in this file in group 'R'"""
 
     group = "R"
 
     def is_applicable(self):
-        """ Check is the tests are applicable, here it checks whether
+        """Check is the tests are applicable, here it checks whether
         it is a R package (spec starts with 'R-') or not.
         """
         if self.is_user_enabled():
@@ -29,7 +29,7 @@ class Registry(RegistryBase):
 
 
 class RCheckBase(CheckBase):
-    """ Base class for all R specific checks. """
+    """Base class for all R specific checks."""
 
     DIR = ["%{packname}"]
     DOCS = ["doc", "DESCRIPTION", "NEWS", "CITATION"]
@@ -47,7 +47,7 @@ class RCheckBase(CheckBase):
         CheckBase.__init__(self, base, __file__)
 
     def get_upstream_r_package_version(self):
-        """ Browse the PACKAGE file of the different repo to find the
+        """Browse the PACKAGE file of the different repo to find the
         latest version number of the given package name.
         """
         name = self.spec.name[2:]
@@ -57,7 +57,7 @@ class RCheckBase(CheckBase):
         for url in self.URLS:
             try:
                 stream = urlopen(url)
-                content = stream.read().decode('utf-8')
+                content = stream.read().decode("utf-8")
                 stream.close()
             except IOError as err:
                 self.log.warning("Could not retrieve info from %s", url)
@@ -78,17 +78,17 @@ class RCheckBase(CheckBase):
 
 
 class RCheckBuildRequires(RCheckBase):
-    """ Check if the BuildRequires have the mandatory elements. """
+    """Check if the BuildRequires have the mandatory elements."""
 
     def __init__(self, base):
-        """ Instanciate check variable """
+        """Instanciate check variable"""
         RCheckBase.__init__(self, base)
         self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/R/"
         self.text = "Package contains the mandatory BuildRequires."
         self.automatic = True
 
     def run_on_applicable(self):
-        """ Run the check """
+        """Run the check"""
         brs = self.spec.build_requires
         tocheck = ["R-devel", "tex(latex)"]
         if set(tocheck).intersection(set(brs)):
@@ -102,17 +102,17 @@ class RCheckBuildRequires(RCheckBase):
 
 
 class RCheckRequires(RCheckBase):
-    """ Check if the Requires have R-core. """
+    """Check if the Requires have R-core."""
 
     def __init__(self, base):
-        """ Instanciate check variable """
+        """Instanciate check variable"""
         RCheckBase.__init__(self, base)
         self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/R/"
         self.text = "Package requires R-core."
         self.automatic = True
 
     def run_on_applicable(self):
-        """ Run the check """
+        """Run the check"""
         brs = self.spec.get_requires()
         if "R" in brs and "R-core" not in brs:
             self.set_passed(self.FAIL, "Package should requires R-core rather than R")
@@ -121,17 +121,17 @@ class RCheckRequires(RCheckBase):
 
 
 class RCheckDoc(RCheckBase):
-    """ Check if the package has the usual %doc. """
+    """Check if the package has the usual %doc."""
 
     def __init__(self, base):
-        """ Instanciate check variable """
+        """Instanciate check variable"""
         RCheckBase.__init__(self, base)
         self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/R/"
         self.automatic = True
         self.text = "Package have the default element marked as %%doc :"
 
     def run_on_applicable(self):
-        """ Run the check """
+        """Run the check"""
         doc_found = []
         for doc in self.DOCS:
             if self.checks.rpms.find("*" + doc):
@@ -146,12 +146,12 @@ class RCheckDoc(RCheckBase):
 
 
 class RCheckLatestVersionIsPackaged(RCheckBase):
-    """ Check if the last version of the R package is the one proposed """
+    """Check if the last version of the R package is the one proposed"""
 
     deprecates = ["CheckLatestVersionIsPackaged"]
 
     def __init__(self, base):
-        """ Instanciate check variable """
+        """Instanciate check variable"""
         RCheckBase.__init__(self, base)
         self.url = "ihttps://docs.fedoraproject.org/en-US/packaging-guidelines/"
         self.text = "Latest version is packaged."
@@ -159,7 +159,7 @@ class RCheckLatestVersionIsPackaged(RCheckBase):
         self.type = "SHOULD"
 
     def run_on_applicable(self):
-        """ Run the check """
+        """Run the check"""
         cur_version = self.spec.expand_tag("Version")
         up_version = self.get_upstream_r_package_version()
         if up_version is None:
@@ -178,10 +178,10 @@ class RCheckLatestVersionIsPackaged(RCheckBase):
 
 
 class RCheckCheckMacro(RCheckBase):
-    """ Check if the section %check is present in the spec """
+    """Check if the section %check is present in the spec"""
 
     def __init__(self, base):
-        """ Instantiate check variable """
+        """Instantiate check variable"""
         RCheckBase.__init__(self, base)
         self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/"
         self.text = "The %check macro is present"
@@ -189,16 +189,16 @@ class RCheckCheckMacro(RCheckBase):
         self.type = "SHOULD"
 
     def run_on_applicable(self):
-        """ Run the check """
+        """Run the check"""
         sec_check = self.spec.get_section("%check")
         self.set_passed(bool(sec_check))
 
 
 class RCheckInstallSection(RCheckBase):
-    """ Check if the build section follows the expected behavior """
+    """Check if the build section follows the expected behavior"""
 
     def __init__(self, base):
-        """ Instanciate check variable """
+        """Instanciate check variable"""
         RCheckBase.__init__(self, base)
         self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/R/"
         self.text = "The package has the standard %install section."
@@ -206,7 +206,7 @@ class RCheckInstallSection(RCheckBase):
         self.type = "MUST"
 
     def run_on_applicable(self):
-        """ Run the check """
+        """Run the check"""
         b_dir = False
         b_test = False
         b_rm = False

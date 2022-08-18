@@ -57,11 +57,11 @@ OWNERS_OK = {"rpm", "yum", "fedora-repos"}
 
 
 class TestDeps(unittest.TestCase):
-    """ Low-level, true unit tests. """
+    """Low-level, true unit tests."""
 
     @unittest.skipIf(not FEDORA, "Fedora-only test")
     def test_list_deps(self):
-        """ Test listing of package deps. """
+        """Test listing of package deps."""
         deplist = deps.list_deps("fedora-review")
         if "yum-utils" in deplist:  # F18-> F19 changes.
             deplist.remove("yum-utils")
@@ -69,19 +69,19 @@ class TestDeps(unittest.TestCase):
 
     @unittest.skipIf(not FEDORA, "Fedora-only test")
     def test_resolve(self):
-        """ Test resolving symbols -> packages. """
+        """Test resolving symbols -> packages."""
         pkgs = deps.resolve(["config(rpm)", "perl"])
         self.assertEqual({"rpm", "perl"}, set(pkgs))
 
     @unittest.skipIf(not FEDORA, "Fedora-only test")
     def test_list_dirs(self):
-        """ Test listing of package dirs. """
+        """Test listing of package dirs."""
         dirlist = deps.list_dirs(DIRLIST_PKG)
         self.assertEqual(set(dirlist), DIRLIST_OK)
 
     @unittest.skipIf(not FEDORA, "Fedora-only test")
     def test_list_owners(self):
-        """ Test listing of file owner(s). """
+        """Test listing of file owner(s)."""
         owners = deps.list_owners(["/var/lib/rpm", "/etc/yum.repos.d/"])
         if "generic-release" in owners:  # F18 madness
             owners.remove("generic-release")
@@ -89,6 +89,6 @@ class TestDeps(unittest.TestCase):
 
     @unittest.skipIf(not FEDORA, "Fedora-only test")
     def test_list_paths(self):
-        """ test list_paths method. """
+        """test list_paths method."""
         paths = deps.list_paths("fedora-release")
         self.assertTrue("/etc/fedora-release" in paths)

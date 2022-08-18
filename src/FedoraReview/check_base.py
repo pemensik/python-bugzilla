@@ -30,7 +30,7 @@ from .helpers_mixin import HelpersMixin
 
 
 class _Attachment(object):
-    """ Text written after the test lines. """
+    """Text written after the test lines."""
 
     def __init__(self, header, text, order_hint=8):
         """
@@ -149,12 +149,12 @@ class AbstractCheck(object):
 
     @abstractmethod
     def run(self):
-        """ Perform the check, update result. """
+        """Perform the check, update result."""
         pass
 
     @property
     def state(self):
-        """ None for (not is_run or is_na), else result.result """
+        """None for (not is_run or is_na), else result.result"""
         assert self
         if hasattr(self, "result"):
             return self.result.result if self.result else None
@@ -183,7 +183,7 @@ class GenericCheck(AbstractCheck):
     registry = None
 
     class Attachment(_Attachment):
-        """ Text written after the test lines. """
+        """Text written after the test lines."""
 
         pass
 
@@ -206,12 +206,12 @@ class GenericCheck(AbstractCheck):
     rpms = property(lambda self: self.checks.rpms)
 
     def run(self):
-        """ GenericCheck is usually used indirectly through CheckBase """
+        """GenericCheck is usually used indirectly through CheckBase"""
         raise NotImplementedError("Use CheckBase as parent for your Check")
 
     @property
     def name(self):  # pylint: disable=E0202
-        """ The check's name. """
+        """The check's name."""
         return self.__class__.__name__
 
     def set_passed(self, result, output_extra=None, attachments=None):
@@ -239,7 +239,7 @@ class GenericCheck(AbstractCheck):
 
 
 class CheckBase(GenericCheck, HelpersMixin):
-    """ Base class for "regular" python checks. """
+    """Base class for "regular" python checks."""
 
     # pylint: disable=R0201
 
@@ -255,7 +255,7 @@ class CheckBase(GenericCheck, HelpersMixin):
         return self.registry.is_applicable()
 
     def run_on_applicable(self):
-        """ Called by run() if is_applicable is true(). """
+        """Called by run() if is_applicable is true()."""
         self.set_passed(self.PENDING)
 
     def run(self):
@@ -271,7 +271,7 @@ class CheckBase(GenericCheck, HelpersMixin):
 
 
 class TestResult(object):
-    """ The printable outcome of a test, stored in check.result. """
+    """The printable outcome of a test, stored in check.result."""
 
     TEST_STATES = {"pending": "[ ]", "pass": "[x]", "fail": "[!]", "na": "[-]"}
 
@@ -296,18 +296,18 @@ class TestResult(object):
     state = property(lambda self: self.result)
 
     def set_indent(self, indent):
-        """ Set indentation level for get_text (int, defaults to 5). """
+        """Set indentation level for get_text (int, defaults to 5)."""
         # pylint: disable=W0201
         self.wrapper = TextWrapper(
             width=75, subsequent_indent=" " * indent, break_long_words=False
         )
 
     def set_leader(self, leader):
-        """ Set the leading string, defaults to [!], [ ], [-], etc. """
+        """Set the leading string, defaults to [!], [ ], [-], etc."""
         self._leader = leader
 
     def get_text(self):
-        """ Return printable representation of test. """
+        """Return printable representation of test."""
         strbuf = StringIO()
         main_lines = self.wrapper.wrap(self._leader + self.text)
         strbuf.write("\n".join(main_lines))
@@ -330,16 +330,16 @@ class TestResult(object):
 
 
 class SimpleTestResult(TestResult):
-    """ Simple, failed result not based on a check. """
+    """Simple, failed result not based on a check."""
 
     # pylint: disable=W0212,W0231
 
     def __set_name(self, n):
-        """ property setter. """
+        """property setter."""
         self._name = n
 
     def __set_type(self, t):
-        """ property setter. """
+        """property setter."""
         self._type = t
 
     name = property(lambda self: self._name, __set_name)
@@ -348,7 +348,7 @@ class SimpleTestResult(TestResult):
     is_failed = property(lambda self: True)
 
     def __init__(self, name, text, extra):
-        """ Create a  printable, failed result. """
+        """Create a  printable, failed result."""
         self._name = name
         self._type = "ERROR"
         self.text = text

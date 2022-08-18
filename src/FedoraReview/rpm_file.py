@@ -47,7 +47,7 @@ class RpmFile(object):
         self.header = None
 
     def _format_deps(self, names, versions, sense):
-        """ Format a set of deps to spec file syntax. """
+        """Format a set of deps to spec file syntax."""
         dp = []
         lt = rpm.RPMSENSE_LESS
         gt = rpm.RPMSENSE_GREATER
@@ -71,7 +71,7 @@ class RpmFile(object):
         return dp
 
     def init(self):
-        """ Lazy init, we have no rpms until they are built. """
+        """Lazy init, we have no rpms until they are built."""
         if self._inited:
             return
 
@@ -86,7 +86,7 @@ class RpmFile(object):
 
     # RPMTAG_POSTTRANSPROG are given as list on F18, but not before
     def header_to_str(self, tag):
-        """ Convert header in a string, to cope with API changes in F18"""
+        """Convert header in a string, to cope with API changes in F18"""
         if isinstance(self.header[tag], (dict, list)):
             return " ".join(self.header[tag])
         elif self.header[tag]:
@@ -95,7 +95,7 @@ class RpmFile(object):
             return None
 
     def _scriptlet(self, prog_tag, script_tag):
-        """ Return inline -p script, script or None. """
+        """Return inline -p script, script or None."""
         self.init()
         prog = self.header_to_str(prog_tag)
         script = self.header_to_str(script_tag)
@@ -107,55 +107,55 @@ class RpmFile(object):
 
     @property
     def posttrans(self):
-        """ Return postTrans scriptlet. """
+        """Return postTrans scriptlet."""
         return self._scriptlet(rpm.RPMTAG_POSTTRANSPROG, rpm.RPMTAG_POSTTRANS)
 
     @property
     def pretrans(self):
-        """ Return preTrans scriptlet. """
+        """Return preTrans scriptlet."""
         return self._scriptlet(rpm.RPMTAG_PRETRANSPROG, rpm.RPMTAG_PRETRANS)
 
     @property
     def postun(self):
-        """ Return postUn scriptlet. """
+        """Return postUn scriptlet."""
         return self._scriptlet(rpm.RPMTAG_POSTUNPROG, rpm.RPMTAG_POSTUN)
 
     @property
     def preun(self):
-        """ Return preUn scriptlet. """
+        """Return preUn scriptlet."""
         return self._scriptlet(rpm.RPMTAG_PREUNPROG, rpm.RPMTAG_PREUN)
 
     @property
     def post(self):
-        """ Return post scriptlet. """
+        """Return post scriptlet."""
         return self._scriptlet(rpm.RPMTAG_POSTINPROG, rpm.RPMTAG_POSTIN)
 
     @property
     def pre(self):
-        """ Return pre scriptlet. """
+        """Return pre scriptlet."""
         return self._scriptlet(rpm.RPMTAG_PREINPROG, rpm.RPMTAG_PREIN)
 
     @property
     def filelist(self):
-        """ List of files in this rpm (expanded). """
+        """List of files in this rpm (expanded)."""
         self.init()
         return self.header[rpm.RPMTAG_FILENAMES]
 
     @property
     def requires(self):
-        """ List of requires, also auto-generated for rpm. """
+        """List of requires, also auto-generated for rpm."""
         self.init()
         return self.header[rpm.RPMTAG_REQUIRES]
 
     @property
     def provides(self):
-        """ List of provides, also auto-generated for rpm. """
+        """List of provides, also auto-generated for rpm."""
         self.init()
         return self.header[rpm.RPMTAG_PROVIDES]
 
     @property
     def format_requires(self):
-        """ List of formatted provides. """
+        """List of formatted provides."""
         return self._format_deps(
             self.header[rpm.RPMTAG_REQUIRENAME],
             self.header[rpm.RPMTAG_REQUIREVERSION],
@@ -164,7 +164,7 @@ class RpmFile(object):
 
     @property
     def format_provides(self):
-        """ List of formatted provides. """
+        """List of formatted provides."""
         return self._format_deps(
             self.header[rpm.RPMTAG_PROVIDENAME],
             self.header[rpm.RPMTAG_PROVIDEVERSION],

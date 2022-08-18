@@ -7,7 +7,7 @@ from FedoraReview import CheckBase, Mock, RpmFile, RegistryBase
 
 
 class Registry(RegistryBase):
-    """ Register all checks in this file. """
+    """Register all checks in this file."""
 
     group = "C/C++"
 
@@ -36,7 +36,7 @@ class Registry(RegistryBase):
 
 
 class CCppCheckBase(CheckBase):
-    """ Common base class for module tests (a. k. a. checks). """
+    """Common base class for module tests (a. k. a. checks)."""
 
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
@@ -61,11 +61,11 @@ class CheckLDConfig(CCppCheckBase):
         self.sofiles_regex = r"/usr/(lib|lib64)/[\w\-]*\.so\.[0-9]"
 
     def is_applicable(self):
-        """ check if this test is applicable """
+        """check if this test is applicable"""
         return bool(self.rpms.find_re(self.sofiles_regex))
 
     def run_on_applicable(self):
-        """ Run the test, called if is_applicable() is True. """
+        """Run the test, called if is_applicable() is True."""
         bad_pkgs = []
         for pkg in self.spec.packages:
             nvr = self.spec.get_package_nvr(pkg)
@@ -124,11 +124,11 @@ class CheckHeaderFiles(CCppCheckBase):
         self.type = "MUST"
 
     def is_applicable(self):
-        """ check if this test is applicable """
+        """check if this test is applicable"""
         return self.rpms.find("*.h")
 
     def run_on_applicable(self):
-        """ Run the test, called if is_applicable() is True. """
+        """Run the test, called if is_applicable() is True."""
         passed = True
         extra = ""
         for pkg in self.spec.packages:
@@ -147,7 +147,7 @@ class CheckHeaderFiles(CCppCheckBase):
 
 
 class CheckNoStaticExecutables(CCppCheckBase):
-    """ We do not packaga static executables, do we? """
+    """We do not packaga static executables, do we?"""
 
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
@@ -182,7 +182,7 @@ class CheckSoFiles(CCppCheckBase):
         self.bad_re = re.compile(r"/usr/(lib|lib64)/[\w\-]*\.so$")
 
     def run(self):
-        """ Run the test, always called """
+        """Run the test, always called"""
         if not self.rpms.find("*.so"):
             self.set_passed(self.NA)
             return
@@ -237,7 +237,7 @@ class CheckLibToolArchives(CCppCheckBase):
         self.type = "MUST"
 
     def run_on_applicable(self):
-        """ Run the test, called if is_applicable() is True. """
+        """Run the test, called if is_applicable() is True."""
         if not self.rpms.find("*.la"):
             self.set_passed(self.PASS)
         else:
@@ -249,7 +249,7 @@ class CheckLibToolArchives(CCppCheckBase):
 
 
 class CheckRPATH(CCppCheckBase):
-    """ Thou shall not use bad RPATH. """
+    """Thou shall not use bad RPATH."""
 
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
@@ -263,7 +263,7 @@ class CheckRPATH(CCppCheckBase):
         self.needs.append("CheckRpmlint")
 
     def run_on_applicable(self):
-        """ Run the test, called if is_applicable() is True. """
+        """Run the test, called if is_applicable() is True."""
         if self.checks.checkdict["CheckRpmlint"].is_disabled:
             self.set_passed(self.PENDING, "Rpmlint run disabled")
             return
@@ -275,7 +275,7 @@ class CheckRPATH(CCppCheckBase):
 
 
 class CheckBundledGnulib(CCppCheckBase):
-    """ Make sure there is a Provides: matching bundled gnulib. """
+    """Make sure there is a Provides: matching bundled gnulib."""
 
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
@@ -325,7 +325,7 @@ class CheckNoKernelModules(CCppCheckBase):
 
 
 class CheckGccBuildRequires(CCppCheckBase):
-    """ Check that gcc/gcc-c++/clang is present """
+    """Check that gcc/gcc-c++/clang is present"""
 
     def __init__(self, base):
         CCppCheckBase.__init__(self, base)
@@ -340,7 +340,7 @@ class CheckGccBuildRequires(CCppCheckBase):
         self.type = "MUST"
 
     def run_on_applicable(self):
-        """ Run the check """
+        """Run the check"""
         br = self.spec.build_requires
         if "gcc" not in br and "gcc-c++" not in br and "clang" not in br:
             self.set_passed(

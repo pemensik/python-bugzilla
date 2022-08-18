@@ -30,16 +30,16 @@ from fr_testcase import FR_TestCase, FEDORA
 
 
 class Testspec(object):
-    """ Simple container for testdata. """
+    """Simple container for testdata."""
 
     pass
 
 
 class TestChecks(FR_TestCase):
-    """ Some complete tests, all results checked."""
+    """Some complete tests, all results checked."""
 
     def test_ruby_racc(self):
-        """ Run automated generic + ruby tests. """
+        """Run automated generic + ruby tests."""
         spec = Testspec()
         spec.args = []
         spec.testcase = "ruby-racc"
@@ -119,7 +119,7 @@ class TestChecks(FR_TestCase):
         self.run_spec(spec)
 
     def test_rubygem_fssm(self):
-        """ Run automated generic + rubygem tests. """
+        """Run automated generic + rubygem tests."""
         spec = Testspec()
         spec.args = []
         spec.testcase = "rubygem-fssm"
@@ -203,7 +203,7 @@ class TestChecks(FR_TestCase):
         self.run_spec(spec)
 
     def test_rubygem_RedCloth(self):
-        """ Run automated generic + rubygem tests. """
+        """Run automated generic + rubygem tests."""
         spec = Testspec()
         spec.args = []
         spec.testcase = "rubygem-RedCloth"
@@ -216,7 +216,7 @@ class TestChecks(FR_TestCase):
         self.run_spec(spec)
 
     def test_logback(self):
-        """ Run automated generic+ java tests. """
+        """Run automated generic+ java tests."""
         spec = Testspec()
         spec.args = []
         spec.testcase = "logback"
@@ -298,7 +298,7 @@ class TestChecks(FR_TestCase):
         self.run_spec(spec)
 
     def test_scriptlets_fail(self):
-        """ Scriptlet tests mostly expected to fail. """
+        """Scriptlet tests mostly expected to fail."""
         spec = Testspec()
         spec.testcase = "scriptlets-fail"
         spec.workdir = "scriptlets-fail"
@@ -318,7 +318,7 @@ class TestChecks(FR_TestCase):
         self.run_spec(spec)
 
     def test_scriptlets_ok(self):
-        """ Scriptlet tests mostly expected to pass (or pending). """
+        """Scriptlet tests mostly expected to pass (or pending)."""
         spec = Testspec()
         spec.testcase = "scriptlets-ok"
         spec.workdir = "scriptlets-ok"
@@ -339,7 +339,7 @@ class TestChecks(FR_TestCase):
         self.run_spec(spec)
 
     def test_FreeSOLID(self):
-        """ Test the FreeSOLID spec. """
+        """Test the FreeSOLID spec."""
         spec = Testspec()
         spec.args = []
         spec.testcase = "FreeSOLID"

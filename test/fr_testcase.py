@@ -53,14 +53,14 @@ FEDORA = os.path.exists("/etc/fedora-release")
 
 
 class FR_TestCase(unittest.TestCase):
-    """ Common base class for all tests. """
+    """Common base class for all tests."""
 
     BUILDROOT = "fedora-%s-i386" % RELEASE
     BASE_URL = "https://releases.pagure.org/FedoraReview/"
 
     @staticmethod
     def abs_file_url(path):
-        """ Absolute path -> file: url. """
+        """Absolute path -> file: url."""
         return "file://" + os.path.abspath(path)
 
     def setUp(self):
@@ -107,7 +107,7 @@ class FR_TestCase(unittest.TestCase):
 
     @staticmethod
     def run_single_check(bug, check_name, run_build=False):
-        """ Run a single check, return check."""
+        """Run a single check, return check."""
         bug.find_urls()
         bug.download_files()
         checks = Checks(bug.spec_file, bug.srpm_file).get_checks()
@@ -119,7 +119,7 @@ class FR_TestCase(unittest.TestCase):
         return check
 
     def run_spec(self, spec):
-        """ Run all tests for a test spec.... """
+        """Run all tests for a test spec...."""
         # pylint: disable=C0111,W0212
 
         class Null(object):

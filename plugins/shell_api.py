@@ -159,7 +159,7 @@ _NOT_APPLICABLE = 83
 
 
 def _find_value(line, key):
-    """ Locate tag like @tag:, return value or None. """
+    """Locate tag like @tag:, return value or None."""
     key = "@" + key + ":"
     if key in line:
         return re.sub(".*" + key, "", line).strip()
@@ -167,12 +167,12 @@ def _find_value(line, key):
 
 
 def _quote(s):
-    """ Fix string to be included within '' """
+    """Fix string to be included within ''"""
     return s.replace("'", "'\\''")
 
 
 def _settings_generator():
-    """ Bash code defining FR_SETTINGS, reflecting Settings. """
+    """Bash code defining FR_SETTINGS, reflecting Settings."""
     body = "declare -A FR_SETTINGS \n"
     for key in Settings.__dict__.keys():
         if key.startswith("_"):
@@ -187,7 +187,7 @@ def _settings_generator():
 
 
 def _source_generator(spec):
-    """ Bash code defining the %sourceX items. """
+    """Bash code defining the %sourceX items."""
     body = ""
     for tag, path in spec.sources_by_tag.items():
         body += "export " + tag + '="' + path + '"\n'
@@ -195,7 +195,7 @@ def _source_generator(spec):
 
 
 def _patch_generator(spec):
-    """ Bash code defining the %patchX items. """
+    """Bash code defining the %patchX items."""
     body = ""
     for tag, path in spec.patches_by_tag.items():
         body += "export " + tag + '="' + path + '"\n'
@@ -203,7 +203,7 @@ def _patch_generator(spec):
 
 
 def _files_generator(spec):
-    """ Bash code defining FR_FILES,reflecting %files. """
+    """Bash code defining FR_FILES,reflecting %files."""
     body = "declare -A FR_FILES\n"
     for pkg in spec.packages:
         item = _quote("\n".join(spec.get_files(pkg)))
@@ -225,7 +225,7 @@ def _description_generator(spec):
 
 
 def _flags_generator(flags):
-    """ Bash code defining FR_FLAGS,reflecting checks.flags. """
+    """Bash code defining FR_FLAGS,reflecting checks.flags."""
     body = "declare -A FR_FLAGS\n"
     for flag in flags.values():
         body += """FR_FLAGS[{}]='{}'\n""".format(flag.name, str(flag))
@@ -233,7 +233,7 @@ def _flags_generator(flags):
 
 
 def _write_section(spec, env, s):
-    """ Substitute a spec section into env."""
+    """Substitute a spec section into env."""
     body = ""
     section = "%" + s.strip()
     lines = spec.get_section(section)
@@ -247,7 +247,7 @@ def _write_section(spec, env, s):
 
 
 def _write_tag(spec, env, tag):
-    """ Substitute a spec tag into env. """
+    """Substitute a spec tag into env."""
     value = spec.expand_tag(tag.upper())
     if value:
         env = env.replace("@" + tag + "@", value)
@@ -257,7 +257,7 @@ def _write_tag(spec, env, tag):
 
 
 def _create_env(checks):
-    """ Create the review-env.sh file. """
+    """Create the review-env.sh file."""
 
     env = ENVIRON_TEMPLATE
     env = env.replace("FR_SETTINGS_generator", _settings_generator())
@@ -280,14 +280,14 @@ def _create_env(checks):
 
 
 class Registry(AbstractRegistry):
-    """ Registers all script plugins. """
+    """Registers all script plugins."""
 
     # pylint: disable=R0201
 
     group = "Shell-api"
 
     class CreateEnvCheck(GenericCheck):
-        """ Create the review-env.sh file in review dir. No output. """
+        """Create the review-env.sh file in review dir. No output."""
 
         group = "Generic"
 
@@ -303,7 +303,7 @@ class Registry(AbstractRegistry):
             self.set_passed(self.NA)
 
         def is_applicable(self):
-            """' Always True, we want this to happen. """
+            """' Always True, we want this to happen."""
             return True
 
     def __init__(self, checks):
@@ -316,19 +316,19 @@ class Registry(AbstractRegistry):
         return True
 
     def is_user_enabled(self):
-        """ Not modifiable.... """
+        """Not modifiable...."""
         return False
 
     def user_enabled_value(self):
-        """ The actual value set if is_user_enabled() is True """
+        """The actual value set if is_user_enabled() is True"""
         self.log.warning("shell-api: illegal user_enabled_value() call")
         return True
 
     def register(self, plugin):
-        """ Return all available scripts as ShellCheck instances. """
+        """Return all available scripts as ShellCheck instances."""
 
         def _get_plugin_dirs():
-            """ Return list of dirs to scan for scripts. """
+            """Return list of dirs to scan for scripts."""
             dir_list = []
             plugindir = os.path.realpath(os.path.dirname(__file__))
             plugindir = os.path.join(plugindir, "../scripts")
@@ -346,7 +346,7 @@ class Registry(AbstractRegistry):
 
 
 class ShellCheck(GenericCheck):
-    """ A single test  defined by a shell plugin. """
+    """A single test  defined by a shell plugin."""
 
     DEFAULT_GROUP = "Generic"
     DEFAULT_TYPE = "MUST"
@@ -371,7 +371,7 @@ class ShellCheck(GenericCheck):
     groups = property(lambda self: self.registry.checks.groups)
 
     def _parse_attributes(self, lines):
-        """ Parse all tags and populate attributes. """
+        """Parse all tags and populate attributes."""
 
         for line in lines:
             for attr in ["group", "url", "type"]:
@@ -440,11 +440,11 @@ class ShellCheck(GenericCheck):
 
     @property
     def name(self):  # pylint: disable=E0202
-        """ Check's name. """
+        """Check's name."""
         return self._name
 
     def _get_attachments(self):
-        """ Pick up shell-script attachments from .attachments. """
+        """Pick up shell-script attachments from .attachments."""
         attachments = []
         for path in glob(os.path.join(ReviewDirs.root, ".attachments", "*;*;*")):
             with open(path) as f:
@@ -465,7 +465,7 @@ class ShellCheck(GenericCheck):
         return attachments
 
     def _handle_log_messages(self):
-        """ Handle log messages from plugin. """
+        """Handle log messages from plugin."""
         logfile = os.path.join(ReviewDirs.root, ".log")
         if not os.path.exists(logfile):
             return
@@ -480,11 +480,11 @@ class ShellCheck(GenericCheck):
         os.unlink(logfile)
 
     def is_applicable(self):
-        """ Return is_applicable() for proper group. """
+        """Return is_applicable() for proper group."""
         return self.groups[self.group].is_applicable()
 
     def run(self):
-        """ Run the check. """
+        """Run the check."""
         if self.is_run:
             return
         if self.group not in self.groups:

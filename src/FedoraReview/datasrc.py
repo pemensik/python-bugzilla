@@ -34,14 +34,14 @@ from .source import Source
 
 class AbstractDataSource(object):
     """
-     A collection of file containers.
-       - The contained files can be retrieved either for a
-         single container or for all
-       - Likewise, single containers or complete file list
-         can be searched in different ways
-       - Each container can be accessed using a key, normally
-         a printable name.
-     """
+    A collection of file containers.
+      - The contained files can be retrieved either for a
+        single container or for all
+      - Likewise, single containers or complete file list
+        can be searched in different ways
+      - Each container can be accessed using a key, normally
+        a printable name.
+    """
 
     # pylint:disable=R0201,W0613
 
@@ -53,7 +53,7 @@ class AbstractDataSource(object):
 
     @abstractmethod
     def init(self):
-        """ Lazy init. """
+        """Lazy init."""
 
     @abstractmethod
     def get_filelist(self, container=None):
@@ -65,24 +65,24 @@ class AbstractDataSource(object):
 
     @abstractmethod
     def get(self, key=None):
-        """ Return the container object bound to key. """
+        """Return the container object bound to key."""
 
     @abstractmethod
     def get_keys(self):
-        """ Return all keys usable with get(). """
+        """Return all keys usable with get()."""
 
     @property
     def is_available(self):
-        """ Return True if source is available. """
+        """Return True if source is available."""
         return True
 
     def get_all(self):
-        """ Return list of all containers. """
+        """Return list of all containers."""
         self.init()
         return self.containers
 
     def find(self, glob_pattern, container=None):
-        """ Find first file matching glob_pattern, or None. """
+        """Find first file matching glob_pattern, or None."""
         self.init()
         if container and container not in self.containers:
             raise ValueError("DataSource: bad source: " + container)
@@ -95,7 +95,7 @@ class AbstractDataSource(object):
         return None
 
     def find_re(self, regex, container=None):
-        """ Find first file matching regex, or None. """
+        """Find first file matching regex, or None."""
         self.init()
         if container and container not in self.containers:
             raise ValueError("DataSource: bad source: " + container)
@@ -108,7 +108,7 @@ class AbstractDataSource(object):
         return None
 
     def find_all(self, glob_pattern, container=None):
-        """ List of all files matching glob_pattern. """
+        """List of all files matching glob_pattern."""
         self.init()
         if container and container not in self.containers:
             raise ValueError("DataSource: bad source: " + container)
@@ -122,7 +122,7 @@ class AbstractDataSource(object):
         return result
 
     def find_all_re(self, regex, container=None):
-        """ List of all files matching regex. """
+        """List of all files matching regex."""
         self.init()
         if container and container not in self.containers:
             raise ValueError("DataSource: bad source: " + container)
@@ -137,8 +137,8 @@ class AbstractDataSource(object):
 
 
 class BuildFilesSource(AbstractDataSource):
-    """ Patched sources created using rpmbuild -bp. Accesses might
-    throw LookupError if buildsources are not installed correct. """
+    """Patched sources created using rpmbuild -bp. Accesses might
+    throw LookupError if buildsources are not installed correct."""
 
     def __init__(self):
         AbstractDataSource.__init__(self)
@@ -146,14 +146,14 @@ class BuildFilesSource(AbstractDataSource):
         self.files = None
 
     def _get_containers(self):
-        """ Return the list of containers, i. e., builddir. """
+        """Return the list of containers, i. e., builddir."""
         self.init()
         return self._containers
 
     containers = property(_get_containers)
 
     def init(self):
-        """ Lazy init, hopefully not called until BUILD is there. """
+        """Lazy init, hopefully not called until BUILD is there."""
         if self._containers:
             return
         build_dir_pat = os.path.join(ReviewDirs.root, "BUILD", "*")
@@ -188,7 +188,7 @@ class BuildFilesSource(AbstractDataSource):
         return self.files
 
     def get(self, key=None):
-        """ Return the root builddir under BUILD."""
+        """Return the root builddir under BUILD."""
         self.init()
         return self.containers[0]
 
@@ -197,7 +197,7 @@ class BuildFilesSource(AbstractDataSource):
 
 
 class RpmDataSource(AbstractDataSource):
-    """ The binary rpms and their filelists. """
+    """The binary rpms and their filelists."""
 
     def __init__(self, spec):
         AbstractDataSource.__init__(self)
@@ -227,7 +227,7 @@ class RpmDataSource(AbstractDataSource):
         return all_
 
     def get(self, key=None):
-        """ Return RpmFile object for a package name key. """
+        """Return RpmFile object for a package name key."""
         self.init()
         if key and key in self.rpms_by_pkg.keys():
             return self.rpms_by_pkg[key]
@@ -239,7 +239,7 @@ class RpmDataSource(AbstractDataSource):
 
 
 class SourcesDataSource(AbstractDataSource):
-    """ The tarballs listed as SourceX: in specfile. """
+    """The tarballs listed as SourceX: in specfile."""
 
     def __init__(self, spec):
         AbstractDataSource.__init__(self)
@@ -253,7 +253,7 @@ class SourcesDataSource(AbstractDataSource):
         pass
 
     def _load_files(self, tag):
-        """ Ensure that file list for tag is in files_by_tag. """
+        """Ensure that file list for tag is in files_by_tag."""
 
         if tag in self.files_by_tag.keys():
             return
@@ -281,7 +281,7 @@ class SourcesDataSource(AbstractDataSource):
         return all_
 
     def get(self, key=None):
-        """ Return Source object bound to a Source/patch tag """
+        """Return Source object bound to a Source/patch tag"""
         if not key:
             key = "Source0"
             self.log.warning("Retrieving default source as Source0")
@@ -293,7 +293,7 @@ class SourcesDataSource(AbstractDataSource):
         return self.sources_by_tag.keys()
 
     def get_files_sources(self):
-        """ Compatibility, to be removed. """
+        """Compatibility, to be removed."""
         self.log.warning("SourcesDataSource: calling get_files_sources")
         return self.get_filelist()
 

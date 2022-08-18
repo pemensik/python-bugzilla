@@ -34,13 +34,13 @@ from fr_testcase import FR_TestCase, NO_NET
 
 
 class TestBugzilla(FR_TestCase):
-    """ Test the bugzilla-specific parts. """
+    """Test the bugzilla-specific parts."""
 
     TEST_BUG = "672280"
 
     @unittest.skipIf(NO_NET, "No network available")
     def test_find_urls(self):
-        """ See that we can find URLs in bugzilla's bug page. """
+        """See that we can find URLs in bugzilla's bug page."""
         self.init_test("bugzilla", argv=["-b", self.TEST_BUG], wd="python-test")
         self.bug = BugzillaBug(self.TEST_BUG)
         rc = self.bug.find_urls()

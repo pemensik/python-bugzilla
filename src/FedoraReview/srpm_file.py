@@ -32,7 +32,7 @@ from .settings import Settings
 
 
 class SRPMFile(HelpersMixin):
-    """ Models the srpm and it's methods. """
+    """Models the srpm and it's methods."""
 
     def __init__(self, filename):
         HelpersMixin.__init__(self)
@@ -44,7 +44,7 @@ class SRPMFile(HelpersMixin):
         self.unpack()
 
     def unpack(self, src=None):
-        """ Local unpack using rpm2cpio. """
+        """Local unpack using rpm2cpio."""
         if self._unpacked_src:
             return
 
@@ -61,7 +61,7 @@ class SRPMFile(HelpersMixin):
         os.chdir(oldpwd)
 
     def extract(self, path):
-        """ Extract a named source and return containing directory. """
+        """Extract a named source and return containing directory."""
         self.filename = os.path.basename(path)
         self.unpack(path)
         files = glob(os.path.join(self._unpacked_src, "*"))
@@ -85,7 +85,7 @@ class SRPMFile(HelpersMixin):
         return extract_dir
 
     def check_source_checksum(self, path):
-        """Return checksum for archive. """
+        """Return checksum for archive."""
         filename = os.path.basename(path)
         self.unpack(self.filename)
         if not self._unpacked_src:

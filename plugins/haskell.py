@@ -8,12 +8,12 @@ from FedoraReview import CheckBase, RegistryBase
 
 
 class Registry(RegistryBase):
-    """ Register all checks in this file in group 'Haskell' """
+    """Register all checks in this file in group 'Haskell'"""
 
     group = "Haskell"
 
     def is_applicable(self):
-        """ Check if the tests are applicable, here it checks whether
+        """Check if the tests are applicable, here it checks whether
         it is a Haskell package or not.
         """
         if self.is_user_enabled():
@@ -24,14 +24,14 @@ class Registry(RegistryBase):
 
 
 class HaskellCheckBase(CheckBase):
-    """ Base class for all Haskell specific checks. """
+    """Base class for all Haskell specific checks."""
 
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
 
 
 class HaskellCheckStaticLibs(HaskellCheckBase):
-    """ Disable static lib checking, haskell has an exception. """
+    """Disable static lib checking, haskell has an exception."""
 
     # TBD: checks that libraries provides themselves as -devel.
 

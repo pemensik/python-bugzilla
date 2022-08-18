@@ -37,7 +37,7 @@ from fr_testcase import FR_TestCase
 
 
 class TestRegressions(FR_TestCase):
-    """ Test some regressions. """
+    """Test some regressions."""
 
     def setUp(self):
         FR_TestCase.setUp(self)
@@ -52,7 +52,7 @@ class TestRegressions(FR_TestCase):
         Mock.reset()
 
     def test_107_changelog_skipping(self):
-        """ Test the case when sourceX is name and we use f-r -n so
+        """Test the case when sourceX is name and we use f-r -n so
         that file gets mixed up with a directory
         """
         self.init_test("test_regressions", argv=["-rn", self.srpm_file])
@@ -62,7 +62,7 @@ class TestRegressions(FR_TestCase):
         self.assertEqual(len(spec.find_all_re(regex, True)), 1)
 
     def test_107_no_space_config(self):
-        """ Test the case when there is no space in %config line between
+        """Test the case when there is no space in %config line between
         the file and macro itself
         """
         self.init_test("test_regressions", argv=["-rn", self.srpm_file, "--cache"])
@@ -71,8 +71,7 @@ class TestRegressions(FR_TestCase):
         self.assertTrue(check.is_failed)
 
     def test_107_source_same_as_name(self):
-        """ Test the case when Source is equal to %{name}
-        """
+        """Test the case when Source is equal to %{name}"""
         srpm_file = os.path.join(
             os.path.abspath("."), "test_regressions", "test_107_2-1.0-1.fc17.src.rpm"
         )

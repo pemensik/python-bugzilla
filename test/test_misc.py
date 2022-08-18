@@ -58,7 +58,7 @@ from fr_testcase import FR_TestCase, FAST_TEST, NO_NET, VERSION, RELEASE
 
 
 class TestMisc(FR_TestCase):
-    """ Low-level, true unit tests. """
+    """Low-level, true unit tests."""
 
     def setUp(self):
         if srcpath.PLUGIN_PATH not in sys.path:
@@ -74,7 +74,7 @@ class TestMisc(FR_TestCase):
         Mock.reset()
 
     def test_version(self):
-        """ Test version and update-version. """
+        """Test version and update-version."""
         vers_path = os.path.join(srcpath.SRC_PATH, "FedoraReview", "version")
         if os.path.exists(vers_path):
             os.unlink(vers_path)
@@ -91,7 +91,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(FedoraReview.__version__, VERSION)
 
     def test_rpm_source(self):
-        """ Test a rpm datasource. """
+        """Test a rpm datasource."""
         self.init_test(
             "test_misc", argv=["-rpn", "python-test", "--cache", "--no-build"]
         )
@@ -110,7 +110,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(len(all_files), 11)
 
     def test_buildsrc(self):
-        """ Test a BuildFilesData  datasource. """
+        """Test a BuildFilesData  datasource."""
         self.init_test(
             "perl",
             argv=["-rpn", "perl-RPM-Specfile", "--no-build"],
@@ -132,7 +132,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(len(all_files), 8)
 
     def test_generic_static(self):
-        """ test generic static -a checks  """
+        """test generic static -a checks"""
         # pylint: disable=F0401,R0201,C0111,W0613
 
         from plugins.generic import CheckStaticLibs
@@ -158,7 +158,7 @@ class TestMisc(FR_TestCase):
         check.run()
 
     def test_ccpp_gnulib(self):
-        """ test ccpp bundled gnulib  """
+        """test ccpp bundled gnulib"""
         # pylint: disable=F0401,R0201,C0111,W0613
 
         from plugins.ccpp import CheckBundledGnulib
@@ -183,7 +183,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(check.is_failed)
 
     def test_disabled(self):
-        """ test normally disabled checks  """
+        """test normally disabled checks"""
         # pylint: disable=F0401,R0201,C0111,W0613,W0201
 
         from plugins.generic_should import CheckSourceComment
@@ -209,7 +209,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(check.is_pending)
 
     def test_hardened_build(self):
-        """ test %global _hardened_build  """
+        """test %global _hardened_build"""
         # pylint: disable=F0401,R0201,C0111,W0613
 
         from plugins.generic import CheckDaemonCompileFlags
@@ -233,7 +233,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(check.is_failed)
 
     def test_rm_buildroot(self):
-        """ test rm -rf $BUILDROOT/a_path """
+        """test rm -rf $BUILDROOT/a_path"""
         # pylint: disable=F0401,R0201,C0111,W0613,W0201
 
         from plugins.generic import CheckCleanBuildroot
@@ -251,7 +251,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(check.is_passed)
 
     def test_autotools(self):
-        """ test ccpp static -a checs  """
+        """test ccpp static -a checs"""
         # pylint: disable=F0401,R0201,C0111,W0613,W0201
 
         from plugins.generic_autotools import CheckAutotoolsObsoletedMacros
@@ -295,7 +295,7 @@ class TestMisc(FR_TestCase):
         )
 
     def test_flags_1(self):
-        """ test a flag defined in python, set by user' """
+        """test a flag defined in python, set by user'"""
         self.init_test(
             "test_misc",
             argv=["-n", "python-test", "--cache", "--no-build", "-D", "EPEL7"],
@@ -307,7 +307,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(checks.flags["EPEL7"])
 
     def test_flags_2(self):
-        """ Flag defined in python, not set by user' """
+        """Flag defined in python, not set by user'"""
         self.init_test("test_misc", argv=["-n", "python-test", "--cache", "--no-build"])
         bug = NameBug("python-test")
         bug.find_urls()
@@ -316,7 +316,7 @@ class TestMisc(FR_TestCase):
         self.assertFalse(checks.flags["EPEL7"])
 
     def test_flags_3(self):
-        """ Flag not defined , set by user' """
+        """Flag not defined , set by user'"""
 
         self.init_test(
             "test_misc",
@@ -329,7 +329,7 @@ class TestMisc(FR_TestCase):
             Checks(bug.spec_file, bug.srpm_file)
 
     def test_flags_4(self):
-        """ Flag defined in shell script , set by user to value """
+        """Flag defined in shell script , set by user to value"""
 
         os.environ["XDG_DATA_HOME"] = os.getcwd()
         self.init_test(
@@ -343,7 +343,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(str(checks.flags["EPEL6"]), "foo")
 
     def test_source_file(self):
-        """ Test the SourceFile class """
+        """Test the SourceFile class"""
         self.init_test("test_misc", argv=["-n", "python-test", "--cache", "--no-build"])
         source = Source("Source0", self.BASE_URL + "python-test-1.0.tar.gz")
         # source exists and source.filename point to the right location?
@@ -364,7 +364,7 @@ class TestMisc(FR_TestCase):
         self.assertFalse(source.downloaded)
 
     def test_sources_data(self):
-        """ Test a SourcesDataSource. """
+        """Test a SourcesDataSource."""
         self.init_test("test_misc", argv=["-n", "python-test", "--cache", "--no-build"])
         bug = NameBug("python-test")
         bug.find_urls()
@@ -385,7 +385,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(len(files), 10)
 
     def test_review_helper(self):
-        """ Test review_helper error handling. """
+        """Test review_helper error handling."""
         # pylint: disable=C0111,W0212
 
         class Null(object):
@@ -406,7 +406,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(rc, 2)
 
     def test_review_dir(self):
-        """ Test ReviewDir setup functions. """
+        """Test ReviewDir setup functions."""
         self.init_test(".", argv=["-n", "python-test", "--no-build"])
         from FedoraReview.review_dirs import _ReviewDirs
 
@@ -423,7 +423,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(glob.glob("BUILD/*"), ["BUILD/pkg-1.0"])
 
     def test_mock_configdir(self):
-        """ Test internal scanning of --configdir option. """
+        """Test internal scanning of --configdir option."""
         self.init_test(
             "test_misc",
             argv=["-n", "python-test"],
@@ -435,7 +435,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(Mock.mock_root, "fedora-12-i786")
 
     def test_mock_clear(self):
-        """ test mock.clear_builddir(). """
+        """test mock.clear_builddir()."""
         self.init_test("test_misc", argv=["-n", "python-test", "--cache", "--no-build"])
         wdir = Mock.get_builddir("BUILD")
         len1 = len(glob.glob(os.path.join(wdir, "*")))
@@ -447,7 +447,7 @@ class TestMisc(FR_TestCase):
 
     @unittest.skipIf(FAST_TEST, "slow test disabled by REVIEW_FAST_TEST")
     def test_mock_uniqueext(self):
-        """ Test --uniqueext option. """
+        """Test --uniqueext option."""
         loglevel = os.environ["REVIEW_LOGLEVEL"]
         os.environ["REVIEW_LOGLEVEL"] = "ERROR"
         self.init_test(
@@ -470,7 +470,7 @@ class TestMisc(FR_TestCase):
             os.unlink(dirt)
 
     def test_java_spec(self):
-        """ Test the ChecktestSkip check. """
+        """Test the ChecktestSkip check."""
         # pylint: disable=F0401,R0201,C0111,,W0613
 
         from plugins.java import CheckJavaPlugin
@@ -498,10 +498,10 @@ class TestMisc(FR_TestCase):
         self.assertTrue(check.is_failed)
 
     def test_spec_file(self):
-        """ Test the SpecFile class"""
+        """Test the SpecFile class"""
 
         def fix_usr_link(path):
-            """ Convert absolute paths to /usr/path. """
+            """Convert absolute paths to /usr/path."""
             if "/" not in path:
                 return path
             lead = path.split("/")[1]
@@ -569,7 +569,7 @@ class TestMisc(FR_TestCase):
 
     @unittest.skipIf(FAST_TEST, "slow test disabled by REVIEW_FAST_TEST")
     def test_mockbuild(self):
-        """ Test the SRPMFile class """
+        """Test the SRPMFile class"""
         self.init_test("mockbuild", argv=["-rn", "python-test"])
         srpm = SRPMFile(self.srpm_file)
         # install the srpm
@@ -586,7 +586,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(1, len(rpms))
 
     def test_checksum_command_line(self):
-        """ Default checksum test. """
+        """Default checksum test."""
         sys.argv = ["fedora-review", "-b", "1", "-k", "sha1"]
         Settings.init(True)
         helpers = HelpersMixin()
@@ -594,7 +594,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(checksum, "5315b33321883c15c19445871cd335f7f698a2aa")
 
     def test_md5(self):
-        """ MD5 checksum test. """
+        """MD5 checksum test."""
         sys.argv = ["fedora-review", "-b", "1"]
         Settings.init(True)
         Settings.checksum = "md5"
@@ -603,7 +603,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(checksum, "4a1c937e62192753c550221876613f86")
 
     def test_sha1(self):
-        """ SHA1 checksum test. """
+        """SHA1 checksum test."""
         sys.argv = ["fedora-review", "-b", "1"]
         Settings.init(True)
         Settings.checksum = "sha1"
@@ -612,7 +612,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(checksum, "5315b33321883c15c19445871cd335f7f698a2aa")
 
     def test_sha224(self):
-        """ SHA2 checksum test. """
+        """SHA2 checksum test."""
         sys.argv = ["fedora-review", "-b", "1"]
         Settings.init(True)
         Settings.checksum = "sha224"
@@ -623,7 +623,7 @@ class TestMisc(FR_TestCase):
         )
 
     def test_sha256(self):
-        """ SHA2 checksum test. """
+        """SHA2 checksum test."""
         sys.argv = ["fedora-review", "-b", "1"]
         Settings.init(True)
         Settings.checksum = "sha256"
@@ -634,7 +634,7 @@ class TestMisc(FR_TestCase):
         )
 
     def test_sha384(self):
-        """ SHA3 checksum test. """
+        """SHA3 checksum test."""
         sys.argv = ["fedora-review", "-b", "1"]
         Settings.init(True)
         Settings.checksum = "sha384"
@@ -647,7 +647,7 @@ class TestMisc(FR_TestCase):
         )
 
     def test_sha512(self):
-        """ SHA5 checksum test. """
+        """SHA5 checksum test."""
         sys.argv = ["fedora-review", "-b", "1"]
         Settings.init(True)
         Settings.checksum = "sha512"
@@ -662,7 +662,7 @@ class TestMisc(FR_TestCase):
 
     @unittest.skipIf(NO_NET, "No network available")
     def test_bugzilla_bug(self):
-        """ Scanning of bugzilla bugpage test. """
+        """Scanning of bugzilla bugpage test."""
         subprocess.check_call("mkdir -p tmp/python-test || :", shell=True)
         self.init_test("tmp", argv=["-b", "817268"], wd="python-test")
         bug = BugzillaBug("817268")
@@ -681,7 +681,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(None, bug.srpm_file)
 
     def test_rpm_spec(self):
-        """ Internal -r check. """
+        """Internal -r check."""
         self.init_test(
             "test_misc", argv=["-rn", "python-test", "--cache", "--no-build"]
         )
@@ -693,7 +693,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(bug.spec_url.endswith(expected))
 
     def test_md5sum_diff_ok(self):
-        """ Complete MD5sum test expected to pass. """
+        """Complete MD5sum test expected to pass."""
         self.init_test(
             "md5sum-diff-ok", argv=["-rpn", "python-test", "--cache", "--no-build"]
         )
@@ -709,7 +709,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(expected in check.result.attachments[0].text)
 
     def test_md5sum_diff_fail(self):
-        """ Complete MD5sum test expected to fail. """
+        """Complete MD5sum test expected to fail."""
         loglevel = os.environ["REVIEW_LOGLEVEL"]
         os.environ["REVIEW_LOGLEVEL"] = "ERROR"
         self.init_test(
@@ -727,7 +727,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(expected in check.result.attachments[0].text)
 
     def test_dirty_resultdir(self):
-        """ Test that non-empty resultdir quits. """
+        """Test that non-empty resultdir quits."""
         self.init_test("test_misc", argv=["-n", "python-test", "--cache"])
         bug = NameBug("python-test")
         bug.find_urls()
@@ -755,7 +755,7 @@ class TestMisc(FR_TestCase):
             shutil.move(dirt, "results")
 
     def test_prebuilt_sources(self):
-        """ Local built RPM:s (-n) test. """
+        """Local built RPM:s (-n) test."""
         self.init_test("test_misc", argv=["-cn", "python-test", "--prebuilt"])
         ReviewDirs.startdir = os.getcwd()
         bug = NameBug("python-test")
@@ -767,7 +767,7 @@ class TestMisc(FR_TestCase):
         self.assertEqual(len(rpms), 1)
 
     def test_bad_specfile(self):
-        """ Specfile with syntactic errors test. """
+        """Specfile with syntactic errors test."""
         loglevel = os.environ["REVIEW_LOGLEVEL"]
         os.environ["REVIEW_LOGLEVEL"] = "ERROR"
         self.init_test(
@@ -789,7 +789,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue("#TestTag" in check.result.attachments[0].text)
 
     def test_desktop_file_bug(self):
-        """ desktop file handling test. """
+        """desktop file handling test."""
 
         self.init_test(
             "desktop-file", argv=["-n", "python-test", "--cache", "--no-build"]
@@ -799,10 +799,10 @@ class TestMisc(FR_TestCase):
         self.assertTrue(check.is_passed)
 
     def test_check_dict(self):
-        """ CheckDict component test. """
+        """CheckDict component test."""
 
         class TestCheck(AbstractCheck):
-            """ Check mockup. """
+            """Check mockup."""
 
             def run(self):
                 pass
@@ -810,7 +810,7 @@ class TestMisc(FR_TestCase):
             @staticmethod
             # pylint: disable=E0202
             def name():
-                """ return test's name."""
+                """return test's name."""
                 return "foo"
 
         c = TestCheck("a-sourcefile")
@@ -834,14 +834,14 @@ class TestMisc(FR_TestCase):
         self.assertEqual(checkdict["test1"], c1)
 
     def test_1_unversioned_so(self):
-        """ Handling unversioned-sofile, expected to fail. """
+        """Handling unversioned-sofile, expected to fail."""
         self.init_test("unversioned-so", argv=["-rpn", "python-test"])
         bug = NameBug("python-test")
         check = self.run_single_check(bug, "CheckSoFiles")
         self.assertTrue(check.is_failed)
 
     def test_1_unversioned_so_private(self):
-        """ Handling unversioned-sofile, expected to fail. """
+        """Handling unversioned-sofile, expected to fail."""
         self.init_test("unversioned-so-private", argv=["-rpn", "python-test"])
         bug = NameBug("python-test")
         check = self.run_single_check(bug, "CheckSoFiles")
@@ -849,7 +849,7 @@ class TestMisc(FR_TestCase):
 
     @unittest.skipIf(FAST_TEST, "slow test disabled by REVIEW_FAST_TEST")
     def test_local_repo(self):
-        """ Local repo with prebuilt rpms test. """
+        """Local repo with prebuilt rpms test."""
         self.init_test(
             "test_misc", argv=["-rn", "python-test", "--local-repo", "repo", "--cache"]
         )
@@ -862,7 +862,7 @@ class TestMisc(FR_TestCase):
         self.assertTrue(check.is_passed)
 
     def test_bad_specname(self):
-        """ Specfile with bad name test. """
+        """Specfile with bad name test."""
         loglevel = os.environ["REVIEW_LOGLEVEL"]
         os.environ["REVIEW_LOGLEVEL"] = "ERROR"
         self.init_test("bad-specname", argv=["-rn", "python-test", "--cache"])
@@ -877,7 +877,7 @@ class TestMisc(FR_TestCase):
         self.assertIn("Bad spec filename:", check.result.output_extra)
 
     def test_perl_module(self):
-        """ test basic perl python + shell test """
+        """test basic perl python + shell test"""
         self.init_test("perl", argv=["-rpn", "perl-RPM-Specfile", "--no-build"])
         bug = NameBug("perl-RPM-Specfile")
         bug.find_urls()

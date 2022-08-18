@@ -27,11 +27,10 @@ from .abstract_bug import AbstractBug
 
 
 class UrlBug(AbstractBug):
-    """ This class handles interaction html web pages, by url.
-    """
+    """This class handles interaction html web pages, by url."""
 
     def __init__(self, url):
-        """ Constructor.
+        """Constructor.
         :arg url, complete url to bug
         """
         AbstractBug.__init__(self)
@@ -41,8 +40,7 @@ class UrlBug(AbstractBug):
             self.bug_url = os.path.normpath(self.bug_url)
 
     def _find_urls_by_ending(self, pattern):
-        """ Locate url based on links ending in .src.rpm and .spec.
-        """
+        """Locate url based on links ending in .src.rpm and .spec."""
         if self.bug_url.startswith("file://"):
             tmpfile = self.bug_url.replace("file://", "")
         else:
@@ -77,7 +75,7 @@ class UrlBug(AbstractBug):
         return self.bug_url
 
     def check_options(self):  # pylint: disable=R0201
-        """ Raise error if Settings  combination is invalid. """
+        """Raise error if Settings  combination is invalid."""
         AbstractBug.do_check_options("--url", ["prebuilt", "other_bz"])
 
 

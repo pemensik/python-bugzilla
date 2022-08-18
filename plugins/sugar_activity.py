@@ -23,7 +23,7 @@ _SUGAR_URL = "https://docs.fedoraproject.org/en-US/packaging-guidelines/SugarAct
 
 
 class Registry(RegistryBase):
-    """ Register all checks in this file in group SugarActivity. """
+    """Register all checks in this file in group SugarActivity."""
 
     group = "SugarActivity"
 
@@ -35,14 +35,14 @@ class Registry(RegistryBase):
 
 
 class SugarActivityCheckBase(CheckBase):
-    """ Common base class for sugar checks. """
+    """Common base class for sugar checks."""
 
     def __init__(self, base):
         CheckBase.__init__(self, base, __file__)
 
 
 class SugarActivityCheckNaming(SugarActivityCheckBase):
-    """ All activities MUST be named sugar-<activity name>  """
+    """All activities MUST be named sugar-<activity name>"""
 
     def __init__(self, base):
         SugarActivityCheckBase.__init__(self, base)
@@ -59,7 +59,7 @@ class SugarActivityCheckNaming(SugarActivityCheckBase):
 
 
 class SugarActivityCheckBuildRequires(SugarActivityCheckBase):
-    """ All activities requires sugar-toolkit to build """
+    """All activities requires sugar-toolkit to build"""
 
     def __init__(self, base):
         SugarActivityCheckBase.__init__(self, base)
@@ -74,7 +74,7 @@ class SugarActivityCheckBuildRequires(SugarActivityCheckBase):
 
 
 class SugarActivityCheckRuntimeDeps(SugarActivityCheckBase):
-    """ All runtime dependency information MUST be manually added. """
+    """All runtime dependency information MUST be manually added."""
 
     def __init__(self, base):
         SugarActivityCheckBase.__init__(self, base)
