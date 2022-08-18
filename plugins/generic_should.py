@@ -604,7 +604,7 @@ class CheckSourceVerification(GenericShouldCheckBase):
             # reverse them back.
             for source_tag in reversed(self.sources.get_all()):
                 number = int(digits_pattern.search(source_tag).group(0))
-                if not number in verified_source_numbers:
+                if number not in verified_source_numbers:
                     unverified_source_numbers.append(repr(number))
 
         # Report.
