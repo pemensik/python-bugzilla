@@ -13,7 +13,7 @@ function install_virtenv()
 {
     echo "Installing new virtual env"
     rm -fr fedorareviewenv
-    virtualenv --system-site-packages fedorareviewenv
+    python3 -m venv --system-site-packages fedorareviewenv
     source fedorareviewenv/bin/activate
 
     pip  install -q nose --upgrade --force ## Needed within the venv
