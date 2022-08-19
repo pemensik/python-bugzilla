@@ -1,3 +1,12 @@
+0.9.0
+=====
+- fix: update rpmlint options for 2.1.0
+- fix: ignore unused rpmlintrc options
+- fix: enforce use of API key for Bugzilla authentication
+- emphasize the existence of fedora-create-review
+- fix: gpgverify check should not fail if %prep is missing
+- support doing scratch build in COPR in addition to Koji
+
 0.8.0
 =====
 - spec: Add build dependency to setuptools
