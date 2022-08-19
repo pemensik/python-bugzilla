@@ -9,13 +9,12 @@ MAIN_DIR = os.path.dirname(os.path.realpath(sys.argv[0]))
 PKG_DIR = os.path.join(MAIN_DIR, "src")
 sys.path.insert(0, PKG_DIR)
 
-from setuptools import setup  # noqa
-
+from distutils.core import setup  # noqa
 from src.FedoraReview import __version__  # noqa
 
 
 def list_files_in_dir(dir_, extension):
-    """Return recursive listing of all regular files under dir."""
+    """ Return recursive listing of all regular files under dir. """
     file_list = []
     for filename in os.listdir(os.path.join(MAIN_DIR, dir_)):
         if filename.endswith(extension):
