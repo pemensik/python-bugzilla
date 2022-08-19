@@ -56,7 +56,7 @@ cd $newdir
 git reset --quiet --hard $commit
 
 badlinks=$( find . -type l ! -execdir test -e '{}' \; -print | nl )
-[ -n "$badlinks" ] && echo "Warning: unresolved  symlinks: $badlinks" >&2
+[ -n "$badlinks" ] && echo "Warning: unresolved symlinks: $badlinks" >&2
 
 export PATH=/bin:/usr/bin:/sbin:/usr/sbin
 env PYTHONPATH=src ./update-version
@@ -134,7 +134,8 @@ cd ..
 echo Created: dist/fedora-review-${evr}*
 echo
 
-rpmlint -f test/rpmlint.conf dist/*.rpm dist/*.spec | tee dist/rpmlint.log
+# TODO: port test/rpmlint.conf to rpmlint 2.1+ syntax
+rpmlint dist/*.rpm dist/*.spec | tee dist/rpmlint.log
 
 if [[ "$1" = '-b' || "$1" = '-q' ]]; then
     rm -rf $newdir
