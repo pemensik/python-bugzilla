@@ -34,7 +34,7 @@ def _lines_in_string(s, raw):
     """Return either plain s (raw) or stripped, non-empty item list."""
     if raw:
         return s
-    return [l.strip() for l in s.split("\n") if l]
+    return [line.strip() for line in s.split("\n") if line]
 
 
 class _Null(object):
@@ -137,11 +137,11 @@ class SpecFile(object):
     def _process_fonts_pkg(self):
         """If found, expand %_font_pkg macro."""
         expanded = []
-        for l in self.lines:
-            if "%_font_pkg" not in l:
-                expanded.append(l)
+        for line in self.lines:
+            if "%_font_pkg" not in line:
+                expanded.append(line)
             else:
-                expanded.extend(rpm.expandMacro(l).split("\n"))
+                expanded.extend(rpm.expandMacro(line).split("\n"))
         self.lines = expanded
 
     def _get_pkg_by_name(self, pkg_name):
@@ -200,7 +200,7 @@ class SpecFile(object):
         if not pkg_name:
             pkg_name = self.name
         lines = None
-        for line in [l.strip() for l in self.lines]:
+        for line in [line.strip() for line in self.lines]:
             if lines is None:
                 if line.startswith("%files"):
                     name = self._parse_files_pkg_name(line)
@@ -311,7 +311,7 @@ class SpecFile(object):
             return self._parse_files(pkg_name)
         if files is None:
             return None
-        return [l for l in [f.strip() for f in files.split("\n")] if l]
+        return [line for line in [f.strip() for f in files.split("\n")] if line]
 
     def get_section(self, section, raw=False):
         """

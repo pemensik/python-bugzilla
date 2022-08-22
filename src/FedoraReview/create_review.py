@@ -73,7 +73,7 @@ def read_fas_user():
 
     klist_line = "Default principal: "
     koutput = check_output("klist", universal_newlines=True).split("\n")
-    line = [l for l in koutput if l.startswith(klist_line)][0]
+    line = [line for line in koutput if line.startswith(klist_line)][0]
     line = line[len(klist_line) :]
     if line.endswith("@FEDORAPROJECT.ORG"):
         return line[: line.index("@")]

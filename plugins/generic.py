@@ -772,7 +772,11 @@ class CheckLicensInDoc(GenericCheckBase):
         ]:
             pattern = "*" + potentialfile + "*"
             licenses.extend(self.rpms.find_all(pattern))
-        licenses = [l.split("/")[-1] for l in licenses if not self.rpms.find(l + "/*")]
+        licenses = [
+            license.split("/")[-1]
+            for license in licenses
+            if not self.rpms.find(license + "/*")
+        ]
         if licenses == []:
             self.set_passed(self.PENDING)
             return

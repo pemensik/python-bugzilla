@@ -256,11 +256,11 @@ def list_owners(paths):
         Settings.get_logger().debug("Running: %s", " ".join(cmd))
         try:
             lines = check_output(cmd, universal_newlines=True).split()
-            lines = [l.strip() for l in lines]
+            lines = [line.strip() for line in lines]
             if not lines or not lines[0]:
                 continue
-            lines = [l.rsplit(".", 2)[0] for l in lines]
-            lines = [l.rsplit("-", 2)[0] for l in lines]
+            lines = [line.rsplit(".", 2)[0] for line in lines]
+            lines = [line.rsplit("-", 2)[0] for line in lines]
             owners.extend(list(set(lines)))
         except subprocess.CalledProcessError:
             Settings.get_logger().error("Cannot run %s", " ".join(cmd))

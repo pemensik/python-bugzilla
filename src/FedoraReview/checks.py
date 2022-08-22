@@ -222,7 +222,7 @@ class _ChecksLoader(object):
 
     def exclude_checks(self, exclude_arg):
         """Mark all checks in exclude_arg (string) as already done."""
-        for c in [l.strip() for l in exclude_arg.split(",")]:
+        for c in [line.strip() for line in exclude_arg.split(",")]:
             if c in self.checkdict:
                 # Mark check as run, don't delete it. We want
                 # checks depending on this to run.

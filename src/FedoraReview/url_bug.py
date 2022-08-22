@@ -47,7 +47,7 @@ class UrlBug(AbstractBug):
             tmpfile = urlretrieve(self.bug_url)[0]
         soup = BeautifulSoup(open(tmpfile), features="lxml")
         links = soup.findAll("a")
-        hrefs = [l.get("href") for l in links if l.get("href")]
+        hrefs = [link.get("href") for link in links if link.get("href")]
         found = []
         for href in reversed(hrefs):
             href = href.encode("ascii", "ignore").decode("ascii")
