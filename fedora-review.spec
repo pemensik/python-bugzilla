@@ -121,8 +121,8 @@ pathfix.py -pni "%{__python3} %{py3_shbang_opts}" %{buildroot}%{python3_sitelib}
 cd test
 export REVIEW_LOGLEVEL=warning
 export MAKE_RELEASE=1
-mock --quiet -r fedora-28-i386 --init
-mock --quiet -r fedora-28-i386 --uniqueext=hugo --init
+mock --quiet -r fedora-36-x86_64 --init
+mock --quiet -r fedora-36-x86_64 --uniqueext=hugo --init
 %{__python3} -m unittest discover -f
 %endif
 
