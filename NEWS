@@ -6,6 +6,8 @@
 - emphasize the existence of fedora-create-review
 - fix: gpgverify check should not fail if %prep is missing
 - support doing scratch build in COPR in addition to Koji
+- fix: temporarily revert setup.py to use distutils to restore missing files
+- fix: use the correct mock configurations
 
 0.8.0
 =====
