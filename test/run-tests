@@ -24,9 +24,15 @@ function install_virtenv()
 
 function init_mockroot()
 {
-    if [ "$*" = '-' ]; then
-       root=''
-       rootmsg=default
+    if [ "$1" = '-' ]; then
+       shift
+       if (( $# == 0 )); then
+          root=''
+          rootmsg=default
+       else
+          root="$*"
+          rootmsg="$*"
+       fi
     else
        root="-r $*"
        rootmsg="$*"
@@ -68,8 +74,8 @@ logfile="$PWD/dist/build.log"
     PYTHONPATH=src ./update-version || :
     cd test
         export REVIEW_LOGLEVEL=${REVIEW_LOGLEVEL:-warning}
-        for root in '-' fedora-36-x86_64 fedora-36-x86_64 \
-                    "fedora-36-x86_64 --uniqueext=hugo"
+        for root in '-' fedora-35-x86_64 fedora-36-x86_64 \
+                    "- --uniqueext=hugo"
         do
             init_mockroot $root
         done
