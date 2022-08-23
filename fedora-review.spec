@@ -32,6 +32,7 @@ BuildRequires:  python3-urlgrabber
 BuildRequires:  python3-straight-plugin
 BuildRequires:  python3-devel
 BuildRequires:  python3-rpm
+BuildRequires:  python3-dnf
 
 Requires:       fedora-packager
 Requires:       python3-beautifulsoup4
@@ -40,6 +41,7 @@ Requires:       python3-packaging
 Requires:       python3-urlgrabber
 Requires:       python3-straight-plugin
 Requires:       python3-rpm
+Requires:       python3-dnf
 # licensecheck used to be in rpmdevtools, moved to devscripts later
 # this is compatible with both situations without ifdefs
 Requires:       %{_bindir}/licensecheck
@@ -153,7 +155,7 @@ mock --quiet -r fedora-36-x86_64 --uniqueext=hugo --init
 
 
 %changelog
-* Fri Aug 19 2022 Michel Alexandre Salim <salimma@fedoraproject.org> - 0.9.0-1
+* Tue Aug 23 2022 Michel Alexandre Salim <salimma@fedoraproject.org> - 0.9.0-1
 - New upstream release 0.9.0
 
 * Thu Apr 07 2022 Neal Gompa <ngompa13@gmail.com> - 0.8.0-1
