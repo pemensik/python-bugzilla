@@ -49,7 +49,9 @@ class PerlCheckBuildRequires(PerlCheckBase):
         for br in self.spec.build_requires:
             if br.startswith("perl-devel"):
                 self.set_passed(
-                    self.FAIL, "Explicit dependency on perl-devel is not allowed"
+                    self.FAIL, "Explicit dependency on perl-devel is not allowed unless
+                                building architecture-specific code which links to 
+                                libperl.so"
                 )
                 return
         compat = rpm.expandMacro(perl_compat)
