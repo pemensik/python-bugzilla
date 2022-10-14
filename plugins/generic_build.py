@@ -286,8 +286,8 @@ class CheckPackageInstalls(BuildCheckBase):
                 )
             return
         _mock_root_setup("While installing built packages", force=True)
-        rpms = Mock.get_package_rpm_paths(self.spec)
-        rpms.extend(Mock.get_package_debuginfo_paths(self.spec.get_package_nvr()))
+        rpms = glob.glob(os.path.join(Mock.resultdir, "*.rpm"))
+        rpms = [rpm for rpm in set(rpms) if 'src.rpm' not in rpm]
         self.log.info("Installing built package(s)")
         output = Mock.install(rpms)
         if not output:
