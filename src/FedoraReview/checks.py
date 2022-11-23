@@ -28,7 +28,7 @@ from operator import attrgetter
 from straight.plugin import load  # pylint: disable=F0401
 
 from .datasrc import BuildFilesSource, RpmDataSource, SourcesDataSource
-from .reports import write_template, write_xml_report
+from .reports import write_template, write_xml_report, write_json
 from .review_error import ReviewError
 from .settings import Settings
 from .spec_file import SpecFile
@@ -391,7 +391,9 @@ class Checks(_ChecksLoader):
 
         if writedown:
             key_getter = attrgetter("group", "type", "name")
-            write_template(output, sorted(results, key=key_getter), issues, attachments)
+            sorted_results = sorted(results, key=key_getter)
+            write_template(output, sorted_results, issues, attachments)
+            write_json(sorted_results, issues, attachments)
             write_xml_report(self.spec, results)
         else:
             with open(".testlog.txt", "w") as f:
