@@ -35,13 +35,24 @@ from .url_bug import UrlBug
 
 COPR_HOST = "http://copr.fedorainfracloud.org"
 COPR_API_URL_TEMPLATE = COPR_HOST + "/api_3/build/{}"
-COPR_BUILD_URL_TEMPLATE  = "/coprs/build/{}"
+COPR_API_CHROOT_URL_TEMPLATE =\
+    COPR_HOST + "/api_3/build-chroot?build_id={0}&chrootname={1}"
 
 
 def get_build_data(build_id):
     """Fetch build data from COPR and return them as json"""
     build_data_file = urlopen(COPR_API_URL_TEMPLATE.format(build_id))
-    return json.load(build_data_file)
+    build = json.load(build_data_file)
+
+    build["results_by_chroot"] = {}
+    for chrootname in build["chroots"]:
+        if not chrootname.startswith("fedora-"):
+            continue
+        url = COPR_API_CHROOT_URL_TEMPLATE.format(build["id"], chrootname)
+        chroot = json.load(urlopen(url))
+        build["results_by_chroot"][chrootname] = chroot["result_url"]
+
+    return build
 
 
 class CoprBug(UrlBug):
@@ -150,8 +161,7 @@ class CoprBug(UrlBug):
         if required_chroot not in chroots:
             self.log.error("%s chroot not found. Exiting.", required_chroot)
             sys.exit(1)
-
-        return COPR_BUILD_URL_TEMPLATE.format(build_id)
+        return build_data["results_by_chroot"][required_chroot]
 
     def check_options(self):  # pylint: disable=R0201
         """Raise error if Settings combination is invalid."""
