@@ -207,7 +207,15 @@ class _ChecksLoader(object):
         sys.path.insert(0, appdir)
         sys.path.insert(0, XdgDirs.app_datadir)
         plugins = load("plugins")
-        for plugin in sorted(plugins, key=lambda p: len(p.__name__)):
+
+        # Run plugins in an alphabetical order with one exception. Let's put
+        # `shell_api` plugin on the first place, so it creates `review-env.sh`
+        # as soon as possible and other plugins can optionally use it.
+        plugins = sorted(plugins, key=lambda p: len(p.__name__))
+        shell_api = [x.__name__ for x in plugins].index("plugins.shell_api")
+        plugins.insert(0, plugins.pop(shell_api))
+
+        for plugin in plugins:
             if plugin.__name__ == "plugins.plugins":
                 continue
             registry = plugin.Registry(self)

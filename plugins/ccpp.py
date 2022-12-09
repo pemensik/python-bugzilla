@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """ Test module for C/C++  based packages. """
 
+import os
 import re
 
 from FedoraReview import CheckBase, Mock, RegistryBase, RpmFile
@@ -158,6 +159,39 @@ class CheckNoStaticExecutables(CCppCheckBase):
         self.text = "Package contains no static executables."
         self.automatic = False
         self.type = "MUST"
+
+    def run_on_applicable(self):
+        """Run the test, called if is_applicable() is True."""
+        # Use already existing bash function to extract RPMs
+        cmd = 'env -i bash -c "source ./review-env.sh; unpack_rpms"'
+        self._run_cmd(cmd, shell=True)
+
+        # If the RPMs weren't unpacked successfully, the reviewer will have to
+        # check them manually
+        rpms_unpacked = os.path.join(os.getcwd(), "rpms-unpacked")
+        if not os.path.exists(rpms_unpacked):
+            self.set_passed(self.PENDING)
+            return
+
+        static = []
+        for root, _, files in os.walk("."):
+            for path in files:
+                path = os.path.join(root, path)
+                if os.access(path, os.X_OK) and self._is_static(path):
+                    static.append(os.path.basename(path))
+
+        if static:
+            msg = "Static executables found: {0}".format(", ".join(static))
+            self.set_passed(self.FAIL, msg)
+            return
+        self.set_passed(self.PASS)
+
+    def _is_static(self, path):
+        # If this turns out to be too slow, we should find a python alternative
+        stdout = self._run_cmd("file " + path)
+        if "LSB pie executable" not in stdout:
+            return False
+        return "dynamically linked" not in stdout
 
 
 class CheckSoFiles(CCppCheckBase):

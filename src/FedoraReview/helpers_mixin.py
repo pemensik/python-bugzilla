@@ -47,12 +47,14 @@ class HelpersMixin(object):
         except AttributeError:
             pass
 
-    def _run_cmd(self, cmd, header="Run command"):
+    def _run_cmd(self, cmd, header="Run command", shell=False):
         """Run a command using using subprocess, return output."""
         self.log.debug(header + ": " + str(cmd))
-        if isinstance(cmd, str):
+        if isinstance(cmd, str) and not shell:
             cmd = cmd.split(" ")
-        proc = Popen(cmd, stdout=PIPE, stderr=PIPE, universal_newlines=True)
+        proc = Popen(cmd, stdout=PIPE, stderr=PIPE,
+                     universal_newlines=True, shell=shell)
+
         output, error = "", "undefined"
         try:
             output, error = proc.communicate()
