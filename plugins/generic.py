@@ -728,6 +728,41 @@ class CheckLicenseField(GenericCheckBase):
             self.set_passed(self.PENDING, msg)
 
 
+class CheckLicenseFieldSPDX(GenericCheckBase):
+    """
+    MUST: The License field must be a valid SPDX expression
+    """
+    sort_key = _LICENSE_SORT_KEY
+
+    def __init__(self, base):
+        GenericCheckBase.__init__(self, base)
+        self.url = "https://fedoraproject.org/wiki/Changes/SPDX_Licenses_Phase_1"
+        self.text = "The License field must be a valid SPDX expression."
+        self.automatic = True
+        self.type = "MUST"
+
+    def run(self):
+        license = self.spec.expand_tag("License")
+        if self._valid_spdx(license):
+            self.set_passed(self.PASS)
+            return
+
+        msg = "Not a valid SPDX expression '{0}'.".format(license)
+        if self._valid_old_abbrev(license):
+            msg += (" It seems that you are using the old Fedora license "
+                    "abbreviations. Try `license-fedora2spdx' for converting "
+                    "it to SPDX.")
+        self.set_passed(self.FAIL, msg)
+
+    def _valid_spdx(self, license):
+        stdout = self._run_cmd(["license-validate", "-v", license])
+        return "Approved license" in stdout
+
+    def _valid_old_abbrev(self, license):
+        stdout = self._run_cmd(["license-validate", "-v", "--old", license])
+        return "Approved license" in stdout
+
+
 class CheckLicensInDoc(GenericCheckBase):
     """Package includes license text files."""
 

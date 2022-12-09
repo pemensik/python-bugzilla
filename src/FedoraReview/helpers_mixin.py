@@ -49,8 +49,9 @@ class HelpersMixin(object):
 
     def _run_cmd(self, cmd, header="Run command"):
         """Run a command using using subprocess, return output."""
-        self.log.debug(header + ": " + cmd)
-        cmd = cmd.split(" ")
+        self.log.debug(header + ": " + str(cmd))
+        if isinstance(cmd, str):
+            cmd = cmd.split(" ")
         proc = Popen(cmd, stdout=PIPE, stderr=PIPE, universal_newlines=True)
         output, error = "", "undefined"
         try:

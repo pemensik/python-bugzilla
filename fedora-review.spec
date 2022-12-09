@@ -45,6 +45,7 @@ Requires:       python3-dnf
 # licensecheck used to be in rpmdevtools, moved to devscripts later
 # this is compatible with both situations without ifdefs
 Requires:       %{_bindir}/licensecheck
+Requires:       license-validate
 # We require DNF and the repoquery command
 Requires:       dnf
 Requires:       dnf-command(repoquery)
