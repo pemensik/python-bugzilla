@@ -13,8 +13,12 @@ if unpack_rpms; then
     size=$(for rpm in rpms-unpacked/*; do
                [[ $rpm = *-doc-* ]] && continue
                [[ $rpm = *-javadoc-* ]] && continue
-               (cd $rpm; test -d $docdir && tar c $docdir)
-           done | wc -c)
+               (cd $rpm; test -d $docdir \
+                && (find $docdir -exec du -sb '{}' + |cut -f1))
+           done | paste -sd+ |bc)
+    # In case there is no documentation at all
+    size=${size:=0}
+
     count=$(for rpm in rpms-unpacked/*; do
                [[ $rpm = *-doc-* ]] && continue
                [[ $rpm = *-javadoc-* ]] && continue
