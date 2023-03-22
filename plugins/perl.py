@@ -39,7 +39,7 @@ class PerlCheckBuildRequires(PerlCheckBase):
 
     def run_on_applicable(self):
         """
-        Check that we don't have BR:perl-devel and do have the
+        Check that we don't have BR:perl-devel and don't have the
         Requires: perl_compat thin.
         """
 
@@ -55,8 +55,8 @@ class PerlCheckBuildRequires(PerlCheckBase):
         compat = rpm.expandMacro(perl_compat)
         for r in self.spec.get_requires():
             if r == compat:
-                break
-        else:
-            self.set_passed(self.PENDING, "Requires: " + perl_compat + " missing?")
-            return
+                self.set_passed(
+                    self.FAIL, "Requires: " + perl_compat + " has to be removed"
+                )
+                return
         self.set_passed(self.PENDING)
