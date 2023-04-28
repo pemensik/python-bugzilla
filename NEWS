@@ -1,3 +1,14 @@
+0.10.0
+======
+- Migrate copr API usage to API v3
+- Generate review.json file alongside review.xml and review.txt
+- Perl: Remove require of perl(MODULE_COMPAT)
+- Update perl-devel warning to only recommend it when building archful Perl modules
+- Replace ttname with fc-query
+- Install all built rpms not just rpms listed in spec file
+- ccpp: add automatic check for static executables
+- generic: validate license field to be an SPDX expression
+
 0.9.0
 =====
 - fix: update rpmlint options for 2.1.0
