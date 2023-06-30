@@ -441,7 +441,7 @@ class _Mock(HelpersMixin):
         cmd += " --rebuild"
         cmd += " " + filename + " 2>&1 | tee build.log"
         if not Settings.verbose and " -q" not in cmd:
-            cmd += ' | egrep "Results and/or logs|ERROR" '
+            cmd += ' | grep -E "Results and/or logs|ERROR" '
         self.log.debug("Build command: %s", cmd)
         rc = call(cmd, shell=True)
         self.builddir_cleanup()
