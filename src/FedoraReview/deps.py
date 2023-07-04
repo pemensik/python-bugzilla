@@ -57,6 +57,7 @@ def init():
                 "-qn",
                 "--enable-network",
                 "shell",
+                "--",
                 "dnf makecache",
             ]
         )
@@ -80,6 +81,7 @@ def list_deps(pkgs):
         "-qn",
         "--enable-network",
         "shell",
+        "--",
         "dnf repoquery -q -C --requires --resolve " + " ".join(list(set(pkgs))),
     ]
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
@@ -114,6 +116,7 @@ def list_provides(pkgs):
         "-qn",
         "--enable-network",
         "shell",
+        "--",
         "dnf repoquery -q -C --provides " + " ".join(list(set(pkgs))),
     ]
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
@@ -157,6 +160,7 @@ def resolve_one(req):
         "-qn",
         "--enable-network",
         "shell",
+        "--",
         'dnf repoquery -q -C --whatprovides "' + req + '"',
     ]
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
@@ -226,6 +230,7 @@ def list_owners(paths):
                 "-qn",
                 "--enable-network",
                 "shell",
+                "--",
                 "rpm --qf %{NAME}\n -qf " + path,
             ],
             stdout=subprocess.PIPE,
@@ -251,6 +256,7 @@ def list_owners(paths):
             "-qn",
             "--enable-network",
             "shell",
+            "--",
             "dnf repoquery -C --quiet --file " + path,
         ]
         Settings.get_logger().debug("Running: %s", " ".join(cmd))
@@ -283,6 +289,7 @@ def list_paths(pkgs):
         "-qn",
         "--enable-network",
         "shell",
+        "--",
         "dnf repoquery -C -l " + " ".join(list(set(pkgs))),
     ]
 
