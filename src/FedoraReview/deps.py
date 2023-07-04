@@ -43,6 +43,12 @@ def init():
                 "-qn",
                 "install",
                 "dnf",
+                # This will install the older DNF version (lesser than DNF5)
+                # which provides /usr/bin/dnf-3
+                # We can use this for some use-cases that doesn't work with
+                # DNF5 yet. For example `dnf5 repoquery` misses some parameters
+                # https://github.com/rpm-software-management/dnf5/issues/696
+                "python3-dnf",
             ]
         )
     except subprocess.CalledProcessError:
@@ -82,7 +88,7 @@ def list_deps(pkgs):
         "--enable-network",
         "shell",
         "--",
-        "dnf repoquery -q -C --requires --resolve " + " ".join(list(set(pkgs))),
+        "dnf-3 repoquery -q -C --requires --resolve " + " ".join(list(set(pkgs))),
     ]
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
@@ -117,7 +123,7 @@ def list_provides(pkgs):
         "--enable-network",
         "shell",
         "--",
-        "dnf repoquery -q -C --provides " + " ".join(list(set(pkgs))),
+        "dnf-3 repoquery -q -C --provides " + " ".join(list(set(pkgs))),
     ]
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
@@ -161,7 +167,7 @@ def resolve_one(req):
         "--enable-network",
         "shell",
         "--",
-        'dnf repoquery -q -C --whatprovides "' + req + '"',
+        'dnf-3 repoquery -q -C --whatprovides "' + req + '"',
     ]
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
 
@@ -257,7 +263,7 @@ def list_owners(paths):
             "--enable-network",
             "shell",
             "--",
-            "dnf repoquery -C --quiet --file " + path,
+            "dnf-3 repoquery -C --quiet --file " + path,
         ]
         Settings.get_logger().debug("Running: %s", " ".join(cmd))
         try:
@@ -290,7 +296,7 @@ def list_paths(pkgs):
         "--enable-network",
         "shell",
         "--",
-        "dnf repoquery -C -l " + " ".join(list(set(pkgs))),
+        "dnf-3 repoquery -C -l " + " ".join(list(set(pkgs))),
     ]
 
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
