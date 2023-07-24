@@ -8,6 +8,10 @@
 - Install all built rpms not just rpms listed in spec file
 - ccpp: add automatic check for static executables
 - generic: validate license field to be an SPDX expression
+- Fix Python Syntax in the Perl plugin
+- Replace “egrep” with “grep -E”
+- Separate command parameters from mock parameters with double-dash
+- Use dnf-3 repoquery until dnf5 supports all the needed parameters
 
 0.9.0
 =====
