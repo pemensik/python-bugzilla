@@ -14,7 +14,7 @@
 
 Name:       fedora-review
 Version:    0.10.0
-Release:    1%{?build_nr}%{?git_tag}%{?dist}
+Release:    2%{?build_nr}%{?git_tag}%{?dist}
 Summary:    Review tool for fedora rpm packages
 
 License:    GPL-2.0-or-later
@@ -116,7 +116,6 @@ cp -a pycodestyle.conf pylint.conf "%{buildroot}%{_datadir}/%{name}"
 
 # Fix shebangs in %%{_bindir}.
 chmod -c 0755 %{buildroot}%{_bindir}/*
-pathfix.py -pni "%{__python3} %{py3_shbang_opts}" %{buildroot}%{python3_sitelib} %{buildroot}%{_bindir}/*
 
 
 %check
@@ -124,8 +123,8 @@ pathfix.py -pni "%{__python3} %{py3_shbang_opts}" %{buildroot}%{python3_sitelib}
 cd test
 export REVIEW_LOGLEVEL=warning
 export MAKE_RELEASE=1
-mock --quiet -r fedora-36-x86_64 --init
-mock --quiet -r fedora-36-x86_64 --uniqueext=hugo --init
+mock --quiet -r fedora-38-x86_64 --init
+mock --quiet -r fedora-38-x86_64 --uniqueext=hugo --init
 %{__python3} -m unittest discover -f
 %endif
 
@@ -156,8 +155,13 @@ mock --quiet -r fedora-36-x86_64 --uniqueext=hugo --init
 
 
 %changelog
+* Wed Jul 26 2023 Michel Alexandre Salim <salimma@fedoraproject.org> - 0.10.0-2
+- Fix shebangs to properly invoke python3
+- Use Fedora 38 mock chroot instead of the EOLed and unavailable Fedora 36
+
 * Mon Jul 24 2023 Michel Alexandre Salim <salimma@fedoraproject.org> - 0.10.0-1
 - New upstream release 0.10.0
+- Use SPDX license identifier
 
 * Tue Aug 23 2022 Michel Alexandre Salim <salimma@fedoraproject.org> - 0.9.0-1
 - New upstream release 0.9.0
