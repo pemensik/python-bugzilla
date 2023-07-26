@@ -114,9 +114,6 @@ cd ..
 cp -ar test "%{buildroot}%{_datadir}/%{name}"
 cp -a pycodestyle.conf pylint.conf "%{buildroot}%{_datadir}/%{name}"
 
-# Fix shebangs in %%{_bindir}.
-chmod -c 0755 %{buildroot}%{_bindir}/*
-
 
 %check
 %if %{with tests}
