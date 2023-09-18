@@ -1,5 +1,4 @@
 import rpm
-import six
 
 __all__ = ["spec", "hdr"]
 
@@ -22,9 +21,9 @@ else:
         """
         Always return surrogate escaped unicode instead of bytes
         """
-        if isinstance(thing, (six.text_type, int, type(None))):
+        if isinstance(thing, (str, int, type(None))):
             return thing
-        if isinstance(thing, six.binary_type):
+        if isinstance(thing, bytes):
             return thing.decode("utf-8", errors="surrogateescape")
         if isinstance(thing, list):
             return [surrogate(i) for i in thing]

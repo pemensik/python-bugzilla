@@ -18,10 +18,10 @@ Tools handling resources identified with an url (download only).
 No xmlrpc involved, for better or worse.
 """
 import os.path
+from urllib.parse import unquote
+from urllib.request import urlretrieve
 
 from bs4 import BeautifulSoup
-from six.moves.urllib.parse import unquote
-from six.moves.urllib.request import urlretrieve
 
 from .abstract_bug import AbstractBug
 

@@ -33,6 +33,7 @@ The idea is:
 from __future__ import print_function
 
 import argparse
+import configparser
 import getpass
 import logging
 import os
@@ -40,12 +41,10 @@ import stat
 import subprocess
 import sys
 from subprocess import Popen, check_output
+from xmlrpc.client import Fault
 
 import rpm
-import six.moves.configparser
 from bugzilla.rhbugzilla import RHBugzilla
-from six.moves import input
-from six.moves.xmlrpc_client import Fault
 
 SETTINGS_FILE = os.path.join(os.environ["HOME"], ".config", "fedora-create-review")
 
@@ -170,7 +169,7 @@ class Settings(object):
         :arg configfile, name of the configuration file loaded.
         :arg sec, section of the configuration retrieved.
         """
-        parser = six.moves.configparser.ConfigParser()
+        parser = configparser.ConfigParser()
         configfile = os.path.join(os.environ["HOME"], configfile)
         is_new = create_conf(configfile)
         parser.read(configfile)

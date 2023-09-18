@@ -26,7 +26,7 @@ from glob import glob
 from subprocess import PIPE, CalledProcessError, Popen
 
 import rpm
-from six import BytesIO
+from io import BytesIO
 from shutil import which
 
 import FedoraReview.deps as deps
@@ -1605,7 +1605,7 @@ class CheckNoNameConflict(GenericCheckBase):
         import json
 
         import pycurl
-        from six.moves.urllib.parse import urlencode
+        from urllib.parse import urlencode
 
         name = self.spec.name
 

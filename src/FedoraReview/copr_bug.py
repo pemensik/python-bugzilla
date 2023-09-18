@@ -25,8 +25,7 @@ import os
 import platform
 import re
 import sys
-
-from six.moves.urllib.request import urlopen
+from urllib.request import urlopen
 
 from .review_dirs import ReviewDirs
 from .review_error import ReviewError

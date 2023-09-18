@@ -23,8 +23,7 @@ import os.path
 import tempfile
 from abc import ABCMeta, abstractmethod
 from glob import glob
-
-from six.moves.urllib.parse import urlparse
+from urllib.parse import urlparse
 
 from .helpers_mixin import HelpersMixin
 from .review_dirs import ReviewDirs

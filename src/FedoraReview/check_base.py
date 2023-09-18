@@ -22,9 +22,8 @@
 
 import re
 from abc import ABCMeta, abstractmethod
+from io import StringIO
 from textwrap import TextWrapper
-
-from six.moves import StringIO
 
 from .helpers_mixin import HelpersMixin
 

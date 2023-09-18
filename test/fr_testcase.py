@@ -30,7 +30,7 @@ import sys
 
 import srcpath  # pylint: disable=W0611
 import unittest2 as unittest
-from six.moves.urllib.request import urlopen
+from urllib.request import urlopen
 
 from FedoraReview import Mock, ReviewDirs, Settings
 from FedoraReview.checks import Checks

@@ -9,7 +9,7 @@ import os
 import re
 
 import rpm
-from six.moves.urllib.request import urlopen
+from urllib.request import urlopen
 
 from FedoraReview import CheckBase, RegistryBase
 
