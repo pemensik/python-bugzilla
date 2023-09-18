@@ -27,6 +27,7 @@ from subprocess import PIPE, CalledProcessError, Popen
 
 import rpm
 from six import BytesIO
+from shutil import which
 
 import FedoraReview.deps as deps
 from FedoraReview import ReviewError  # pylint: disable=W0611
@@ -695,18 +696,24 @@ class CheckLicenseField(GenericCheckBase):
             source_dir, msg = self._get_source_dir()
             self.log.debug("Scanning sources in %s", source_dir)
             if os.path.exists(source_dir):
-                cmd = "licensecheck -r " + source_dir
-                try:
-                    out = check_output(cmd, shell=True, universal_newlines=True)
-                except (OSError, CalledProcessError) as err:
+                if which("licensecheck"):
+                    cmd = "licensecheck -r " + source_dir
+                    try:
+                        out = check_output(cmd, shell=True, universal_newlines=True)
+                    except (OSError, CalledProcessError) as err:
+                        self.set_passed(
+                            self.PENDING, "Cannot run licensecheck: " + str(err)
+                        )
+                        return
+                    self.log.debug("Got license reply, length: %d", len(out))
+                    files_by_license = self._parse_licenses(out)
+                    filename = os.path.join(ReviewDirs.root, "licensecheck.txt")
+                    self._write_license(files_by_license, filename)
+                else:
                     self.set_passed(
-                        self.PENDING, "Cannot run licensecheck: " + str(err)
+                        self.PENDING, "licensecheck binary not found in $PATH"
                     )
                     return
-                self.log.debug("Got license reply, length: %d", len(out))
-                files_by_license = self._parse_licenses(out)
-                filename = os.path.join(ReviewDirs.root, "licensecheck.txt")
-                self._write_license(files_by_license, filename)
             else:
                 self.log.error("Source directory %s does not exist!", source_dir)
             if not files_by_license:
