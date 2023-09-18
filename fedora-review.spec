@@ -51,6 +51,8 @@ Requires:       dnf
 Requires:       dnf-command(repoquery)
 # Ugh, we now require mock since we import modules from it...
 Requires:       mock >= 3.0
+# Used by check-large-docs
+Requires:       bc
 
 # Let's be consistent with the name used on pagure.io
 Provides:       FedoraReview = %{version}-%{release}
