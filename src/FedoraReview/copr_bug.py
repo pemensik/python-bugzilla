@@ -33,7 +33,7 @@ from .review_error import ReviewError
 from .settings import Settings
 from .url_bug import UrlBug
 
-COPR_HOST = "http://copr.fedorainfracloud.org"
+COPR_HOST = "https://copr.fedorainfracloud.org"
 COPR_API_URL_TEMPLATE = COPR_HOST + "/api_3/build/{}"
 COPR_API_CHROOT_URL_TEMPLATE =\
     COPR_HOST + "/api_3/build-chroot?build_id={0}&chrootname={1}"
