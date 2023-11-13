@@ -424,6 +424,11 @@ class ReviewRequest(object):
             username = input("Bugzilla username: ")
         self.bzclient.login(user=username, password=getpass.getpass())
 
+    def _make_bzclient(self, bzurl):
+        self.bzclient = RHBugzilla(
+            url="%s/xmlrpc.cgi" % bzurl, api_key=self.settings.bugzilla_api_key
+        )
+
     def main(self):
         """The main function."""
         parser = setup_parser()
@@ -444,17 +449,13 @@ class ReviewRequest(object):
                 self.username = input("FAS username: ")
 
         if self.settings.bugzilla_api_key:
-            self.bzclient = RHBugzilla(
-                url="%s/xmlrpc.cgi" % bzurl, api_key=self.settings.bugzilla_api_key
-            )
+            self._make_bzclient(bzurl)
         else:
             print(
                 "Could not find Bugzilla API Key. To create a new API Key: https://bugzilla.redhat.com/userprefs.cgi?tab=apikey"
             )
             self.settings.bugzilla_api_key = input("Bugzilla API Key: ")
-            self.bzclient = RHBugzilla(
-                url="%s/xmlrpc.cgi" % bzurl, api_key=self.settings.bugzilla_api_key
-            )
+            self._make_bzclient(bzurl)
         self.srpmfile = os.path.expanduser(args.srpmfile)
         self.specfile = os.path.expanduser(args.specfile)
         self.spec = rpm.spec(self.specfile)
