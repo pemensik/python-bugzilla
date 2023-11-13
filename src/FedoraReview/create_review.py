@@ -70,12 +70,12 @@ def read_fas_user():
         with open(os.path.expanduser("~/.fedora.upn"), "r") as f:
             return f.read().replace("\n", "")
 
-    klist_line = "Default principal: "
-    koutput = check_output("klist", universal_newlines=True).split("\n")
-    line = [line for line in koutput if line.startswith(klist_line)][0]
-    line = line[len(klist_line) :]
-    if line.endswith("@FEDORAPROJECT.ORG"):
-        return line[: line.index("@")]
+    klist_line = "@FEDORAPROJECT.ORG"
+    koutput = check_output(["klist", "-l"], universal_newlines=True).split("\n")
+    line = [line for line in koutput if line.find(klist_line) != -1][0]
+    pos = line.find(klist_line)
+    if pos != -1:
+        return line[: pos]
 
     raise Exception("Could not determine FAS username")
 
