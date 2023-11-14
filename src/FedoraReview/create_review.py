@@ -431,7 +431,7 @@ class ReviewRequest(object):
         if not args.test:
             bzurl = "https://bugzilla.redhat.com"
         else:
-            bzurl = "https://partner-bugzilla.redhat.com"
+            bzurl = "https://bugzilla.stage.redhat.com"
             print("Using test bugzilla at: " + bzurl)
 
         self.username = args.username
