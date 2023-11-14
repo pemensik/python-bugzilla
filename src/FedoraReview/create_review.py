@@ -50,6 +50,7 @@ SETTINGS_FILE = os.path.join(os.environ["HOME"], ".config", "fedora-create-revie
 
 BUG_COMMENT = """Spec URL: %s
 SRPM URL: %s
+Upstream URL: %s
 
 Description:
 %s
@@ -242,6 +243,7 @@ class ReviewRequest(object):
             % (
                 self.info["specurl"],
                 self.info["srpmurl"],
+                self.info["url"],
                 self.info["description"],
                 self.username,
             ),
@@ -257,6 +259,8 @@ class ReviewRequest(object):
                 + "\n\n This is a Rename request for the former package '%s'"
                 % rename_request
             )
+        if self.info["url"]:
+            data["url"] = self.info["url"]
         self.log.debug("bz.createbug(%s)", data)
         try:
             bug = self.bzclient.createbug(**data)
@@ -477,6 +481,7 @@ class ReviewRequest(object):
         self.info["summary"] = self.retrieve_summary()
         self.info["description"] = self.retrieve_description()
         self.info["name"] = self.retrieve_name()
+        self.info["url"] = self.retrieve_url()
         self.find_existing_reviews()
         (output_upload, returncode) = self.upload_files()
         if returncode != 0:
@@ -507,6 +512,12 @@ class ReviewRequest(object):
         summary = self.spec.packages[0].header[1004]
         self.log.debug("Summary: %s", summary)
         return summary
+
+    def retrieve_url(self):
+        """Retrieve the URL tag from a spec file."""
+        url = self.spec.packages[0].header[rpm.RPMTAG_URL]
+        self.log.debug("Url: %s", url)
+        return url
 
     def upload_files(self):
         """Upload the spec file and the src.rpm files into
