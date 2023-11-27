@@ -658,6 +658,14 @@ class CheckLicenseField(GenericCheckBase):
         tarballs if first option fails"""
         s = Mock.get_builddir("BUILD") + "/*"
         globs = glob(s)
+
+        # RPM supports dynamically generated spec files, for which this
+        # SPECPARTS directory is created.
+        # https://rpm-software-management.github.io/rpm/manual/dynamic_specs.html
+        # We need to filter them out otherwise we can mistakenly think it is a
+        # sourcedir.
+        globs = [x for x in globs if not x.endswith("-SPECPARTS")]
+
         if globs:
             msg = "Checking patched sources after %prep for licenses."
             source_dir = globs[0]
