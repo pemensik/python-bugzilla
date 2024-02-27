@@ -63,9 +63,13 @@ def init():
                 *shlex.split(Settings.mock_options),
                 "-qn",
                 "--enable-network",
-                "shell",
+                "--pm-cmd",
                 "--",
-                "dnf makecache",
+                # We want to run `dnf makecache` here but for some reason, it
+                # doesn't relly make the consequent `repoquery -C` commands
+                # work. Let's simply repoquery without the cache-only to
+                # properly create any needed cache for the consequent calls.
+                "repoquery", "-l", "hello",
             ]
         )
     except subprocess.CalledProcessError:
@@ -87,10 +91,12 @@ def list_deps(pkgs):
         *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
-        "shell",
+        "--pm-cmd",
         "--",
-        "dnf-3 repoquery -q -C --requires --resolve " + " ".join(list(set(pkgs))),
+        "repoquery", "-q", "-C", "--requires", "--resolve",
     ]
+    cmd += list(set(pkgs))
+
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
         dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
@@ -122,10 +128,12 @@ def list_provides(pkgs):
         *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
-        "shell",
+        "--pm-cmd",
         "--",
-        "dnf-3 repoquery -q -C --provides " + " ".join(list(set(pkgs))),
+        "repoquery", "-q", "-C", "--provides",
     ]
+    cmd += list(set(pkgs))
+
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
         dnf = subprocess.Popen(cmd, stdout=subprocess.PIPE, universal_newlines=True)
@@ -166,9 +174,9 @@ def resolve_one(req):
         *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
-        "shell",
+        "--pm-cmd",
         "--",
-        'dnf-3 repoquery -q -C --whatprovides "' + req + '"',
+        "repoquery", "-q", "-C", "--whatprovides", req,
     ]
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
 
@@ -265,9 +273,9 @@ def list_owners(paths):
             *shlex.split(Settings.mock_options),
             "-qn",
             "--enable-network",
-            "shell",
+            "--pm-cmd",
             "--",
-            "dnf-3 repoquery -C --quiet --file " + path,
+            "repoquery", "-C", "--quiet", "--file", path,
         ]
         Settings.get_logger().debug("Running: %s", " ".join(cmd))
         try:
@@ -298,10 +306,11 @@ def list_paths(pkgs):
         *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
-        "shell",
+        "--pm-cmd",
         "--",
-        "dnf-3 repoquery -C -l " + " ".join(list(set(pkgs))),
+        "repoquery", "-C", "-l",
     ]
+    cmd += list(set(pkgs))
 
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
