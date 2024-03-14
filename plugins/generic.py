@@ -109,7 +109,10 @@ class CheckBundledLibs(GenericCheckBase):
     def __init__(self, base):
         GenericCheckBase.__init__(self, base)
         self.url = "https://docs.fedoraproject.org/en-US/packaging-guidelines/#bundling"
-        self.text = "Package contains no bundled libraries without FPC exception."
+        self.text = (
+            "Package contains no bundled libraries or specifies bundled libraries"
+            " with Provides: bundled(<libname>) if unbundling is not possible."
+        )
         self.automatic = True
         self.type = "MUST"
 
