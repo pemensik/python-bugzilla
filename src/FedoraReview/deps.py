@@ -91,11 +91,11 @@ def list_deps(pkgs):
         *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
-        "--pm-cmd",
+        "--shell",
         "--",
-        "repoquery", "-q", "-C", "--requires", "--resolve",
+        "dnf", "repoquery", "-q", "-C", "--requires", "--providers-of=requires",
     ]
-    cmd += list(set(pkgs))
+    cmd += [f"'{x}'" for x in set(pkgs)]
 
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
@@ -128,11 +128,11 @@ def list_provides(pkgs):
         *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
-        "--pm-cmd",
+        "--shell",
         "--",
-        "repoquery", "-q", "-C", "--provides",
+        "dnf", "repoquery", "-q", "-C", "--provides",
     ]
-    cmd += list(set(pkgs))
+    cmd += [f"'{x}'" for x in set(pkgs)]
 
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
@@ -174,9 +174,9 @@ def resolve_one(req):
         *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
-        "--pm-cmd",
+        "--shell",
         "--",
-        "repoquery", "-q", "-C", "--whatprovides", req,
+        "dnf", "repoquery", "-q", "-C", "--whatprovides", f"'{req}'",
     ]
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
 
@@ -273,9 +273,9 @@ def list_owners(paths):
             *shlex.split(Settings.mock_options),
             "-qn",
             "--enable-network",
-            "--pm-cmd",
+            "--shell",
             "--",
-            "repoquery", "-C", "--quiet", "--file", path,
+            "dnf", "repoquery", "-C", "--quiet", "--file", path,
         ]
         Settings.get_logger().debug("Running: %s", " ".join(cmd))
         try:
@@ -306,11 +306,11 @@ def list_paths(pkgs):
         *shlex.split(Settings.mock_options),
         "-qn",
         "--enable-network",
-        "--pm-cmd",
+        "--shell",
         "--",
-        "repoquery", "-C", "-l",
+        "dnf", "repoquery", "-C", "-l",
     ]
-    cmd += list(set(pkgs))
+    cmd += [f"'{x}'" for x in set(pkgs)]
 
     Settings.get_logger().debug("Running: %s", " ".join(cmd))
     try:
