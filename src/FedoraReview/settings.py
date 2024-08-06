@@ -74,7 +74,8 @@ def _check_mock_ver():
 
 def _mock_options_default():
     """Returns the default mock options"""
-    mock_opts = "--no-cleanup-after --no-clean"
+    mock_opts = "--no-cleanup-after --no-clean "
+    mock_opts += " --plugin-option=tmpfs:keep_mounted=True "
     return mock_opts
 
 
