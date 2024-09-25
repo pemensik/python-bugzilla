@@ -278,6 +278,11 @@ class SpecFile(object):
         """Return the list of build requirements."""
         return self.spec.sourceHeader[rpm.RPMTAG_REQUIRES]
 
+    @property
+    def build_requires_nevrs(self):
+        """Return the list of build requirements, but with versions."""
+        return self.spec.sourceHeader[rpm.RPMTAG_REQUIRENEVRS]
+
     def get_requires(self, pkg_name=None):
         """Return list of requirements i. e., Requires:"""
         package = self._get_pkg_by_name(pkg_name)

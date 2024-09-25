@@ -149,6 +149,12 @@ class RpmFile(object):
         return self.header[rpm.RPMTAG_REQUIRES]
 
     @property
+    def requires_nevrs(self):
+        """List of requires with versions, also auto-generated for rpm."""
+        self.init()
+        return self.header[rpm.RPMTAG_REQUIRENEVRS]
+
+    @property
     def provides(self):
         """List of provides, also auto-generated for rpm."""
         self.init()
