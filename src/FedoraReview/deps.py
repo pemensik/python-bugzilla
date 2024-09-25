@@ -162,7 +162,13 @@ def resolve(reqs):
     # to specify multiple packages at once, but dnf repoquery only allows one
     # at a time).  Then concatenate all those lists of providers together
     # and return.
-    return [elem for list_ in map(resolve_one, reqs) for elem in list_]
+    return [elem for list_ in resolve_as_groups(reqs).values() for elem in list_]
+
+
+def resolve_as_groups(reqs):
+    """Return the packages providing the reqs symbols, grouped by each symbol"""
+
+    return {req: resolve_one(req) for req in reqs}
 
 
 def resolve_one(req):
