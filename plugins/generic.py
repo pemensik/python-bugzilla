@@ -2169,15 +2169,16 @@ class CheckIfDepsDeprecated(GenericCheckBase):
         pkg_list |= set(self.spec.build_requires_nevrs)
 
         for dependency, providers in resolve_as_groups(pkg_list).items():
-            for pkg in providers:
-                provides = deps.list_provides(pkg)
-                if all("deprecated()" not in p for p in provides):
-                    break
-            else:
-                self.set_passed(
-                    self.FAIL, dependency + " is deprecated, you must not depend on it."
-                )
-                return
+            if providers:
+                for pkg in providers:
+                    provides = deps.list_provides(pkg)
+                    if all("deprecated()" not in p for p in provides):
+                        break
+                else:
+                    self.set_passed(
+                        self.FAIL, dependency + " is deprecated, you must not depend on it."
+                    )
+                    return
 
         self.set_passed(self.PASS)
 
