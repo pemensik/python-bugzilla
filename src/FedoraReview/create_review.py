@@ -457,7 +457,7 @@ class ReviewRequest(object):
             # bugzilla might have already api key stored by python-bugzilla-cli tool.
             api_key = None
         self._make_bzclient(bzurl, api_key)
-        if not self.bzclient.logged_in:
+        if not self.bzclient.api_key:
             print(
                 "Could not find Bugzilla API Key. To create a new API Key: https://bugzilla.redhat.com/userprefs.cgi?tab=apikey"
             )
